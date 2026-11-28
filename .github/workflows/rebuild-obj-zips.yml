@@ -1,0 +1,83 @@
+name: Rebuild OBJ ZIP archives consistently
+
+on:
+  push:
+    paths:
+      - ".github/workflows/rebuild-obj-zips.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Repack every archive with identical ZIP settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd obj/archives
+          mkdir -p /tmp/obj-zip-rebuild
+          for archive in ./*.zip; do
+            name="$(basename "$archive")"
+            work="/tmp/obj-zip-rebuild/${name%.zip}"
+            mkdir -p "$work"
+            unzip -q "$archive" -d "$work"
+            test "$(find "$work" -type f | wc -l)" -gt 0
+            # All current archive members are at ZIP root; enforce that layout.
+            test "$(find "$work" -mindepth 2 -type f | wc -l)" -eq 0
+            rebuilt="/tmp/${name}.rebuilt"
+            (cd "$work" && zip -X -9 -q "$rebuilt" ./*)
+            unzip -t "$rebuilt"
+            verify="/tmp/obj-zip-rebuild/verify-${name%.zip}"
+            mkdir -p "$verify"
+            unzip -q "$rebuilt" -d "$verify"
+            diff -qr "$work" "$verify"
+            mv "$rebuilt" "$name"
+            rm -rf "$work" "$verify"
+          done
+          sha256sum ./*.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat > README.md <<'EOF'
+          # OBJ archives
+
+          All OBJ export ZIP files are kept together in this directory.
+          Each archive represents one export group; groups are not mixed.
+
+          ## Standard archive creation profile
+
+          Every archive is rebuilt from its extracted original members using
+          the same command profile: ZIP format, maximum DEFLATE compression
+          level 9, no extra filesystem attributes (-X), and all member files
+          stored at the archive root (no enclosing folder).
+
+          Each archive is tested with unzip -t. The rebuilt archive is
+          extracted again and compared recursively against the pre-build
+          extraction before it replaces the previous ZIP.
+
+          SHA256SUMS.txt contains SHA-256 checksums for all ZIP files.
+
+          ## Archive groups
+
+          - bg00_block4_5_mesh_exports.zip
+          - field_model_obj_exports.zip
+          - bg00_block4_5_uv_diagnostics.zip
+
+          Do not commit loose OBJ files or mix unrelated groups.
+          EOF
+
+      - name: Commit rebuilt archives and remove temporary workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add obj/archives
+          git rm .github/workflows/rebuild-obj-zips.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild OBJ ZIP archives with a uniform format"
+          git push
