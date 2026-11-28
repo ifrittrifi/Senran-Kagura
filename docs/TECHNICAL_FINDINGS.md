@@ -225,3 +225,15 @@ Laporan lokal [senran_cat_pair_dds_compare_priority.txt](../analysis/reports/sen
 Semua record cocok dalam satu blok urutan penuh mulai indeks 0. Dengan demikian, seluruh kandidat DDS yang didukung dan lolos pemeriksaan batas pada kedua pasangan memiliki header, fingerprint payload (dimensi, format, mip count, ukuran, SHA-256), dan gap berikutnya yang identik pada ordinal yang sama. Ini merupakan bukti sangat kuat bahwa kedua pasangan berbagi data tekstur DDS beserta metadata/gap terkait secara byte-identik pada cakupan yang dipindai.
 
 **Batas kesimpulan:** hasil ini tidak membuktikan seluruh file CAT identik. Perbandingan hanya mencakup header kandidat DDS yang dikenali, payload format BC1–BC5 dan DX10 BC7 yang dihitung, serta rentang gap setelah payload. Bagian CAT di luar rentang tersebut, struktur model/geometri, dan referensi runtime belum dibandingkan. Tidak ada tekstur diekstrak dan CAT sumber tidak diubah.
+
+## Perbandingan DDS keluarga bg57
+
+Perbandingan read-only tiga pasangan keluarga bg57 selesai pada empat CAT tanpa error. Laporan lengkap: [senran_cat_pair_dds_compare_bg57_family.txt](../analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt).
+
+| Pasangan | Kandidat DDS | Payload didukung dan valid | Payload identik terselaraskan |
+|---|---:|---:|---:|
+| bg57 ↔ bg57_00 | 57 ↔ 56 | 56 ↔ 55 | 48 |
+| bg57 ↔ bg57_01 | 57 ↔ 37 | 56 ↔ 36 | 23 |
+| bg57 ↔ bg58 | 57 ↔ 41 | 56 ↔ 40 | 30 |
+
+Ketiga pasangan memiliki jumlah kandidat berbeda dan kecocokan payload tersebar dalam beberapa blok urutan; perbandingan ordinal penuh dilewati. Ini menunjukkan reuse subset tekstur/payload dalam keluarga, bukan duplikasi CAT secara utuh. Beberapa kandidat tambahan, hilang, atau berbeda dimensi/mipmap terlihat pada rentang mismatch. Kandidat berformat RGB/other 24 bpp ditandai tidak valid untuk perhitungan payload scanner dan tidak ikut dihitung sebagai payload identik. Hasil ini hanya membuktikan byte payload yang berhasil di-hash identik pada pasangan yang terselaraskan; belum menunjukkan fungsi material, hubungan ke objek tertentu, atau bahwa aset tersebut adalah kostum/karakter. Tidak ada payload diekstrak dan file CAT sumber tidak diubah.
