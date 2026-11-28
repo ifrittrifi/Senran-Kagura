@@ -102,6 +102,7 @@ def audit_file(path: Path, root: Path, max_gap_bytes: int) -> dict:
                 # This is an evaluable gap; it is not part of the skipped set.
                 continue
 
+        base["reason"] = reason
         counts[reason] += 1
         findings.append(base)
 
@@ -186,7 +187,7 @@ def main() -> int:
             lines += [
                 "",
                 f"[{result['path']}]",
-                f"reason={next(k for k in finding if k in {'left_index'} ) and ''}" if False else
+                f"reason={finding['reason']}",
                 f"candidate_pair={finding['left_index']}->{finding['right_index']}",
                 "previous=" + describe(previous, finding["left_index"]),
                 "following=" + describe(following, finding["right_index"]),
