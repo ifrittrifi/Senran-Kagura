@@ -150,3 +150,9 @@ Perbandingan DDS lokal read-only untuk lima pasangan tambahan telah selesai tanp
 Tiga pasangan keluarga bg57 telah dibandingkan tanpa error (empat CAT): bg57/bg57_00 memiliki 48 payload identik terselaraskan dari 56↔55 payload valid; bg57/bg57_01 memiliki 23 dari 56↔36; bg57/bg58 memiliki 30 dari 56↔40. Kandidat dan urutan berbeda, sehingga hasil menunjukkan reuse parsial, bukan salinan penuh. Laporan: [senran_cat_pair_dds_compare_bg57_family.txt](../analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt).
 
 Pekerjaan berikutnya adalah audit 117 gap yang belum dicakup scanner, lalu korelasi identifier material dengan DDS dan mesh. Seluruh hasil keluarga bg57 berasal dari folder Field; belum ada pembuktian terkait reuse kostum/karakter.
+
+## Tahap aktif: audit gap DDS yang dilewati
+
+Alat baru [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) telah ditambahkan. Alat ini merinci pasangan kandidat yang tidak dapat diperiksa penuh, menyertakan alasan, offset, ukuran rentang, format, dimensi, dan mip count. Kategori utama: format/resource belum didukung, payload terhitung overlap kandidat berikutnya, dan gap melampaui batas ukuran. Rentang untuk format yang belum didukung ditandai sebagai unresolved; bukan gap metadata yang sudah terbukti.
+
+Audit baru memperluas kalkulasi payload ke BC1–BC5 dan DX10 BC7 Texture2D satu elemen. Karena cakupan format lebih luas daripada scanner material awal, total hasil klasifikasi dapat berbeda dari 117 skip sebelumnya. Hasil nyata belum tersedia sampai skrip dijalankan terhadap direktori Field lokal.
