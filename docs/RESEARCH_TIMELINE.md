@@ -23,7 +23,8 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 | 17 | Pemindai signature DDS dalam CAT | Skrip read-only ditambahkan dan diuji pada data sintetis; pemindaian `bg00.cat` menemukan 102 kandidat DDS. |
 | 18 | Validasi ukuran payload DDS | 86 dari 101 batas antarkandidat cocok persis dengan ukuran header + payload BC terhitung; 15 batas memiliki ruang tambahan 796–1.328 byte, tanpa overlap terhitung. Laporan validasi diarsipkan. |
 | 19 | Probe ruang tambahan DDS | Skrip read-only dijalankan pada `bg00.cat`; 15 gap diperiksa, tidak ada overlap, dan ditemukan string nama material/tekstur serta flag blend. Laporan lengkap diarsipkan. |
-| 20 | Identifikasi awal metadata material | Nama seperti `bg00_ground_mask`, `bg00_treeleaf01`, `bg00_plant01`, `bg00_water00_nml`, serta flag `non_add`/`non_mul` ditemukan di dalam gap. Struktur record dan korelasi dengan DDS/mesh masih perlu dipetakan. |\n| 21 | Audit struktur gap DDS | 15 gap diringkas; 70 identifier unik ditemukan. Offset string dan rentang byte non-zero dipetakan; Gap 3 dan 13 terbukti identik byte demi byte (984 byte), mendukung reuse record; semantik field biner belum dikonfirmasi. |
+| 20 | Identifikasi awal metadata material | Nama seperti `bg00_ground_mask`, `bg00_treeleaf01`, `bg00_plant01`, `bg00_water00_nml`, serta flag `non_add`/`non_mul` ditemukan di dalam gap. Struktur record dan korelasi dengan DDS/mesh masih perlu dipetakan. |
+| 21 | Audit struktur gap DDS | 15 gap diringkas; 70 identifier unik ditemukan. Offset string dan rentang byte non-zero dipetakan; Gap 3 dan 13 terbukti identik byte demi byte (984 byte), mendukung reuse record; semantik field biner belum dikonfirmasi. |
 
 | 22 | Pemindaian metadata material lintas CAT Field | Selesai untuk cakupan scanner saat ini | 96 CAT dipindai tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap dilewati karena batas dukungan/overlap/ukuran. 48 kelompok hash gap berulang, 36 lintas file. Laporan lengkap diarsipkan. |
 
@@ -33,8 +34,12 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 
 ## Tahap lanjutan
 
-1. Korelasikan kelompok gap identik lintas CAT dengan kandidat DDS di sekitarnya; laporan lintas 96 CAT telah tersedia.\n2. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran.
-3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.\n4. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.\n5. Validasi atribut vertex dan UV lintas aset.\n6. Pemetaan model, skeleton, animasi, dan level.
+1. Korelasikan kelompok gap identik lintas CAT dengan kandidat DDS di sekitarnya; laporan lintas 96 CAT telah tersedia.
+2. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran.
+3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.
+4. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
+5. Validasi atribut vertex dan UV lintas aset.
+6. Pemetaan model, skeleton, animasi, dan level.
 4. Spesifikasi format dan parser container.
 5. Ekstraksi serta konversi aset ke format runtime.
 6. Penentuan runtime/engine dan implementasi sistem dasar Switch.
