@@ -116,18 +116,18 @@ def run_self_test() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("field_dir", nargs="?", type=Path)
-    parser.add_argument("fiveway_report", nargs="?", type=Path)
+    parser.add_argument("gap_audit_report", nargs="?", type=Path)
     parser.add_argument("-o", "--output", type=Path,
                         default=Path("senran_field_gap_bc1_payload_match_audit.txt"))
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         return run_self_test()
-    if args.field_dir is None or args.fiveway_report is None:
-        parser.error("field_dir and fiveway_report are required unless --self-test is used")
+    if args.field_dir is None or args.gap_audit_report is None:
+        parser.error("field_dir and gap_audit_report are required unless --self-test is used")
 
     root = args.field_dir.expanduser().resolve()
-    report = args.fiveway_report.expanduser().resolve()
+    report = args.gap_audit_report.expanduser().resolve()
     output = args.output.expanduser().resolve()
     if not root.is_dir():
         parser.error(f"Field directory not found: {root}")
@@ -136,7 +136,7 @@ def main() -> int:
 
     rows = parse_gap_report(report.read_text(encoding="utf-8", errors="replace"))
     if not rows:
-        parser.error("No gap records found in the five-way report")
+        parser.error("No detailed gap records found; supply senran_field_skipped_dds_gap_audit_rgb24.txt, not the five-way hash summary")
     subranges = defaultdict(list)
     errors = []
     eligible_gap_records = sum(1 for row in rows if row["unit"] == TARGET_BYTES and row["bytes"] >= 5 * TARGET_BYTES)
