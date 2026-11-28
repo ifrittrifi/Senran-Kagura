@@ -16,6 +16,7 @@ Repositori ini menjadi lokasi utama penelitian dan persiapan porting SENRAN KAGU
 - Inventaris GameData penuh `senran_gamedata_asset_inventory.txt` sudah dipulihkan ke `analysis/reports/` (2,173,573 byte), bersama ringkasannya.
 - ZIP Library `field_bg00_block4_5_obj_exports.zip` berisi block4.obj, block5.obj, dan laporan ekspor. Kedua OBJ telah diverifikasi.
 - Riwayat Termux berhasil diperiksa melalui GitHub Actions. Ringkasan pemulihan ada di `analysis/reports/termux_history_recovery.md`.
+- Dua laporan inspeksi awal dari Library juga telah dimigrasikan: `analysis/reports/senran_kagura_report.txt` dan `analysis/reports/senran_kagura_inspection.txt`.
 
 ## Status UV dan materi mentah
 
