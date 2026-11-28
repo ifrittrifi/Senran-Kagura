@@ -1,0 +1,31 @@
+SENRAN KAGURA - CAT PAIR DDS HEADER/PAYLOAD COMPARISON
+MODE: READ ONLY; no DDS files extracted and no CAT source modified.
+Field directory: /storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/GameData/Model/Field
+Payload hashes are computed only for supported BC formats (BC1-BC5) and DX10 BC7.
+Unsupported or boundary-overlapping candidates are marked invalid and are not payload-hashed.
+
+PAIR: bg71.cat <=> bg_int_C.cat
+file_bytes: 44330240 vs 44330240
+validated_DDS_candidates: 128 vs 128
+supported_and_boundary_valid_payloads: 128 vs 128
+aligned_identical_payload_records: 128
+matching_sequence_blocks (left_index,right_index,count):
+  0,0,128
+same_ordinal_header_hashes: 128/128
+same_ordinal_payload_fingerprints: 128/128
+same_ordinal_following_gap_hashes: 128/128
+first_mismatches_or_unmatched_records:
+
+PAIR: bg72.cat <=> bg_int_D.cat
+file_bytes: 52131072 vs 52131072
+validated_DDS_candidates: 130 vs 130
+supported_and_boundary_valid_payloads: 130 vs 130
+aligned_identical_payload_records: 130
+matching_sequence_blocks (left_index,right_index,count):
+  0,0,130
+same_ordinal_header_hashes: 130/130
+same_ordinal_payload_fingerprints: 130/130
+same_ordinal_following_gap_hashes: 130/130
+first_mismatches_or_unmatched_records:
+
+No texture payloads were extracted; source CAT files were not modified.
