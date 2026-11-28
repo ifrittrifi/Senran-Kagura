@@ -366,3 +366,18 @@ Materi yang tidak tersedia ditandai NOT-RECOVERED dan tidak direka ulang.
 ============================================================
 AKHIR ARSIP
 ============================================================
+
+
+============================================================
+ARSIP TERPISAH UNTUK DATA YANG DIKIRIM MELALUI CHAT
+============================================================
+
+Data chat sekarang juga dipisahkan ke file TXT berikut:
+- chat_raw_bg00_hex_excerpt.txt
+- chat_raw_bg00_header_values.txt
+- chat_user_observations_and_terminal_notes.txt
+- chat_shared_artifact_index.txt
+
+File indeks menjelaskan perbedaan antara kutipan langsung dari chat,
+laporan yang dibagikan sebagai tautan, serta artefak biner yang belum
+dipulihkan. Kutipan mentah yang tidak lagi tersedia tidak direka ulang.
