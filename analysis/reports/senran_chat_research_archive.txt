@@ -357,8 +357,8 @@ Belum lengkap atau belum diverifikasi:
 - Dump hexadecimal mentah lengkap yang pernah ditempel di chat.
 - Isi asli obj.zip dan block4_5.zip.
 - Semua file OBJ hasil ekspor lokal.
-- Laporan penuh senran_gamedata_asset_inventory.txt.
-- Pesan atau lampiran lama yang tidak lagi tersedia dalam konteks aktif.
+- Dump hexadecimal lengkap dan pesan/lampiran lama yang tidak lagi
+  tersedia dalam konteks aktif.
 
 ARSIP INI TIDAK MENYATAKAN BAHWA SELURUH DATA MENTAH TELAH TERPULIHKAN.
 Materi yang tidak tersedia ditandai NOT-RECOVERED dan tidak direka ulang.
