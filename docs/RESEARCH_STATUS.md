@@ -95,6 +95,7 @@ Pemindai [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_s
 
 ## Pekerjaan yang masih terbuka
 
+1. Jalankan [senran_dds_gap_probe.py](../analysis/scripts/senran_dds_gap_probe.py) pada CAT dan laporan scan untuk memeriksa 15 ruang tambahan di antara payload DDS; jangan mengubah atau mengekstrak payload tekstur.
 1. Audit 15 ruang tambahan di antara payload DDS; klasifikasikan padding, metadata, atau record CAT.
 2. Petakan metadata/material dan relasi 102 kandidat DDS ke mesh/area.
 3. Validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
