@@ -6,7 +6,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 **Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.**
 
-Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, dan pengarsipan dua ZIP ekspor OBJ lama ke folder `obj/` repository utama telah dilakukan. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
+Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, dan pengarsipan arsip OBJ terpilih ke repository utama telah dilakukan. Empat OBJ UV sekarang berada di `obj/uv_diagnostics/` dengan checksum; ZIP mentah telah dihapus setelah verifikasi. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
 
 ## Tahap yang telah dilalui
 
@@ -17,24 +17,25 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 | 3 | Validasi blok dan geometri awal | Selesai untuk pemeriksaan yang tercatat | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
 | 4 | Pemeriksaan vertex dan topologi | Selesai sebagai diagnostik awal | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
 | 5 | Inventaris GameData | Selesai untuk pemindaian yang tercatat | Inventaris ekstensi dan ukuran file tersedia. |
-| 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat dan dikumpulkan bersama laporan serta log di folder lokal pengguna; interpretasi UV/normal belum final. |
-| 7 | Konsolidasi arsip OBJ | Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
+| 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat; indeks di luar rentang 0. |
+| 7 | Konsolidasi arsip OBJ lama | Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
+| 8 | Pengarsipan empat OBJ UV diagnostik | Selesai | Empat OBJ dan laporan skrip disimpan di `obj/uv_diagnostics/`; checksum tersedia; ZIP mentah dihapus setelah verifikasi. |
 
 ## Tahap berikutnya sampai gameplay
 
 | No. | Tahap | Status | Kriteria selesai |
 |---:|---|---|---|
-| 8 | Validasi format aset lintas sampel | Belum selesai | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
-| 9 | Pemetaan dan ekstraksi aset lengkap | Belum dimulai | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
-| 10 | Konverter aset ke format runtime Switch | Belum dimulai | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
-| 11 | Pemilihan dan implementasi runtime/engine | Belum dimulai | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
-| 12 | Integrasi aset dan sistem game | Belum dimulai | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
-| 13 | Build awal Nintendo Switch (.nro) | Belum dimulai | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
-| 14 | Pengujian boot dan menu | Belum dimulai | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
-| 15 | Pengujian pemuatan level dan karakter | Belum dimulai | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
-| 16 | Pengujian gameplay | Belum dimulai | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
-| 17 | Optimasi dan stabilisasi | Belum dimulai | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
-| 18 | Uji regresi dan rilis kandidat | Belum dimulai | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
+| 9 | Validasi format aset lintas sampel | Belum selesai | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
+| 10 | Pemetaan dan ekstraksi aset lengkap | Belum dimulai | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
+| 11 | Konverter aset ke format runtime Switch | Belum dimulai | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
+| 12 | Pemilihan dan implementasi runtime/engine | Belum dimulai | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
+| 13 | Integrasi aset dan sistem game | Belum dimulai | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
+| 14 | Build awal Nintendo Switch (.nro) | Belum dimulai | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
+| 15 | Pengujian boot dan menu | Belum dimulai | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
+| 16 | Pengujian pemuatan level dan karakter | Belum dimulai | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
+| 17 | Pengujian gameplay | Belum dimulai | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
+| 18 | Optimasi dan stabilisasi | Belum dimulai | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
+| 19 | Uji regresi dan rilis kandidat | Belum dimulai | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
 
 ## Prioritas pekerjaan langsung
 
@@ -59,7 +60,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 - Format proprietary belum seluruhnya dipahami; jangan mengasumsikan layout dari satu aset berlaku universal.
 - Aset PC mungkin membutuhkan konversi endian, format tekstur, kompresi, shader, skeleton, dan animasi.
-- Empat OBJ UV diagnostik lokal belum diperiksa visual.
+- Empat OBJ UV diagnostik belum diperiksa visual dengan tekstur.
 - Ketersediaan source/runtime game yang dapat dipakai ulang belum dipastikan.
 - Build NRO saja tidak membuktikan game sudah terport; integrasi sistem dan gameplay tetap diperlukan.
 - Pengujian akhir membutuhkan perangkat Nintendo Switch yang sesuai dan lingkungan homebrew yang sah.
