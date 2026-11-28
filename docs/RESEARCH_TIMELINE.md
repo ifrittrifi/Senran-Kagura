@@ -96,6 +96,10 @@ Skrip: [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/sen
 Analisis: [senran_field_gap_fiveway_subrange_hash_findings.md](../analysis/reports/senran_field_gap_fiveway_subrange_hash_findings.md). Laporan mentah: [senran_field_gap_fiveway_subrange_hash_audit.txt](../analysis/reports/senran_field_gap_fiveway_subrange_hash_audit.txt).
 
 
-| 33 | Persiapan pencocokan slot gap dengan payload DDS BC1 | Skrip tersedia; menunggu self-test dan eksekusi lokal | Disiapkan audit read-only yang mencocokkan hash slot 32.768 byte dari gap dengan payload BC1/DXT1 256×256 satu mip yang tervalidasi batasnya. Belum ada hasil aktual. |
+| 33 | Persiapan pencocokan slot gap dengan payload DDS BC1 | Selesai | Skrip read-only disiapkan untuk mencocokkan hash slot 32.768 byte dari gap dengan payload BC1/DXT1 256×256 satu mip yang tervalidasi. |
 
 Skrip: [senran_field_gap_bc1_payload_match_audit.py](../analysis/scripts/senran_field_gap_bc1_payload_match_audit.py). Rencana: [dokumen audit](../analysis/reports/senran_field_gap_bc1_payload_match_audit_plan.md).
+
+| 34 | Eksekusi pencocokan slot gap dengan payload DDS BC1 | Selesai; laporan diarsipkan | 96 CAT dipindai tanpa error; 85 gap memenuhi syarat; 139 hash irisan dibandingkan dengan 82 hash payload BC1/DXT1 256×256 satu mip. Tidak ada kecocokan SHA-256 persis. Batas pengujian tidak mencakup format, dimensi, atau mipmap lain. |
+
+Analisis: [senran_field_gap_bc1_payload_match_findings.md](../analysis/reports/senran_field_gap_bc1_payload_match_findings.md). Laporan mentah: [senran_field_gap_bc1_payload_match_audit.txt](../analysis/reports/senran_field_gap_bc1_payload_match_audit.txt).
