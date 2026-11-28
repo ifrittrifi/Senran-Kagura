@@ -122,3 +122,24 @@ Seluruh laporan teks penelitian yang ditemukan di repositori lama
 sudah dipindahkan. Materi yang masih kurang terutama merupakan dump
 chat lengkap yang tidak tersedia di konteks, output terminal lokal,
 dan artefak biner/model yang memerlukan pemeriksaan terpisah.
+
+
+I. PEMULIHAN ARTEFAK TAMBAHAN
+----------------------------
+1. block4.obj ditemukan di Library percakapan dan berhasil
+   dimaterialisasi. Ukuran 1,470,709 byte. Header file menyatakan
+   Block 4 memiliki 28,392 vertices dan 24,336 triangles; jumlah
+   baris vertex dan face pada file cocok dengan angka tersebut.
+2. block4_5.zip masih tersedia di repositori CHDMAN lama:
+   https://github.com/ifrittrifi/CHDMAN/blob/main/block4_5.zip
+   Ukuran 1,174,458 byte; blob SHA
+   66aa6ac3b96fa061db0e05325cb1cf33a498f199.
+3. obj.zip ditemukan dalam riwayat Git CHDMAN sebelum dihapus.
+   Commit penghapusan: 28b9b5a167f5ee391ff8771bfcf009e91cb80d20.
+   Blob SHA: 5460676871312885f029875a0efe022abbc2b950.
+   Ukuran: 1,935,358 byte.
+   Tautan historis:
+   https://github.com/ifrittrifi/CHDMAN/blob/763051bfb0d08feee8019c5a7caf3f000d1d50d0/obj.zip
+
+File ZIP belum disalin secara biner ke repositori Senran-Kagura.
+Manifest rinci ada di chat_recovered_assets_manifest.txt.
