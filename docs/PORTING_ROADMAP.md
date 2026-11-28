@@ -12,7 +12,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 - ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) **Sedang dikerjakan** — analisis payload dan struktur 96 gap besar; menyiapkan pencocokan slot 32 KiB dengan payload DDS lintas format.
 - ![SELESAI](../assets/status-selesai-teks.svg) **Sudah diselesaikan** — inventaris GameData, ekspor geometri Block 4–5, pemeriksaan topologi awal, pengarsipan tiga ZIP OBJ, pemindaian 96 CAT Field, audit fingerprint, analisis pola ukuran, dan uji pencocokan slot dengan payload BC1 terbatas.
-- ![BELUM](../assets/status-belum-abuputih.svg) — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
+- ![BELUM](../assets/status-belum-dikerjakan.svg) — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
 - ![DITUNDA](../assets/status-ditunda-putih.svg) **Ditunda** — digunakan hanya untuk pekerjaan yang secara eksplisit dihentikan sementara; saat ini belum ada tahap utama yang diberi status ini.
 - ![GAGAL](../assets/status-gagal.svg) **Gagal** — belum ada kegagalan teknis yang terkonfirmasi pada tahap utama.
 
@@ -24,7 +24,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 | ![GAGAL](../assets/status-gagal.svg) | Pengujian gagal dan hasilnya telah diverifikasi. |
 | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Sedang dikerjakan atau baru selesai sebagian. |
 | ![DITUNDA](../assets/status-ditunda-putih.svg) | Pernah direncanakan/dimulai, tetapi dihentikan sementara. |
-| ![BELUM](../assets/status-belum-abuputih.svg) | Belum dikerjakan; tidak memakai label warna. |
+| ![BELUM](../assets/status-belum-dikerjakan.svg) | Belum dikerjakan; tidak memakai label warna. |
 
 ### Capaian penting
 
@@ -77,25 +77,25 @@ Hasil yang tersedia masih berupa analisis dan diagnostik aset. Parser format len
 <tbody>
 <tr><td rowspan="2">13</td><td rowspan="2">Validasi format aset lintas sampel</td><td align="center" valign="middle"><img src="../assets/status-berlangsung-kuning.svg" alt="BERLANGSUNG"></td><td rowspan="2">Struktur CAT/TMD, geometri, UV, tekstur, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset.</td></tr>
 <tr><td><sub><small>Analisis geometri, UV, dan DDS telah berjalan; validasi material, skeleton, animasi, dan relasi ant aset masih diperlukan.</small></sub></td></tr>
-<tr><td rowspan="2">14</td><td rowspan="2">Pemetaan dan ekstraksi aset lengkap</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber.</td></tr>
+<tr><td rowspan="2">14</td><td rowspan="2">Pemetaan dan ekstraksi aset lengkap</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber.</td></tr>
 <tr><td><sub><small>Belum dimulai: siapkan pipeline ekstraksi setelah struktur format utama tervalidasi.</small></sub></td></tr>
-<tr><td rowspan="2">15</td><td rowspan="2">Konverter aset ke format runtime Switch</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target.</td></tr>
+<tr><td rowspan="2">15</td><td rowspan="2">Konverter aset ke format runtime Switch</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target.</td></tr>
 <tr><td><sub><small>Belum dimulai: tentukan format perantara dan konversi aset untuk runtime Switch.</small></sub></td></tr>
-<tr><td rowspan="2">16</td><td rowspan="2">Pemilihan dan implementasi runtime/engine</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch.</td></tr>
+<tr><td rowspan="2">16</td><td rowspan="2">Pemilihan dan implementasi runtime/engine</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch.</td></tr>
 <tr><td><sub><small>Belum dimulai: pilih engine/runtime dan implementasikan subsistem inti Switch.</small></sub></td></tr>
-<tr><td rowspan="2">17</td><td rowspan="2">Integrasi aset dan sistem game</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay.</td></tr>
+<tr><td rowspan="2">17</td><td rowspan="2">Integrasi aset dan sistem game</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay.</td></tr>
 <tr><td><sub><small>Belum dimulai: integrasikan aset, scene, karakter, kamera, UI, animasi, dan audio.</small></sub></td></tr>
-<tr><td rowspan="2">18</td><td rowspan="2">Build awal Nintendo Switch (.nro)</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani.</td></tr>
+<tr><td rowspan="2">18</td><td rowspan="2">Build awal Nintendo Switch (.nro)</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani.</td></tr>
 <tr><td><sub><small>Belum dimulai: target build NRO yang dapat diluncurkan dan direproduksi.</small></sub></td></tr>
-<tr><td rowspan="2">19</td><td rowspan="2">Pengujian boot dan menu</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal.</td></tr>
+<tr><td rowspan="2">19</td><td rowspan="2">Pengujian boot dan menu</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal.</td></tr>
 <tr><td><sub><small>Belum dimulai: uji startup, pemuatan data, menu, input, dan stabilitas awal.</small></sub></td></tr>
-<tr><td rowspan="2">20</td><td rowspan="2">Pengujian pemuatan level dan karakter</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar.</td></tr>
+<tr><td rowspan="2">20</td><td rowspan="2">Pengujian pemuatan level dan karakter</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar.</td></tr>
 <tr><td><sub><small>Belum dimulai: uji pemuatan level, karakter, model, tekstur, animasi, dan audio.</small></sub></td></tr>
-<tr><td rowspan="2">21</td><td rowspan="2">Pengujian gameplay</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash.</td></tr>
+<tr><td rowspan="2">21</td><td rowspan="2">Pengujian gameplay</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash.</td></tr>
 <tr><td><sub><small>Belum dimulai: uji alur stage dan mekanika gameplay dari awal sampai akhir.</small></sub></td></tr>
-<tr><td rowspan="2">22</td><td rowspan="2">Optimasi dan stabilisasi</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch.</td></tr>
+<tr><td rowspan="2">22</td><td rowspan="2">Optimasi dan stabilisasi</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch.</td></tr>
 <tr><td><sub><small>Belum dimulai: ukur dan optimalkan performa, memori, loading, dan stabilitas.</small></sub></td></tr>
-<tr><td rowspan="2">23</td><td rowspan="2">Uji regresi dan rilis kandidat</td><td align="center" valign="middle"><img src="../assets/status-belum-abuputih.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi.</td></tr>
+<tr><td rowspan="2">23</td><td rowspan="2">Uji regresi dan rilis kandidat</td><td align="center" valign="middle"><img src="../assets/status-belum-dikerjakan.svg" alt="BELUM DIKERJAKAN"></td><td rowspan="2">Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi.</td></tr>
 <tr><td><sub><small>Belum dimulai: jalankan regresi menyeluruh dan siapkan kandidat rilis.</small></sub></td></tr>
 </tbody>
 </table>
