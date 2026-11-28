@@ -46,6 +46,8 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
+- [Hasil perbandingan DDS keluarga bg57](analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt) — 48 payload identik bg57/bg57_00, 23 bg57/bg57_01, dan 30 bg57/bg58; ketiga pasangan menunjukkan reuse parsial dengan susunan/kandidat berbeda.
+
 ## Struktur repositori
 
 - `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py), serta [probe byte di antara payload DDS](analysis/scripts/senran_dds_gap_probe.py) dan [audit struktur gap](analysis/scripts/senran_dds_gap_structure_audit.py), serta [pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py) dan [pembanding header/payload DDS antar-CAT](analysis/scripts/senran_cat_pair_dds_compare.py).
