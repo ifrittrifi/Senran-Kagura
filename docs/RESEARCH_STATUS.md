@@ -27,7 +27,7 @@ Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi
 
 Dua arsip OBJ terdahulu dan satu arsip UV sekarang disimpan bersama di `obj/archives/`; seluruh checksum terpusat di `obj/archives/SHA256SUMS.txt`.
 
-Arsip sumber `obj.zip` berisi empat OBJ UV diagnostik dan satu laporan skrip. Kelimanya kini dikemas kembali sebagai satu arsip khusus `obj/archives/bg00_block4_5_uv_diagnostics.zip`. Workflow memverifikasi `unzip -t`, memastikan daftar isi tepat lima file, mengekstrak ulang, membandingkan setiap file byte demi byte, dan memverifikasi SHA-256 ZIP. Setelah itu empat file `.obj` lepas dan laporan lepas dihapus dari repository. Folder hanya menyimpan ZIP, checksum, dan README penjelas.
+Ketiga arsip sekarang menggunakan profil pembuatan seragam: ekstrak ke direktori sementara, bangun ulang dengan `zip -X -9`, simpan seluruh anggota di root ZIP tanpa folder pembungkus, uji `unzip -t`, ekstrak ulang, lalu bandingkan isi byte demi byte. Manifest `obj/archives/SHA256SUMS.txt` mencatat ketiga checksum. README aturan arsip berada di `obj/archives/README.md`.
 
 | File | Ukuran |
 |---|---:|
@@ -82,7 +82,7 @@ Kandidat layout record 28 byte:
 
 - OBJ Block 4: 28,392 vertex dan 24,336 face.
 - OBJ Block 5: 33,291 vertex dan 46,032 face.
-- Dua arsip OBJ lama berada langsung di `obj/`; empat varian UV berada di dalam ZIP khusus pada `obj/uv_diagnostics/`. Tidak ada file `.obj` lepas di pohon repository.
+- Tiga ZIP OBJ berada bersama di `obj/archives/`; tidak ada file `.obj` lepas atau subfolder arsip lain di pohon `obj/`.
 - Inventaris GameData: 6,231 CAT (~16.36 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN.
 - Tidak ditemukannya ekstensi GXT/DDS/TMD terpisah tidak membuktikan format tersebut tidak tertanam dalam CAT.
 
