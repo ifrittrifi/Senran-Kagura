@@ -122,9 +122,9 @@ SHA-256:
 
 ## Referensi laporan rinci
 
-- [Laporan diagnostik UV bg00.cat](bg00_uv_diagnostic.md)
-- senran_tmd_map.txt, senran_tmd_map_stage2.txt, senran_tmd_map_stage3.txt, senran_tmd_sections.txt
-- senran_blocks_validation.txt, senran_block3_check.txt, senran_block3_check_v2.txt
-- senran_vertex_attributes.txt, senran_block4_5_vertex_probe.txt
-- senran_block4_5_topology_v2_report.txt, senran_component_structure_audit.txt
-- senran_gamedata_asset_inventory.txt, senran_gamedata_asset_inventory_summary.txt
+- [Laporan diagnostik UV bg00.cat](../analysis/reports/bg00_uv_diagnostic.md)
+- [senran_tmd_map.txt](../analysis/reports/senran_tmd_map.txt), [senran_tmd_map_stage2.txt](../analysis/reports/senran_tmd_map_stage2.txt), [senran_tmd_map_stage3.txt](../analysis/reports/senran_tmd_map_stage3.txt), [senran_tmd_sections.txt](../analysis/reports/senran_tmd_sections.txt)
+- [senran_blocks_validation.txt](../analysis/reports/senran_blocks_validation.txt), [senran_block3_check.txt](../analysis/reports/senran_block3_check.txt), [senran_block3_check_v2.txt](../analysis/reports/senran_block3_check_v2.txt)
+- [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt), [senran_block4_5_vertex_probe.txt](../analysis/reports/senran_block4_5_vertex_probe.txt)
+- [senran_block4_5_topology_v2_report.txt](../analysis/reports/senran_block4_5_topology_v2_report.txt), [senran_component_structure_audit.txt](../analysis/reports/senran_component_structure_audit.txt)
+- [senran_gamedata_asset_inventory.txt](../analysis/reports/senran_gamedata_asset_inventory.txt), [senran_gamedata_asset_inventory_summary.txt](../analysis/reports/senran_gamedata_asset_inventory_summary.txt)
