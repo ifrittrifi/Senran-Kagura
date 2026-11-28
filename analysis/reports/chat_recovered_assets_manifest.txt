@@ -1,0 +1,91 @@
+MANIFEST PEMULIHAN ARTEFAK CHAT - SENRAN KAGURA
+============================================================
+
+1. BLOCK4.OBJ - BERHASIL DIPULIHKAN DARI LIBRARY
+------------------------------------------------
+Nama: block4.obj
+Lokasi kerja saat ini: /mnt/data/files/block4.obj
+Ukuran: 1,470,709 byte
+
+Pemeriksaan isi:
+- Header: # SENRAN KAGURA - block4
+- Vertices: 28,392
+- Triangles: 24,336
+- Baris vertex terhitung: 28,392
+- Baris face terhitung: 24,336
+- Baris vt/vn: tidak ada pada file ini.
+
+File tersedia sebagai artefak Library percakapan dan telah
+dimaterialisasi untuk pemulihan. File ini sesuai dengan statistik
+Block 4 yang tercatat dalam laporan penelitian.
+
+2. BLOCK4_5.ZIP - SUMBER LAMA MASIH TERSEDIA
+--------------------------------------------
+Repositori sumber:
+https://github.com/ifrittrifi/CHDMAN
+
+Path:
+block4_5.zip
+
+Ukuran: 1,174,458 byte
+Git blob SHA:
+66aa6ac3b96fa061db0e05325cb1cf33a498f199
+
+Tautan unduh:
+https://github.com/ifrittrifi/CHDMAN/blob/main/block4_5.zip
+
+Catatan:
+File masih tercatat di repositori CHDMAN. Belum disalin secara
+biner ke repositori Senran-Kagura karena jalur transfer biner yang
+tersedia pada sesi ini tidak mengembalikan isi ZIP.
+
+3. OBJ.ZIP - DITEMUKAN DI RIWAYAT GIT SETELAH PENGHAPUSAN
+--------------------------------------------------------
+Repositori sumber:
+https://github.com/ifrittrifi/CHDMAN
+
+Nama: obj.zip
+Ukuran: 1,935,358 byte
+Git blob SHA:
+5460676871312885f029875a0efe022abbc2b950
+
+Commit penghapusan:
+28b9b5a167f5ee391ff8771bfcf009e91cb80d20
+Tanggal commit: 2026-11-28
+
+Commit/ref sebelum penghapusan:
+763051bfb0d08feee8019c5a7caf3f000d1d50d0
+
+Tautan historis:
+https://github.com/ifrittrifi/CHDMAN/blob/763051bfb0d08feee8019c5a7caf3f000d1d50d0/obj.zip
+
+Catatan:
+File dapat ditelusuri melalui riwayat Git pada commit sebelum
+penghapusan. Isi ZIP belum berhasil disalin ke repositori baru.
+
+4. BLOCK5.OBJ / OUTPUT OBJ LAIN
+-------------------------------
+Pencarian Library untuk block5.obj, obj.zip, dan block4_5.zip
+tidak menemukan salinan terpisah tambahan. Belum dapat dipulihkan
+sebagai file lokal dari sumber yang ditemukan.
+
+5. DUMP HEX CHAT DAN OUTPUT TERMINAL
+------------------------------------
+Dump hexadecimal bg00.cat lengkap, seluruh tabel header UINT64,
+dan output terminal UV diagnostic lengkap belum ditemukan dalam
+Library atau konteks percakapan yang tersedia.
+
+Hanya kutipan yang sudah diarsipkan dalam:
+- chat_raw_bg00_hex_excerpt.txt
+- chat_raw_bg00_header_values.txt
+- chat_user_observations_and_terminal_notes.txt
+
+6. BATAS PEMULIHAN
+------------------
+Tidak ada byte ZIP, dump hex, atau output terminal yang direka ulang.
+Artefak yang dapat diakses kembali diberi tautan dan identitas sumber.
+Artefak yang belum dapat disalin tetap ditandai belum dipulihkan.
+
+============================================================
+AKHIR MANIFEST
+============================================================
