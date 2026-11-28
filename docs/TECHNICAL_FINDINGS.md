@@ -116,6 +116,8 @@ Hash yang sama membuktikan byte gap tersebut identik, tetapi tidak membuktikan s
 
 Implikasi analisis: kelompok CAT dengan gap identik menjadi prioritas untuk dibandingkan pada level header DDS, offset, ukuran payload, daftar identifier, serta struktur model. Prioritas pertama adalah memeriksa pasangan `bg11/bg73`, `bg51/bg67`, `bg52/bg68`, dan keluarga `bg57`; setelah itu pasangan `bg_int_*`. 117 gap yang dilewati perlu ditinjau terpisah setelah batas dukungan format dan ukuran scanner dievaluasi.
 
+Rincian seluruh 36 kelompok gap identik lintas CAT, termasuk SHA-256, ukuran, offset kandidat DDS sebelum/sesudah, dan identifier: [audit reuse metadata lintas CAT](../analysis/reports/senran_field_material_reuse_audit.md).
+
 ## Sampel atribut Block 3
 
 Laporan [senran_block3_check_v2.txt](../analysis/reports/senran_block3_check_v2.txt) memetakan kandidat awal vertex Block 3 pada `0x17E1C0` sampai `0x24F200`, dengan 30,576 record. Uji stride menunjukkan 28 byte paling konsisten dengan XYZ dan bounds yang diukur. Laporan [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt) memeriksa record 28 byte tersebut:
