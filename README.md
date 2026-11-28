@@ -4,7 +4,7 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 
 ## Status saat ini
 
-**TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Seluruh hasil OBJ di repository disimpan sebagai arsip ZIP terpisah sesuai kelompoknya; tidak ada file `.obj` lepas di folder `obj/archives/`. Setiap arsip memiliki checksum SHA-256.
+**TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Seluruh hasil OBJ disimpan bersama di `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompoknya. Ketiga ZIP dibangun dengan profil seragam `zip -X -9`, anggota ZIP berada di root tanpa folder pembungkus, dan checksum dikelola dalam satu manifest.
 
 Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain. Skrip statistik atribut read-only telah ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi sebelum pemilihan format.
 
@@ -32,14 +32,14 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
 - [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic_2026-11-29.md)
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
-- [Arsip OBJ](obj/)
+- [Arsip OBJ](obj/archives/)
 
 ## Struktur repositori
 
 - `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py).
 - `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
 - `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
-- `obj/` — hanya arsip ZIP per kelompok dan checksum; rincian arsip UV ada di `obj/uv_diagnostics/README.md`.
+- `obj/archives/` — seluruh ZIP OBJ berada di satu folder; README dan satu manifest checksum mencakup ketiga arsip.
 
 ## Prinsip pengarsipan dan teknis
 
