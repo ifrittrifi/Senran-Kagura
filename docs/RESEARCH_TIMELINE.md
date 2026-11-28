@@ -63,3 +63,6 @@ Lihat [roadmap lengkap sampai gameplay](PORTING_ROADMAP.md).
 
 Laporan lengkap: [senran_cat_pair_dds_compare_bg57_family.txt](../analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt).
 
+| 27 | Penambahan audit rinci gap DDS yang dilewati | Skrip tersedia; menunggu eksekusi lokal | Skrip baru mengklasifikasikan format/resource belum didukung, payload overlap kandidat berikutnya, dan gap di atas batas ukuran; mencatat offset dan ukuran wilayah unresolved tanpa mengekstrak DDS atau mengubah CAT. Cakupan payload diperluas ke BC1–BC5 dan DX10 BC7 Texture2D satu elemen. |
+
+Skrip: [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py).
