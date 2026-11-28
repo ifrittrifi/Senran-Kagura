@@ -170,8 +170,8 @@ def run_self_test() -> int:
         ({"format_name": "BC4", "width": 256, "height": 256, "mip_count": 1}, 32768),
         ({"format_name": "BC5", "width": 128, "height": 128, "mip_count": 1}, 16384),
         ({"format_name": "RGB/other (24 bpp)", "width": 128, "height": 64, "mip_count": 1}, 24576),
-        ({"format_name": "DX10 extended header", "width": 128, "height": 128, "mip_count": 1,
-          "dx10": {"dxgi_format": 98, "resource_dimension": 3, "array_size": 1}}, 65536),
+        ({"format_name": "DX10 extended header", "width": 128, "height": 256, "mip_count": 1,
+          "dx10": {"dxgi_format": 98, "resource_dimension": 3, "array_size": 1}}, 32768),
     ]
     for item, expected in test_items:
         actual = payload_size(item)
