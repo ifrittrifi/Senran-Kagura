@@ -118,4 +118,9 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 
 ## Tahap aktif: fingerprint lima subrentang pada 96 gap
 
+## Hasil: fingerprint lima subrentang pada 96 gap
+
+![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Audit selesai dijalankan dan hasilnya diarsipkan. Temuan utama: 12 gap pada keluarga `bg70`/`bg_int_B` memiliki slot 4 dan 5 identik; reuse hash lintas file juga terlihat pada `bg17`, `bg71`/`bg_int_C`, dan pasangan CAT lain. Tahap berikutnya memvalidasi apakah batas lima irisan berkorespondensi dengan ukuran payload dari header DDS. Status riset tetap berlangsung karena arti struktur belum terkonfirmasi. [Analisis hasil](../analysis/reports/senran_field_gap_fiveway_subrange_hash_findings.md).
+
+
 ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Skrip [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) siap dijalankan untuk menguji lima jendela berukuran sama pada setiap gap. Sisa byte pada empat pengecualian diperiksa sebagai tail terpisah. Pembagian ini hanya alat analisis, bukan asumsi batas tekstur. Status tetap berlangsung sampai hasil aktual diperiksa.
