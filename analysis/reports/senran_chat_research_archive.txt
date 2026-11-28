@@ -381,3 +381,21 @@ Data chat sekarang juga dipisahkan ke file TXT berikut:
 File indeks menjelaskan perbedaan antara kutipan langsung dari chat,
 laporan yang dibagikan sebagai tautan, serta artefak biner yang belum
 dipulihkan. Kutipan mentah yang tidak lagi tersedia tidak direka ulang.
+
+
+============================================================
+PEMULIHAN MATERI YANG SEBELUMNYA BELUM ADA DI REPOSITORI UTAMA
+============================================================
+
+Laporan inventaris GameData lengkap kini telah dipulihkan sebagai:
+analysis/reports/senran_gamedata_asset_inventory.txt
+
+Sumber pemulihan: blob laporan yang masih tersedia di repositori CHDMAN.
+Isi teks dipindahkan utuh (2,173,573 karakter). Laporan tersebut
+berisi ringkasan ekstensi dan daftar kandidat aset. Header laporan
+menyatakan proses hanya membaca daftar file dan mengambil sampel
+32 byte; file game tidak diekstrak, diganti nama, atau dimodifikasi.
+
+Dengan pemulihan ini, laporan inventaris lengkap tidak lagi berstatus
+belum tersedia. Namun dump hex lengkap dari chat dan isi ZIP model yang
+belum dipindahkan tetap belum dapat dinyatakan pulih.
