@@ -30,8 +30,8 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Urutan progress dan roadmap sampai gameplay](docs/PORTING_ROADMAP.md)
 - [Linimasa analisis aset](docs/RESEARCH_TIMELINE.md)
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
-- [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic_2026-11-29.md)
-- [Laporan statistik atribut bg00.cat](analysis/reports/bg00_attribute_stats_2026-11-29.txt)
+- [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic.md)
+- [Laporan statistik atribut bg00.cat](analysis/reports/bg00_attribute_stats.txt)
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
