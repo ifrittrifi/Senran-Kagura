@@ -45,7 +45,7 @@ def inspect_header(header, file_size):
     mip_count = u32(header, 28)
     pf_size = u32(header, 76)
     pf_flags = u32(header, 80)
-    fourcc = header[84:88]
+    fourcc = bytes(header[84:88])
     rgb_bits = u32(header, 88)
 
     # Strict structural checks reduce false positives from arbitrary "DDS " text.
