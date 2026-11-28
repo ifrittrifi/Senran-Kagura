@@ -22,17 +22,20 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 | 16 | Konsolidasi direktori OBJ | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
 | 17 | Pemindai signature DDS dalam CAT | Skrip read-only ditambahkan dan diuji pada data sintetis; pemindaian `bg00.cat` menemukan 102 kandidat DDS. |
 | 18 | Validasi ukuran payload DDS | 86 dari 101 batas antarkandidat cocok persis dengan ukuran header + payload BC terhitung; 15 batas memiliki ruang tambahan 796–1.328 byte, tanpa overlap terhitung. Laporan validasi diarsipkan. |
-| 19 | Probe ruang tambahan DDS | Skrip read-only `senran_dds_gap_probe.py` dibuat untuk memeriksa byte di antara payload terhitung dan header berikutnya; belum dijalankan pada CAT lokal. |
+| 19 | Probe ruang tambahan DDS | Skrip read-only dijalankan pada `bg00.cat`; 15 gap diperiksa, tidak ada overlap, dan ditemukan string nama material/tekstur serta flag blend. Laporan lengkap diarsipkan. |
+| 20 | Identifikasi awal metadata material | Nama seperti `bg00_ground_mask`, `bg00_treeleaf01`, `bg00_plant01`, `bg00_water00_nml`, serta flag `non_add`/`non_mul` ditemukan di dalam gap. Struktur record dan korelasi dengan DDS/mesh masih perlu dipetakan. |
 
 ## Interpretasi saat ini
 
-Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. Pemindaian `bg00.cat` menemukan 102 kandidat DDS; 86 dari 101 batas antarkandidat cocok persis dengan ukuran payload terhitung. Lima belas ruang tambahan dan relasi material/mesh masih perlu dipetakan. Interpretasi UV dan normal masih hipotesis; pencocokan tekstur dan inspeksi visual belum dilakukan.
+Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. Pemindaian `bg00.cat` menemukan 102 kandidat DDS; 86 dari 101 batas antarkandidat cocok persis dengan ukuran payload terhitung. Lima belas ruang tambahan kini terbukti memuat metadata nama material/tekstur dan flag blend; struktur field serta relasi material/mesh ke kandidat DDS masih perlu dipetakan. Interpretasi UV dan normal masih hipotesis; pencocokan tekstur dan inspeksi visual belum dilakukan.
 
 ## Tahap lanjutan
 
-1. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
-2. Validasi atribut vertex dan UV lintas aset.
-3. Pemetaan material, tekstur, model, skeleton, animasi, dan level.
+1. Petakan struktur record metadata material yang ditemukan di gap DDS.
+2. Korelasikan nama material/tekstur dengan kandidat DDS dan mesh yang menggunakannya.
+3. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
+4. Validasi atribut vertex dan UV lintas aset.
+5. Pemetaan model, skeleton, animasi, dan level.
 4. Spesifikasi format dan parser container.
 5. Ekstraksi serta konversi aset ke format runtime.
 6. Penentuan runtime/engine dan implementasi sistem dasar Switch.
