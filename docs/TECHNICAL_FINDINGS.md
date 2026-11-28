@@ -53,6 +53,10 @@ Nilai ini adalah interpretasi eksperimen, bukan spesifikasi format yang terkonfi
 
 Rincian angka dan output terminal: [laporan diagnostik UV](../analysis/reports/bg00_uv_diagnostic_2026-11-29.md).
 
+## Diagnostik statistik atribut lanjutan
+
+Skrip `analysis/scripts/senran_bg00_attribute_stats.py` disiapkan untuk mengukur distribusi kandidat UV pada offset +0x14 (signed dan unsigned) serta +0x18 (unsigned), panjang normal signed-byte sebelum normalisasi, kanal byte pada +0x10, dan batas XYZ. Output yang diharapkan adalah `senran_bg00_attribute_stats.txt` di direktori sumber CAT. Skrip bersifat read-only. Belum ada hasil eksekusi; statistik nantinya hanya membantu menyaring hipotesis dan tidak menggantikan pemeriksaan tekstur/visual.
+
 ## Kandidat layout vertex
 
 | Offset | Kandidat data | Keyakinan |
