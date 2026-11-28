@@ -94,3 +94,8 @@ Skrip: [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/sen
 | 32 | Audit hash lima subrentang pada 96 gap | Selesai; hasil diarsipkan | 96/96 gap diproses tanpa error; 480 subrentang, 169 hash unik, dan 12 gap memiliki slot 4/5 identik. Reuse byte lintas file terdeteksi, tetapi batas tekstur/resource belum terbukti. |
 
 Analisis: [senran_field_gap_fiveway_subrange_hash_findings.md](../analysis/reports/senran_field_gap_fiveway_subrange_hash_findings.md). Laporan mentah: [senran_field_gap_fiveway_subrange_hash_audit.txt](../analysis/reports/senran_field_gap_fiveway_subrange_hash_audit.txt).
+
+
+| 33 | Persiapan pencocokan slot gap dengan payload DDS BC1 | Skrip tersedia; menunggu self-test dan eksekusi lokal | Disiapkan audit read-only yang mencocokkan hash slot 32.768 byte dari gap dengan payload BC1/DXT1 256×256 satu mip yang tervalidasi batasnya. Belum ada hasil aktual. |
+
+Skrip: [senran_field_gap_bc1_payload_match_audit.py](../analysis/scripts/senran_field_gap_bc1_payload_match_audit.py). Rencana: [dokumen audit](../analysis/reports/senran_field_gap_bc1_payload_match_audit_plan.md).
