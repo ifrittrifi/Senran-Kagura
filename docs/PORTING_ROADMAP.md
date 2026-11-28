@@ -4,11 +4,39 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 ## Ringkasan posisi
 
-**Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.** ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg)
+<badge color="warning">TAHAP 2 — BERLANGSUNG</badge>
 
-**Legenda status:** ![SELESAI](../assets/status-selesai.svg) = berhasil sesuai cakupan yang tercatat; ![GAGAL](../assets/status-gagal.svg) = gagal berdasarkan hasil uji; ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) = masih berlangsung atau baru selesai sebagian; ![DITUNDA](../assets/status-ditunda.svg) = pekerjaan pernah direncanakan/dimulai tetapi sengaja dihentikan sementara dan belum menjadi prioritas aktif. Tahap yang belum dikerjakan dibiarkan tanpa label. Status DITUNDA berbeda dari BELUM DIMULAI. Belum ada kegagalan teknis yang terkonfirmasi pada pekerjaan yang tercatat.
+**Fokus saat ini:** analisis dan validasi format aset, terutama investigasi 96 gap besar pada file CAT di direktori Field.
 
-Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, pengarsipan, audit gap DDS bg00, dan pemindaian metadata material lintas 96 CAT Field telah dilakukan. Seluruh hasil OBJ disimpan dalam satu folder `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpisah. Ketiga ZIP dibangun ulang dengan profil seragam `zip -X -9`, seluruh anggota berada di root ZIP, dan hasil ekstraksi dibandingkan byte demi byte. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
+### Status proyek
+
+- ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) **Sedang dikerjakan** — analisis payload dan struktur 96 gap besar; menyiapkan pencocokan slot 32 KiB dengan payload DDS lintas format.
+- ![SELESAI](../assets/status-selesai.svg) **Sudah diselesaikan** — inventaris GameData, ekspor geometri Block 4–5, pemeriksaan topologi awal, pengarsipan tiga ZIP OBJ, pemindaian 96 CAT Field, audit fingerprint, analisis pola ukuran, dan uji pencocokan slot dengan payload BC1 terbatas.
+- **Belum dimulai** — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
+- ![DITUNDA](../assets/status-ditunda.svg) **Ditunda** — digunakan hanya untuk pekerjaan yang secara eksplisit dihentikan sementara; saat ini belum ada tahap utama yang diberi status ini.
+- ![GAGAL](../assets/status-gagal.svg) **Gagal** — belum ada kegagalan teknis yang terkonfirmasi pada tahap utama.
+
+### Legenda status
+
+| Label | Arti |
+|---|---|
+| ![SELESAI](../assets/status-selesai.svg) | Berhasil sesuai cakupan dan bukti yang tercatat. |
+| ![GAGAL](../assets/status-gagal.svg) | Pengujian gagal dan hasilnya telah diverifikasi. |
+| ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Sedang dikerjakan atau baru selesai sebagian. |
+| ![DITUNDA](../assets/status-ditunda.svg) | Pernah direncanakan/dimulai, tetapi dihentikan sementara. |
+| **Belum dimulai** | Belum dikerjakan; tidak memakai label warna. |
+
+### Capaian penting
+
+- **Geometri:** Block 4 dan Block 5 berhasil diekspor ke OBJ; pemeriksaan indeks awal tidak menemukan indeks di luar rentang.
+- **Arsip:** seluruh keluaran OBJ tersimpan dalam tiga ZIP di `obj/archives/`; arsip diuji dan checksum dicatat.
+- **Field CAT:** 96 file dipindai tanpa error; ditemukan 6.648 kandidat DDS tervalidasi dan 3.078 identifier unik pada 497 gap ber-identifier.
+- **Gap DDS:** audit RGB24 menyisakan 96 gap besar; analisis lima subrentang dan fingerprint telah dilakukan.
+- **Pencocokan payload:** audit terbatas terhadap payload BC1 256×256 satu mip tidak menemukan kecocokan persis. Cakupan ini belum menutup kemungkinan format, ukuran, atau pola kecocokan lain.
+
+### Batas kemajuan saat ini
+
+Hasil yang tersedia masih berupa analisis dan diagnostik aset. Parser format lengkap, pipeline konversi aset siap-runtime, integrasi engine, build NRO, boot game, dan pengujian gameplay belum dibuktikan. Karena itu proyek belum dapat dinyatakan sebagai port yang sudah berjalan di Nintendo Switch.
 
 ## Tahap yang telah dilalui
 
