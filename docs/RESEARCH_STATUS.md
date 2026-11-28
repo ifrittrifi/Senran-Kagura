@@ -125,7 +125,7 @@ Perbandingan DDS lokal read-only untuk lima pasangan tambahan telah selesai tanp
 
 ## Pekerjaan yang masih terbuka
 
-1. Bandingkan keluarga bg57 (bg57, bg57_00, bg57_01, bg58) pada level header/payload; pasangan bg11/bg73, bg51/bg67, bg52/bg68, bg69/bg_int_A, dan bg70/bg_int_B sudah diperiksa.
+1. Audit 117 gap yang dilewati scanner karena format belum didukung, overlap, atau batas ukuran; keluarga bg57 sudah dibandingkan.
 2. Audit 117 gap yang dilewati (format belum didukung, overlap, atau batas ukuran), tanpa menganggapnya sebagai data kosong.
 3. Petakan identifier material ke DDS dan mesh/area, lalu validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
