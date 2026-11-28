@@ -6,7 +6,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 **Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.**
 
-Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, dan pengarsipan arsip OBJ terpilih ke repository utama telah dilakukan. Empat OBJ UV sekarang berada di `obj/uv_diagnostics/` dengan checksum; ZIP mentah telah dihapus setelah verifikasi. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
+Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, dan pengarsipan telah dilakukan. Seluruh hasil OBJ disimpan dalam tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas di repository. ZIP UV diverifikasi isi, ekstraksi, dan checksum sebelum file lepas dibersihkan. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
 
 ## Tahap yang telah dilalui
 
@@ -19,7 +19,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 | 5 | Inventaris GameData | Selesai untuk pemindaian yang tercatat | Inventaris ekstensi dan ukuran file tersedia. |
 | 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat; indeks di luar rentang 0. |
 | 7 | Konsolidasi arsip OBJ lama | Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
-| 8 | Pengarsipan empat OBJ UV diagnostik | Selesai | Empat OBJ dan laporan skrip disimpan di `obj/uv_diagnostics/`; checksum tersedia; ZIP mentah dihapus setelah verifikasi. |
+| 8 | Pengarsipan empat OBJ UV diagnostik | Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/uv_diagnostics/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
 
 ## Tahap berikutnya sampai gameplay
 
