@@ -4,7 +4,9 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 ## Ringkasan posisi
 
-**Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.**
+**Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.** 🟨
+
+**Legenda status:** 🟩 berhasil diselesaikan (sesuai cakupan yang tercatat); 🟥 gagal berdasarkan hasil uji; 🟨 masih berlangsung atau baru selesai sebagian. Tahap yang belum dikerjakan tidak diberi blok warna. Tidak ada kegagalan teknis yang terkonfirmasi pada pekerjaan yang tercatat saat ini, sehingga belum ada baris merah.
 
 Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, pengarsipan, audit gap DDS bg00, dan pemindaian metadata material lintas 96 CAT Field telah dilakukan. Seluruh hasil OBJ disimpan dalam satu folder `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpisah. Ketiga ZIP dibangun ulang dengan profil seragam `zip -X -9`, seluruh anggota berada di root ZIP, dan hasil ekstraksi dibandingkan byte demi byte. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
 
@@ -12,19 +14,19 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 | No. | Tahap | Status | Hasil / bukti |
 |---:|---|---|---|
-| 1 | Identifikasi instalasi PC dan struktur GameData | Selesai sebagian | Laporan inspeksi struktur dan inventaris GameData tersedia. |
-| 2 | Pembacaan container CAT dan pemetaan TMD | Selesai sebagian | Peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia. |
-| 3 | Validasi blok dan geometri awal | Selesai untuk pemeriksaan yang tercatat | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
-| 4 | Pemeriksaan vertex dan topologi | Selesai sebagai diagnostik awal | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
-| 5 | Inventaris GameData | Selesai untuk pemindaian yang tercatat | Inventaris ekstensi dan ukuran file tersedia. |
-| 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat; indeks di luar rentang 0. |
-| 7 | Konsolidasi arsip OBJ lama | Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
-| 8 | Pengarsipan empat OBJ UV diagnostik | Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
-| 9 | Statistik atribut Block 4–5 | Selesai sebagai diagnostik | Skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
-| 10 | Probe metadata pada 15 ruang tambahan DDS | Selesai sebagai inspeksi read-only | Laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
-| 11 | Audit struktur string dan byte gap DDS | Selesai sebagai analisis laporan | 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
+| 1 | Identifikasi instalasi PC dan struktur GameData | 🟨 Selesai sebagian | Laporan inspeksi struktur dan inventaris GameData tersedia. |
+| 2 | Pembacaan container CAT dan pemetaan TMD | 🟨 Selesai sebagian | Peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia. |
+| 3 | Validasi blok dan geometri awal | 🟨 Sebagian validasi berhasil | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
+| 4 | Pemeriksaan vertex dan topologi | 🟩 Diagnostik awal berhasil | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
+| 5 | Inventaris GameData | 🟩 Pemindaian berhasil | Inventaris ekstensi dan ukuran file tersedia. |
+| 6 | Ekspor UV diagnostik Block 4–5 | 🟨 Ekspor berhasil; validasi format berlangsung | Empat OBJ dibuat; indeks di luar rentang 0. |
+| 7 | Konsolidasi arsip OBJ lama | 🟩 Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
+| 8 | Pengarsipan empat OBJ UV diagnostik | 🟩 Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
+| 9 | Statistik atribut Block 4–5 | 🟩 Diagnostik selesai | Skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
+| 10 | Probe metadata pada 15 ruang tambahan DDS | 🟩 Inspeksi selesai | Laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
+| 11 | Audit struktur string dan byte gap DDS | 🟩 Analisis selesai | 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
 
-| 12 | Pemindaian metadata material lintas CAT Field | Selesai untuk cakupan scanner saat ini | 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, 117 gap dilewati. Laporan dan analisis hash diarsipkan. |
+| 12 | Pemindaian metadata material lintas CAT Field | 🟩 Pemindaian selesai untuk cakupan scanner | 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, 117 gap dilewati. Laporan dan analisis hash diarsipkan. |
 
 ## Tahap berikutnya sampai gameplay
 
@@ -44,16 +46,11 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-2. Audit 117 gap yang dilewati scanner; perbandingan keluarga bg57 sudah selesai dan hasilnya diarsipkan.
-3. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran; perluas dukungan hanya setelah validasi payload.
-4. Cari tabel material/model dan korelasikan identifier dengan DDS serta mesh terkait; validasi kandidat DX10 (`dxgi_format=98`) dan format/mipmap yang belum pasti.
-4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
-5. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
-6. Identifikasi format model, skeleton, animasi, dan data level lain.
-7. Buat spesifikasi container dan parser yang dapat diuji ulang.
-8. Tentukan format aset perantara dan target runtime Switch.
-9. Bangun satu vertical slice: satu area, satu karakter, satu kamera, input dasar, dan satu interaksi gameplay.
-10. Setelah vertical slice stabil, perluas cakupan aset dan sistem game.
+🟨 **Sedang dikerjakan:** telaah 96 gap berukuran di atas batas inspeksi dan 10 kasus format/resource yang belum didukung. Audit rinci telah menghasilkan laporan, tetapi isi rentang tersebut belum dipastikan sebagai metadata atau payload tekstur.
+
+🟨 **Berikutnya:** korelasikan identifier material dengan payload DDS dan mesh/area; validasi format/mipmap yang belum didukung; inspeksi empat OBJ UV diagnostik bersama tekstur yang cocok; lalu validasi atribut vertex dan UV pada aset tambahan.
+
+Setelah format aset lebih dipahami, lanjutkan identifikasi model karakter/kostum, skeleton, animasi, dan data level; susun parser yang dapat diuji ulang; kemudian tentukan format perantara dan target runtime Switch. Vertical slice baru dimulai setelah prasyarat aset dan runtime cukup jelas.
 
 ## Hasil perbandingan DDS lintas pasangan CAT
 
@@ -79,7 +76,7 @@ Dua pasangan tambahan menunjukkan kecocokan penuh: bg51/bg67 (103/103 header, pa
 
 ## Hasil lintas CAT Field terbaru
 
-Pemindaian lokal read-only mencakup 96/96 CAT tanpa error, menghasilkan 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap yang dilewati karena batas dukungan format/overlap/ukuran. Laporan lengkap berada di [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt). Audit hash menghasilkan 431 hash unik untuk 497 gap; 48 kelompok hash berulang, 36 di antaranya lintas file. Ini memperkuat hipotesis metadata/material yang digunakan ulang, tetapi belum memetakan nama ke DDS atau mesh. Rincian kelompok dan offset tersedia di [audit reuse metadata lintas CAT](../analysis/reports/senran_field_material_reuse_audit.md) dan [analisis keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md). Script [pembanding header/payload DDS antar-CAT](../analysis/scripts/senran_cat_pair_dds_compare.py) sudah tersedia untuk validasi lokal. Tahap selanjutnya adalah memperluas perbandingan struktur DDS pada pasangan CAT prioritas yang belum diuji, kemudian menangani 117 gap yang belum diperiksa.
+Pemindaian lokal read-only mencakup 96/96 CAT tanpa error, menghasilkan 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap yang dilewati karena batas dukungan format/overlap/ukuran. Laporan lengkap berada di [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt). Audit hash menghasilkan 431 hash unik untuk 497 gap; 48 kelompok hash berulang, 36 di antaranya lintas file. Ini memperkuat hipotesis metadata/material yang digunakan ulang, tetapi belum memetakan nama ke DDS atau mesh. Rincian kelompok dan offset tersedia di [audit reuse metadata lintas CAT](../analysis/reports/senran_field_material_reuse_audit.md) dan [analisis keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md). Script [pembanding header/payload DDS antar-CAT](../analysis/scripts/senran_cat_pair_dds_compare.py) sudah tersedia untuk validasi lokal. Tahap selanjutnya adalah menginvestigasi 96 gap besar dan 10 kasus format/resource yang belum didukung berdasarkan laporan audit rinci.
 
 ## Hasil perbandingan keluarga bg57
 
@@ -87,14 +84,14 @@ Tiga pasangan bg57 telah diuji tanpa error pada empat CAT. Hasilnya: bg57/bg57_0
 
 ## Prioritas analisis setelah keluarga bg57
 
-1. Jalankan [audit rinci gap DDS yang dilewati](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) pada seluruh folder Field; klasifikasikan ulang 117 kasus lama dengan dukungan payload BC1–BC5 dan DX10 BC7 Texture2D satu elemen.
-2. Korelasikan identifier material dengan payload DDS dan mesh/area.
-3. Perluas pemeriksaan format tekstur yang belum didukung dan validasi mipmap.
-4. Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field tidak boleh dianggap bukti reuse kostum karakter.
+1. 🟩 Audit rinci sudah dijalankan dan diarsipkan; hasil aktualnya 106 transisi: 96 gap di atas batas 65.536 byte, 10 format/resource belum didukung, dan 0 overlap.
+2. 🟨 Teliti gap besar dan format/resource yang belum didukung; jangan menganggap rentang unresolved sebagai metadata.
+3. 🟨 Korelasikan identifier material dengan payload DDS dan mesh/area serta perluas validasi format/mipmap.
+4. 🟨 Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field bukan bukti reuse kostum karakter.
 
 ## Alat audit gap DDS yang dilewati
 
-Skrip [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) kini tersedia untuk menghasilkan daftar rinci kasus yang sebelumnya dilewati scanner Field. Skrip mengelompokkan format/resource yang belum didukung, overlap hasil hitung terhadap kandidat berikutnya, dan gap di atas batas ukuran. Pada format tak didukung, batas akhir payload tidak diketahui sehingga laporan hanya menyebut rentang unresolved. Pemindaian lokal belum dijalankan; angka dan klasifikasi baru harus diambil dari report hasil eksekusi, bukan diasumsikan sama dengan 117.
+Skrip [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) kini tersedia untuk menghasilkan daftar rinci kasus yang sebelumnya dilewati scanner Field. Skrip mengelompokkan format/resource yang belum didukung, overlap hasil hitung terhadap kandidat berikutnya, dan gap di atas batas ukuran. Pada format tak didukung, batas akhir payload tidak diketahui sehingga laporan hanya menyebut rentang unresolved. Pemindaian lokal telah dijalankan dan hasilnya tersedia pada laporan audit aktual; klasifikasi baru menghasilkan 106 transisi, bukan angka lama 117.
 
 
 ## Status audit gap DDS Field
