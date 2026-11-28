@@ -475,3 +475,36 @@ Ukuran: 1,174,458 byte.
 Pencarian Library belum menemukan block5.obj terpisah. Dump hex lengkap,
 tabel header penuh, dan output terminal UV diagnostic lengkap masih
 belum ditemukan. Lihat chat_recovered_assets_manifest.txt untuk rincian.
+
+
+============================================================
+KOREKSI AUDIT PEMULIHAN - 29 NOVEMBER 2026
+============================================================
+
+Pemeriksaan ulang terhadap senran_tmd_sections.txt menunjukkan bahwa
+laporan ini memuat tabel UINT64 header dan cuplikan section untuk
+bg00.cat Block 1 sampai Block 16. Ada pula kelompok pemetaan tambahan
+dengan marker Block 1 dan Block 2. Karena itu, tabel header lengkap
+tidak boleh dicatat sebagai seluruhnya hilang. Nilai +0x28 dan +0x30
+yang disalin ke arsip chat hanyalah dua nilai dari tabel yang jauh
+lebih luas; laporan sumber tetap tersedia di analysis/reports/.
+
+Kekurangan yang masih terkonfirmasi:
+- Dump hex mentah lengkap yang ditempel melalui chat: hanya cuplikan
+  sekitar offset 0x100 yang tersedia di arsip chat saat ini. Laporan
+  TMD sections tetap tersedia dan berisi cuplikan struktur lain.
+- Output terminal lengkap UV diagnostic: belum ditemukan; yang ada
+  baru konteks perintah dan catatan eksekusi.
+- block5.obj terpisah: belum ditemukan.
+- Empat output OBJ diagnostik UV belum ditemukan sebagai file arsip:
+  block4_uv1.obj, block4_uv0_signed.obj, block5_uv1.obj,
+  block5_uv0_signed.obj.
+- Isi internal ZIP belum diekstrak/diverifikasi ulang.
+
+Penataan ZIP pada CHDMAN:
+- obj.zip diganti nama menjadi field_model_obj_exports.zip.
+- block4_5.zip diganti nama menjadi field_bg00_block4_5_mesh_exports.zip.
+Nama kategori didasarkan pada klarifikasi pengguna dan konteks analisis.
+Kedua blob SHA dipertahankan, sehingga rename tidak mengubah byte isi.
+
+============================================================
