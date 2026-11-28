@@ -41,6 +41,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Audit kelompok gap identik dan reuse metadata lintas CAT](analysis/reports/senran_field_material_reuse_audit.md)
 - [Analisis keselarasan offset DDS antar-CAT](analysis/reports/senran_cat_pair_offset_alignment.md)
 - [Hasil perbandingan header/payload DDS pasangan CAT prioritas](analysis/reports/senran_cat_pair_dds_compare_priority.txt) — bg71/bg_int_C cocok 128/128 dan bg72/bg_int_D cocok 130/130 untuk header, fingerprint payload, serta gap setelah payload.
+- [Hasil perbandingan DDS pasangan CAT lanjutan](analysis/reports/senran_cat_pair_dds_compare_secondary.txt) — bg51/bg67 cocok 103/103 dan bg52/bg68 cocok 90/90 untuk header, payload, serta gap; bg11/bg73 memiliki 79 payload cocok dengan 3 kandidat tambahan di bg73; bg69/bg_int_A cocok 55 payload dan bg70/bg_int_B cocok 100 payload dalam beberapa blok urutan.
 - [Pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py) — telah dijalankan pada 96 CAT; hasilnya 6.648 kandidat DDS tervalidasi dan 497 gap ber-identifier.
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
