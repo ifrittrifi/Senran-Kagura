@@ -40,13 +40,14 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Laporan audit DDS dan metadata material lintas 96 CAT Field](analysis/reports/senran_field_material_texture_audit.txt)
 - [Audit kelompok gap identik dan reuse metadata lintas CAT](analysis/reports/senran_field_material_reuse_audit.md)
 - [Analisis keselarasan offset DDS antar-CAT](analysis/reports/senran_cat_pair_offset_alignment.md)
+- [Hasil perbandingan header/payload DDS pasangan CAT prioritas](analysis/reports/senran_cat_pair_dds_compare_priority.txt) — bg71/bg_int_C cocok 128/128 dan bg72/bg_int_D cocok 130/130 untuk header, fingerprint payload, serta gap setelah payload.
 - [Pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py) — telah dijalankan pada 96 CAT; hasilnya 6.648 kandidat DDS tervalidasi dan 497 gap ber-identifier.
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
 ## Struktur repositori
 
-- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py), serta [probe byte di antara payload DDS](analysis/scripts/senran_dds_gap_probe.py) dan [audit struktur gap](analysis/scripts/senran_dds_gap_structure_audit.py), serta [pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py).
+- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py), serta [probe byte di antara payload DDS](analysis/scripts/senran_dds_gap_probe.py) dan [audit struktur gap](analysis/scripts/senran_dds_gap_structure_audit.py), serta [pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py) dan [pembanding header/payload DDS antar-CAT](analysis/scripts/senran_cat_pair_dds_compare.py).
 - `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
 - `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
 - `obj/archives/` — seluruh ZIP OBJ berada di satu folder; README dan satu manifest checksum mencakup ketiga arsip.
@@ -63,3 +64,4 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 ## Batas status
 
 Repositori saat ini berisi hasil analisis, alat pemeriksaan aset, arsip ZIP OBJ yang terpisah per kelompok, dan dokumentasi diagnostik UV. Belum tersedia implementasi runtime port, build NRO, atau hasil uji game berjalan di Nintendo Switch.
+
