@@ -66,6 +66,10 @@ Temuan terukur:
 
 Statistik menyaring hipotesis, bukan menetapkan spesifikasi format. Validasi berikutnya memerlukan inspeksi empat varian OBJ dan pencocokan dengan tekstur/material yang benar.
 
+## Riset tekstur CAT
+
+Panduan khusus Burst Re:Newal melaporkan bahwa sebagian tekstur dapat tertanam di dalam CAT sebagai DDS, termasuk contoh signature `DDS ` dan DDS DX10. Ini petunjuk untuk diuji, bukan bukti bahwa `bg00.cat` memakai layout yang sama. Pemindai read-only telah ditambahkan di [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_signature_scan.py); ringkasan sumber dan batasannya ada di [texture_format_research.md](../analysis/reports/texture_format_research.md). Pemindai belum dijalankan pada CAT lokal.
+
 ## Kandidat layout vertex
 
 | Offset | Kandidat data | Keyakinan |
