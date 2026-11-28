@@ -176,3 +176,8 @@ Rerun terhadap 96 CAT Field selesai tanpa error. Dari 6.648 kandidat DDS tervali
 ## Pola ukuran gap besar
 
 Analisis lanjutan atas 96 gap menemukan 92/96 berukuran tepat 5× estimasi payload kandidat BC1 sebelumnya: 82 gap 163.840 byte, 9 gap 655.360 byte, dan 1 gap 218.520 byte. Empat gap lainnya sedikit lebih besar dari rasio 5×. Ini mempersempit prioritas pemeriksaan, tetapi belum membuktikan struktur atau jenis data di dalam gap. Tahap aktif: pecah rentang berukuran dominan menjadi lima subrentang untuk uji hash, lalu periksa empat pengecualian. [Laporan pola ukuran](../analysis/reports/senran_field_gap_size_pattern_analysis.md).
+
+
+## Tahap aktif: hash lima subrentang gap
+
+Skrip [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) telah disiapkan. Skrip membaca offset dari laporan audit RGB24, memvalidasi panjang dan batas file, lalu menghitung SHA-256 lima jendela per gap serta tail bila ada. Belum ada klaim hasil karena skrip belum dijalankan pada data CAT lokal. Setelah laporan hasil diterima, bandingkan hash berdasarkan posisi slot, lintas gap, dan dalam gap yang sama.
