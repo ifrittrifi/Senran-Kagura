@@ -15,7 +15,7 @@ Audit ini mengolah laporan byte `senran_dds_gap_probe.txt` yang dibuat dari `Gam
 
 - String ASCII dipisahkan koma dan CRLF; beberapa daftar diakhiri flag `non_add` atau `non_mul`.
 - Gap pertama memiliki daftar string mulai pada offset lokal `0x240`, dengan data biner non-zero pada bagian awal dan akhir gap. Jadi teks bukan satu-satunya isi gap.
-- Gap 2 dan 3 memuat daftar sama (`bg00_treeleaf01`, `bg00_treeleaf01_mul`, `non_add`); gap 12 dan 13 mengulang pola serupa.
+- Gap 3 (kandidat 37 → 38) dan Gap 13 (kandidat 92 → 93) bukan hanya memiliki daftar nama yang sama: keduanya identik byte demi byte, berukuran 984 byte, dan memiliki SHA-256 `cf4762b0e235b26c7aad13bbafe59352ce69e303e1edccc2f76ce6b7981ae9f7`. Ini mendukung penggunaan ulang satu record/blok metadata yang identik. Gap 2 dan 12 juga memuat daftar `bg00_treeleaf01`, `bg00_treeleaf01_mul`, `non_add`, tetapi ukuran dan hash-nya berbeda.
 - Pola berulang mendukung hipotesis record metadata berulang, tetapi arti field biner dan hubungan langsung ke DDS tertentu belum diketahui.
 - Daftar pada gap belum boleh dipasangkan otomatis ke DDS sebelum atau sesudahnya.
 
@@ -118,7 +118,7 @@ Audit ini mengolah laporan byte `senran_dds_gap_probe.txt` yang dibuat dari `Gam
 
 1. Nama merupakan identifier tekstual, bukan bukti bahwa nama tersebut telah dipasangkan dengan DDS tertentu.
 2. Rentang non-zero tidak menetapkan tipe field, endian, atau semantik.
-3. Data biner mungkin berisi indeks, offset, ukuran, flag, atau nilai lain; perlu validasi terhadap struktur CAT lain.
+3. Dua gap yang identik bisa merupakan record metadata yang dipakai ulang, tetapi belum membuktikan relasi ke texture slot tertentu.\n4. Data biner mungkin berisi indeks, offset, ukuran, flag, atau nilai lain; perlu validasi terhadap struktur CAT lain.
 4. Tidak ada tekstur yang diekstrak atau didekode.
 
 ## Langkah berikutnya
