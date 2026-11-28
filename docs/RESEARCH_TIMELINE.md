@@ -30,7 +30,8 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 
 Rincian seluruh kelompok hash lintas CAT dicatat dalam [audit reuse metadata](../analysis/reports/senran_field_material_reuse_audit.md).
 
-| 23 | Analisis keselarasan offset metadata lintas CAT | Selesai | 7 gap bg71/bg_int_C dan 4 gap bg72/bg_int_D memiliki offset kandidat DDS sebelum/sesudah yang sama persis; pasangan lain menunjukkan delta tetap/berkelompok. Script pembanding header/payload ditambahkan; eksekusi lokal belum dilakukan. |
+| 23 | Analisis keselarasan offset metadata lintas CAT | Selesai | 7 gap bg71/bg_int_C dan 4 gap bg72/bg_int_D memiliki offset kandidat DDS sebelum/sesudah yang sama persis; pasangan lain menunjukkan delta tetap/berkelompok. |
+| 24 | Perbandingan header dan payload DDS pasangan prioritas | Selesai untuk dua pasangan | bg71/bg_int_C: 128/128 header, fingerprint payload, dan gap identik pada urutan sama. bg72/bg_int_D: 130/130 untuk ketiganya. Semua payload kandidat yang diuji valid terhadap batas/format didukung; bukan bukti seluruh CAT identik. Laporan diarsipkan. |
 
 ## Interpretasi saat ini
 
@@ -38,7 +39,7 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 
 ## Tahap lanjutan
 
-1. Korelasikan kelompok gap identik lintas CAT dengan kandidat DDS di sekitarnya; laporan lintas 96 CAT telah tersedia.
+1. Perluas perbandingan header/payload ke pasangan bg11/bg73, bg51/bg67, bg52/bg68, keluarga bg57, dan bg69/bg_int_A serta bg70/bg_int_B.
 2. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran.
 3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.
 4. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
@@ -54,3 +55,4 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 11. Optimasi, uji regresi, dan stabilisasi.
 
 Lihat [roadmap lengkap sampai gameplay](PORTING_ROADMAP.md).
+
