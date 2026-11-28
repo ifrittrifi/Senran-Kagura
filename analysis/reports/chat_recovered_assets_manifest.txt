@@ -1,110 +1,113 @@
 MANIFEST PEMULIHAN ARTEFAK CHAT - SENRAN KAGURA
 ============================================================
 
-1. BLOCK4.OBJ - BERHASIL DIPULIHKAN DARI LIBRARY
-------------------------------------------------
-Nama: block4.obj
-Lokasi kerja saat ini: /mnt/data/files/block4.obj
-Ukuran: 1,470,709 byte
+A. ARTEFAK MODEL 3D / MESH
 
-Pemeriksaan isi:
-- Header: # SENRAN KAGURA - block4
-- Vertices: 28,392
-- Triangles: 24,336
-- Baris vertex terhitung: 28,392
-- Baris face terhitung: 24,336
-- Baris vt/vn: tidak ada pada file ini.
+1. field_model_obj_exports.zip
+   Status: dipulihkan di CHDMAN dan dinamai ulang berdasarkan kategori.
+   Path aktif: field_model_obj_exports.zip
+   Ukuran: 1,935,358 byte
+   Blob SHA: 5460676871312885f029875a0efe022abbc2b950
+   Asal: obj.zip pada riwayat Git CHDMAN.
+   Pemulihan commit: 62e81f3faadf140f4a6e19d805699d60af8c3b7e
+   Penataan nama commit: cb65a0d69fec807efb8247630077942f5c888a25
+   Kategori didasarkan pada klarifikasi pengguna bahwa obj.zip berisi model 3D.
+   Isi internal ZIP belum diekstrak/diverifikasi ulang pada sesi ini.
 
-File tersedia sebagai artefak Library percakapan dan telah
-dimaterialisasi untuk pemulihan. File ini sesuai dengan statistik
-Block 4 yang tercatat dalam laporan penelitian.
+2. field_bg00_block4_5_mesh_exports.zip
+   Status: tersedia di CHDMAN dan dinamai ulang berdasarkan blok yang dianalisis.
+   Path aktif: field_bg00_block4_5_mesh_exports.zip
+   Ukuran: 1,174,458 byte
+   Blob SHA: 66aa6ac3b96fa061db0e05325cb1cf33a498f199
+   Nama sebelumnya: block4_5.zip
+   Kategori didasarkan pada workflow export-block4-5 dan analisis Block 4/5.
+   Isi internal ZIP belum diekstrak/diverifikasi ulang pada sesi ini.
 
-2. BLOCK4_5.ZIP - SUMBER LAMA MASIH TERSEDIA
---------------------------------------------
-Repositori sumber:
-https://github.com/ifrittrifi/CHDMAN
+3. block4.obj
+   Status: ditemukan di Library percakapan dan berhasil dimaterialisasi.
+   Ukuran: 1,470,709 byte
+   Path runtime: /mnt/data/files/block4.obj
+   Header: SENRAN KAGURA - block4
+   Vertex: 28,392; triangle/face: 24,336.
+   Statistik cocok dengan laporan Block 4.
+   Ini artefak runtime/Library; belum diklaim tersimpan di GitHub.
 
-Path:
-block4_5.zip
+B. DATA STRUKTUR CAT / TMD / HEADER
 
-Ukuran: 1,174,458 byte
-Git blob SHA:
-66aa6ac3b96fa061db0e05325cb1cf33a498f199
+1. senran_tmd_sections.txt
+   Status: tersedia di analysis/reports/ dan memuat tabel UINT64 header,
+   cuplikan isi section, serta pemetaan untuk banyak blok.
+   Pemeriksaan ulang menemukan marker blok:
+   Field bg00.cat: Block 1-16.
+   Ada juga kelompok pemetaan lain dengan marker Block 1 dan Block 2.
+   Karena itu, pernyataan lama bahwa seluruh tabel header hilang adalah SALAH.
+   Nilai +0x28 dan +0x30 hanyalah sebagian kecil yang juga pernah dikutip chat.
+   File sumber laporan: analysis/reports/senran_tmd_sections.txt
 
-Tautan unduh:
-https://github.com/ifrittrifi/CHDMAN/blob/main/block4_5.zip
+2. chat_raw_bg00_hex_excerpt.txt
+   Status: hanya kutipan mentah chat sekitar offset 0x100.
+   Cuplikan berhenti pada data 0x120 dan tidak mewakili dump lengkap CAT.
+   Dump hexadecimal lengkap per rentang/offset masih perlu dicari bila
+   memang pernah dikirim terpisah dan belum tercakup dalam laporan TMD.
 
-Catatan:
-File masih tercatat di repositori CHDMAN. Belum disalin secara
-biner ke repositori Senran-Kagura karena jalur transfer biner yang
-tersedia pada sesi ini tidak mengembalikan isi ZIP.
+3. Pemetaan TMD bertahap
+   Laporan tersedia:
+   - senran_tmd_map.txt
+   - senran_tmd_map_stage2.txt
+   - senran_tmd_map_stage3.txt
+   - senran_tmd_sections.txt
 
-3. OBJ.ZIP - DITEMUKAN DI RIWAYAT GIT SETELAH PENGHAPUSAN
---------------------------------------------------------
-Repositori sumber:
-https://github.com/ifrittrifi/CHDMAN
+C. DATA GEOMETRI / VERTEX / UV / TOPOLOGI
 
-Nama: obj.zip
-Ukuran: 1,935,358 byte
-Git blob SHA:
-5460676871312885f029875a0efe022abbc2b950
+Laporan tersedia:
+- senran_blocks_validation.txt
+- senran_block3_check.txt
+- senran_block3_check_v2.txt
+- senran_vertex_attributes.txt
+- senran_block4_5_vertex_probe.txt
+- senran_block4_5_topology_v2_report.txt
+- senran_component_structure_audit.txt
 
-Commit penghapusan:
-28b9b5a167f5ee391ff8771bfcf009e91cb80d20
-Tanggal commit: 2026-11-28
+Skrip tersedia di analysis/scripts/.
+Empat nama output OBJ diagnostik yang pernah dihasilkan:
+- block4_uv1.obj
+- block4_uv0_signed.obj
+- block5_uv1.obj
+- block5_uv0_signed.obj
 
-Commit/ref sebelum penghapusan:
-763051bfb0d08feee8019c5a7caf3f000d1d50d0
+Keempat OBJ diagnostik lokal tersebut belum ditemukan sebagai file tersimpan
+di repositori. block4.obj terpisah sudah ditemukan; jangan disamakan dengan
+empat output UV diagnostik di atas.
 
-Tautan historis:
-https://github.com/ifrittrifi/CHDMAN/blob/763051bfb0d08feee8019c5a7caf3f000d1d50d0/obj.zip
+D. INVENTARIS GAMEDATA
 
-Catatan:
-File dapat ditelusuri melalui riwayat Git pada commit sebelum
-penghapusan. Isi ZIP belum berhasil disalin ke repositori baru.
+senran_gamedata_asset_inventory.txt telah dipulihkan utuh ke
+analysis/reports/ (2,173,573 byte). Laporan ringkasan juga tersedia.
 
-4. BLOCK5.OBJ / OUTPUT OBJ LAIN
--------------------------------
-Pencarian Library untuk block5.obj, obj.zip, dan block4_5.zip
-tidak menemukan salinan terpisah tambahan. Belum dapat dipulihkan
-sebagai file lokal dari sumber yang ditemukan.
+E. KEKURANGAN YANG MASIH TERBUKTI
 
-5. DUMP HEX CHAT DAN OUTPUT TERMINAL
-------------------------------------
-Dump hexadecimal bg00.cat lengkap, seluruh tabel header UINT64,
-dan output terminal UV diagnostic lengkap belum ditemukan dalam
-Library atau konteks percakapan yang tersedia.
+1. block5.obj terpisah: belum ditemukan.
+2. Empat OBJ diagnostik UV: belum ditemukan sebagai file tersimpan.
+3. Dump hex mentah lengkap bg00.cat yang dikirim sebagai pesan chat:
+   konteks yang tersedia hanya menyimpan cuplikan; laporan TMD sections
+   tetap tersedia dan jangan dianggap hilang.
+4. Output terminal lengkap eksekusi UV diagnostic:
+   perintah dan konteks diketahui, tetapi seluruh output asli belum ada
+   dalam arsip yang dapat diakses.
+5. Isi internal kedua ZIP belum diperiksa ulang; nama kategori sudah
+   dirapikan berdasarkan konteks analisis, bukan klaim inspeksi isi ZIP.
+6. Artefak mame-termux-chdman.zip dan a8nx64_kontrol_leak.zip tetap
+   tidak dimigrasikan karena relevansinya belum dibuktikan.
 
-Hanya kutipan yang sudah diarsipkan dalam:
-- chat_raw_bg00_hex_excerpt.txt
-- chat_raw_bg00_header_values.txt
-- chat_user_observations_and_terminal_notes.txt
+F. ATURAN ARSIP
 
-6. BATAS PEMULIHAN
-------------------
-Tidak ada byte ZIP, dump hex, atau output terminal yang direka ulang.
-Artefak yang dapat diakses kembali diberi tautan dan identitas sumber.
-Artefak yang belum dapat disalin tetap ditandai belum dipulihkan.
+- ZIP diberi nama berdasarkan kategori/target analisis, bukan nama generik.
+- Gunakan prefix field_bg00 untuk data Field bg00.cat.
+- Pertahankan identitas blob dan riwayat Git ketika mengganti nama.
+- Jangan menganggap nama ZIP membuktikan isi internal sudah diperiksa.
+- Jangan membuat ulang data mentah yang tidak ditemukan.
+- Repositori lama CHDMAN tidak dihapus.
 
 ============================================================
 AKHIR MANIFEST
 ============================================================
-
-
-PEMULIHAN TERBARU - OBJ.ZIP SUDAH DIRESTORE KE MAIN CHDMAN
-----------------------------------------------------------
-Setelah menemukan blob asli dalam riwayat Git, obj.zip berhasil
-kembali ditambahkan ke branch main repositori CHDMAN.
-
-Commit pemulihan:
-62e81f3faadf140f4a6e19d805699d60af8c3b7e
-
-Tautan file aktif:
-https://github.com/ifrittrifi/CHDMAN/blob/main/obj.zip
-
-Ukuran dan blob SHA setelah pemulihan diverifikasi cocok:
-1,935,358 byte
-5460676871312885f029875a0efe022abbc2b950
-
-Dengan demikian obj.zip bukan hanya tersedia melalui riwayat lama;
-file sekarang kembali tercatat di main CHDMAN.
