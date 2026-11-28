@@ -16,7 +16,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - Block 5: 33,291 vertex, 46,032 segitiga, 138,096 indeks.
 - Kandidat stride vertex: 28 byte; tiga nilai float32 pertama digunakan sebagai posisi XYZ.
 - Pemeriksaan indeks uint16 tidak menemukan indeks di luar rentang pada Block 4–5.
-- Diagnostik UV membuat `block4_uv1.obj`, `block4_uv0_signed.obj`, `block5_uv1.obj`, dan `block5_uv0_signed.obj`; file masih berada di perangkat pengguna dan belum diarsipkan sebagai artefak repository.
+- Empat OBJ UV diagnostik, laporan skrip, dan log terminal lengkap telah dikumpulkan di perangkat pengguna pada `~/SENRAN_COMPLETION/UV/` (total sekitar 19 MB); belum dimasukkan ke repository publik karena berasal dari aset game.
 - Offset +0x18 sebagai UV1 uint16, +0x14 sebagai UV0 int16, dan +0x0C sebagai normal int8 masih interpretasi uji, bukan spesifikasi final.
 - Layout material, tekstur, skeleton, dan animasi belum seluruhnya tervalidasi.
 
