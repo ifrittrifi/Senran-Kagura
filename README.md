@@ -32,12 +32,13 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
 - [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic.md)
 - [Laporan statistik atribut bg00.cat](analysis/reports/bg00_attribute_stats.txt)
+- [Riset format tekstur CAT](analysis/reports/texture_format_research.md)
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
 ## Struktur repositori
 
-- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py).
+- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py).
 - `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
 - `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
 - `obj/archives/` — seluruh ZIP OBJ berada di satu folder; README dan satu manifest checksum mencakup ketiga arsip.
