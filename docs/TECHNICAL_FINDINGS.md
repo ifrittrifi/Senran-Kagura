@@ -70,6 +70,16 @@ Statistik menyaring hipotesis, bukan menetapkan spesifikasi format. Validasi ber
 
 Panduan khusus Burst Re:Newal melaporkan bahwa sebagian tekstur dapat tertanam di dalam CAT sebagai DDS, termasuk contoh signature `DDS ` dan DDS DX10. Ini petunjuk untuk diuji, bukan bukti bahwa `bg00.cat` memakai layout yang sama. Pemindai read-only telah ditambahkan di [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_signature_scan.py); ringkasan sumber dan batasannya ada di [texture_format_research.md](../analysis/reports/texture_format_research.md). Pemindai belum dijalankan pada CAT lokal.
 
+## Sampel atribut Block 3
+
+Laporan [senran_block3_check_v2.txt](../analysis/reports/senran_block3_check_v2.txt) memetakan kandidat awal vertex Block 3 pada `0x17E1C0` sampai `0x24F200`, dengan 30,576 record. Uji stride menunjukkan 28 byte paling konsisten dengan XYZ dan bounds yang diukur. Laporan [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt) memeriksa record 28 byte tersebut:
+- Offset +0x14 sebagai pasangan uint16 berada pada 0–1023 dan hanya memiliki 7 pasangan unik pada sampel Block 3.
+- Offset +0x18 sebagai pasangan uint16 berada pada 0–946 dan memiliki 28,392 pasangan unik.
+- Byte +0x10..+0x13 menunjukkan RGB selalu 255 dan kanal terakhir hanya memiliki tiga nilai (0, 127, 255); ini tidak mendukung asumsi warna RGBA biasa.
+- Kandidat normal pada +0x0C memiliki panjang mentah rata-rata sekitar 0.982, tetapi tetap belum menjadi bukti semantik.
+
+Sampel Block 3 memperkuat bahwa +0x14 dan +0x18 sama-sama layak diuji sebagai channel UV, bukan alasan untuk menetapkan skala atau format final. Perilaku +0x14 pada Block 5 yang menghasilkan nilai signed negatif dapat mencerminkan UV tiled/mirrored atau perbedaan layout; perlu dibandingkan dengan tekstur yang cocok.
+
 ## Kandidat layout vertex
 
 | Offset | Kandidat data | Keyakinan |
