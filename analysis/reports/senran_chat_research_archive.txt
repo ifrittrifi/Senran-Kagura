@@ -451,3 +451,27 @@ belum ditemukan. Tidak ada isi yang direka ulang.
 
 Manifest pemulihan:
 analysis/reports/chat_recovered_assets_manifest.txt
+
+
+
+============================================================
+PEMULIHAN TERBARU - ARTEFAK MODEL
+============================================================
+
+block4.obj berhasil dipulihkan dari Library percakapan.
+Ukuran 1,470,709 byte. Isi diverifikasi: 28,392 baris vertex dan
+24,336 baris face, cocok dengan statistik Block 4.
+
+obj.zip berhasil direstore ke branch main repositori CHDMAN dari blob
+Git yang masih ada dalam riwayat.
+Commit pemulihan: 62e81f3faadf140f4a6e19d805699d60af8c3b7e
+Tautan aktif: https://github.com/ifrittrifi/CHDMAN/blob/main/obj.zip
+Ukuran: 1,935,358 byte.
+
+block4_5.zip masih tersedia di branch main CHDMAN:
+https://github.com/ifrittrifi/CHDMAN/blob/main/block4_5.zip
+Ukuran: 1,174,458 byte.
+
+Pencarian Library belum menemukan block5.obj terpisah. Dump hex lengkap,
+tabel header penuh, dan output terminal UV diagnostic lengkap masih
+belum ditemukan. Lihat chat_recovered_assets_manifest.txt untuk rincian.
