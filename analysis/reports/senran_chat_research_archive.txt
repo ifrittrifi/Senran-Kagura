@@ -421,3 +421,33 @@ identitas blob di Git tree.
 
 Dump hex lengkap dari chat, isi ZIP model, dan seluruh output OBJ lokal
 tetap belum dapat dinyatakan pulih.
+
+
+
+============================================================
+PEMULIHAN ARTEFAK MODEL DARI LIBRARY DAN RIWAYAT GIT
+============================================================
+
+block4.obj ditemukan dalam Library percakapan dan berhasil
+dimaterialisasi. Ukuran 1,470,709 byte. Header menyatakan 28,392
+vertices dan 24,336 triangles. Penghitungan baris vertex dan face
+pada file cocok dengan kedua angka tersebut.
+
+block4_5.zip masih tersedia pada repositori CHDMAN lama:
+https://github.com/ifrittrifi/CHDMAN/blob/main/block4_5.zip
+Ukuran 1,174,458 byte. File belum disalin sebagai biner ke repositori
+baru, tetapi tautan sumber masih dapat digunakan.
+
+obj.zip ditemukan pada riwayat Git CHDMAN sebelum dihapus.
+Commit penghapusan: 28b9b5a167f5ee391ff8771bfcf009e91cb80d20
+Blob SHA: 5460676871312885f029875a0efe022abbc2b950
+Ukuran: 1,935,358 byte
+Tautan historis:
+https://github.com/ifrittrifi/CHDMAN/blob/763051bfb0d08feee8019c5a7caf3f000d1d50d0/obj.zip
+
+Pencarian Library belum menemukan block5.obj atau salinan terpisah
+output OBJ lainnya. Dump hex lengkap dan output terminal penuh juga
+belum ditemukan. Tidak ada isi yang direka ulang.
+
+Manifest pemulihan:
+analysis/reports/chat_recovered_assets_manifest.txt
