@@ -68,7 +68,7 @@ Statistik menyaring hipotesis, bukan menetapkan spesifikasi format. Validasi ber
 
 ## Riset tekstur CAT
 
-Panduan khusus Burst Re:Newal melaporkan bahwa sebagian tekstur dapat tertanam di dalam CAT sebagai DDS, termasuk contoh signature `DDS ` dan DDS DX10. Ini petunjuk untuk diuji, bukan bukti bahwa `bg00.cat` memakai layout yang sama. Pemindai read-only telah ditambahkan di [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_signature_scan.py); ringkasan sumber dan batasannya ada di [texture_format_research.md](../analysis/reports/texture_format_research.md). Pemindai belum dijalankan pada CAT lokal.
+Pemindaian read-only pada `bg00.cat` menemukan 102 kandidat header DDS: 85 BC1/DXT1, 15 BC3/DXT5, dan 2 header DX10 (512×512; `dxgi_format=98`). Audit ukuran payload menghitung panjang mip chain dari blok 4×4: 86 dari 101 pasangan kandidat berurutan berakhir tepat pada offset header berikutnya; 15 pasangan lainnya memiliki ruang tambahan 796–1.328 byte. Tidak ada overlap terhitung. Ini mendukung bahwa sebagian besar kandidat merupakan payload block-compressed nyata, tetapi ruang tambahan belum dipetakan dan relasi ke material/mesh belum diketahui. Lihat [laporan scan](../analysis/reports/senran_cat_dds_signature_scan.txt) dan [validasi batas payload](../analysis/reports/senran_dds_payload_boundary_validation.md). Skrip read-only: [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_signature_scan.py).
 
 ## Sampel atribut Block 3
 
