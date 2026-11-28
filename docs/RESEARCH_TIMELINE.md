@@ -23,7 +23,7 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 | 17 | Pemindai signature DDS dalam CAT | Skrip read-only ditambahkan dan diuji pada data sintetis; pemindaian `bg00.cat` menemukan 102 kandidat DDS. |
 | 18 | Validasi ukuran payload DDS | 86 dari 101 batas antarkandidat cocok persis dengan ukuran header + payload BC terhitung; 15 batas memiliki ruang tambahan 796–1.328 byte, tanpa overlap terhitung. Laporan validasi diarsipkan. |
 | 19 | Probe ruang tambahan DDS | Skrip read-only dijalankan pada `bg00.cat`; 15 gap diperiksa, tidak ada overlap, dan ditemukan string nama material/tekstur serta flag blend. Laporan lengkap diarsipkan. |
-| 20 | Identifikasi awal metadata material | Nama seperti `bg00_ground_mask`, `bg00_treeleaf01`, `bg00_plant01`, `bg00_water00_nml`, serta flag `non_add`/`non_mul` ditemukan di dalam gap. Struktur record dan korelasi dengan DDS/mesh masih perlu dipetakan. |\n| 21 | Audit struktur gap DDS | 15 gap diringkas; 70 identifier unik ditemukan. Offset string dan rentang byte non-zero dipetakan; pola berulang terlihat, tetapi semantik field biner belum dikonfirmasi. |
+| 20 | Identifikasi awal metadata material | Nama seperti `bg00_ground_mask`, `bg00_treeleaf01`, `bg00_plant01`, `bg00_water00_nml`, serta flag `non_add`/`non_mul` ditemukan di dalam gap. Struktur record dan korelasi dengan DDS/mesh masih perlu dipetakan. |\n| 21 | Audit struktur gap DDS | 15 gap diringkas; 70 identifier unik ditemukan. Offset string dan rentang byte non-zero dipetakan; Gap 3 dan 13 terbukti identik byte demi byte (984 byte), mendukung reuse record; semantik field biner belum dikonfirmasi. |
 
 ## Interpretasi saat ini
 
