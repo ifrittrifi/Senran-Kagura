@@ -47,7 +47,7 @@ Repositori ini menjadi lokasi utama penelitian dan persiapan porting SENRAN KAGU
 
 1. Bila empat OBJ UV masih ada di perangkat, salin ke lokasi arsip dan sertakan daftar ukuran serta SHA-256.
 2. Bila output terminal UV masih dapat direproduksi, simpan ulang stdout/stderr dengan `tee`.
-3. Ekspor ulang dump hex yang diperlukan dari file sumber read-only dengan rentang offset yang eksplisit; bedakan hasil ekspor baru dari kutipan chat lama.
+3. Jalankan `analysis/scripts/senran_bg00_known_hex_export.py` untuk membuat ekspor ulang rentang 0x100, 0x3C0, 0x500, 0x25800, dan 0x157900. Hasil baru harus dibedakan dari kutipan chat lama; file sumber dibaca read-only.
 4. Lanjutkan validasi UV/material/tekstur lintas beberapa aset sebelum membuat konverter.
 5. Audit migrasi ZIP CHDMAN secara terpisah; jangan hapus repositori lama sebelum verifikasi selesai.
 
