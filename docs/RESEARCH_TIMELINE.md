@@ -12,7 +12,7 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal di
 | 6 | Ekspor geometri Block 4–5 | block4.obj dan block5.obj berhasil dibuat; vertex dan face dihitung. |
 | 7 | Probe atribut vertex | Kandidat stride 28 byte dan kandidat field XYZ, normal, warna, UV. |
 | 8 | Diagnostik UV awal | Probe nilai UV pada offset +0x14 dan +0x18 dilakukan. |
-| 9 | Ekspor empat varian UV OBJ (2026-11-29) | Skrip berhasil membuat block4_uv1.obj, block4_uv0_signed.obj, block5_uv1.obj, dan block5_uv0_signed.obj. Indeks di luar rentang: 0 pada kedua blok. |
+| 9 | Ekspor empat varian UV OBJ (2026-11-29) | Skrip berhasil membuat empat OBJ; indeks di luar rentang: 0 pada kedua blok. Pengguna mengumpulkan empat OBJ, laporan skrip, dan log terminal lengkap ke `~/SENRAN_COMPLETION/UV/` (sekitar 19 MB); aset tidak dipublikasikan. |
 | 10 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
 | 11 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
 | 12 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
