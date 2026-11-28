@@ -21,31 +21,33 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 | 7 | Konsolidasi arsip OBJ lama | Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
 | 8 | Pengarsipan empat OBJ UV diagnostik | Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
 | 9 | Statistik atribut Block 4–5 | Selesai sebagai diagnostik | Skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
-| 10 | Probe metadata pada 15 ruang tambahan DDS | Selesai sebagai inspeksi read-only | Laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |\n| 11 | Audit struktur string dan byte gap DDS | Selesai sebagai analisis laporan | 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
+| 10 | Probe metadata pada 15 ruang tambahan DDS | Selesai sebagai inspeksi read-only | Laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
+| 11 | Audit struktur string dan byte gap DDS | Selesai sebagai analisis laporan | 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
+
+| 12 | Pemindaian metadata material lintas CAT Field | Selesai untuk cakupan scanner saat ini | 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, 117 gap dilewati. Laporan dan analisis hash diarsipkan. |
 
 ## Tahap berikutnya sampai gameplay
 
 | No. | Tahap | Status | Kriteria selesai |
 |---:|---|---|---|
-| 12 | Validasi format aset lintas sampel | Belum selesai | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
-| 13 | Pemetaan dan ekstraksi aset lengkap | Belum dimulai | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
-| 14 | Konverter aset ke format runtime Switch | Belum dimulai | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
-| 15 | Pemilihan dan implementasi runtime/engine | Belum dimulai | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
-| 16 | Integrasi aset dan sistem game | Belum dimulai | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
-| 17 | Build awal Nintendo Switch (.nro) | Belum dimulai | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
-| 18 | Pengujian boot dan menu | Belum dimulai | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
-| 19 | Pengujian pemuatan level dan karakter | Belum dimulai | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
-| 20 | Pengujian gameplay | Belum dimulai | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
-| 21 | Optimasi dan stabilisasi | Belum dimulai | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
-| 22 | Uji regresi dan rilis kandidat | Belum dimulai | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
+| 13 | Validasi format aset lintas sampel | Belum selesai | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
+| 14 | Pemetaan dan ekstraksi aset lengkap | Belum dimulai | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
+| 15 | Konverter aset ke format runtime Switch | Belum dimulai | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
+| 16 | Pemilihan dan implementasi runtime/engine | Belum dimulai | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
+| 17 | Integrasi aset dan sistem game | Belum dimulai | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
+| 18 | Build awal Nintendo Switch (.nro) | Belum dimulai | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
+| 19 | Pengujian boot dan menu | Belum dimulai | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
+| 20 | Pengujian pemuatan level dan karakter | Belum dimulai | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
+| 21 | Pengujian gameplay | Belum dimulai | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
+| 22 | Optimasi dan stabilisasi | Belum dimulai | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
+| 23 | Uji regresi dan rilis kandidat | Belum dimulai | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
 
 ## Prioritas pekerjaan langsung
 
-1. Jalankan pemindaian read-only lintas CAT pada `GameData/Model/Field` untuk menemukan pola metadata material serupa.
 2. Korelasikan gap identik lintas CAT dengan kandidat DDS sebelum/sesudahnya; prioritaskan pasangan bg11/bg73, bg51/bg67, bg52/bg68, keluarga bg57, dan pasangan bg_int_*.
 3. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran; perluas dukungan hanya setelah validasi payload.
 4. Cari tabel material/model dan korelasikan identifier dengan DDS serta mesh terkait; validasi kandidat DX10 (`dxgi_format=98`) dan format/mipmap yang belum pasti.
-5. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
+4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
 5. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
 6. Identifikasi format model, skeleton, animasi, dan data level lain.
 7. Buat spesifikasi container dan parser yang dapat diuji ulang.
