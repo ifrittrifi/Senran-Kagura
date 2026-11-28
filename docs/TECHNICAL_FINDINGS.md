@@ -270,3 +270,8 @@ Audit lokal berhasil memproses 96/96 gap tanpa kesalahan. Dari 480 subrentang di
 
 
 Skrip read-only [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) dibuat untuk membaca 96 rentang dari laporan audit RGB24 dan menghitung SHA-256 atas lima jendela berukuran sama, masing-masing sebesar estimasi payload kandidat BC1 sebelumnya. Jika ada sisa byte, sisa tersebut di-hash sebagai tail terpisah. Hash yang sama hanya membuktikan kesamaan byte pada jendela yang dibandingkan; pembagian lima bagian ini bukan batas tekstur yang sudah terbukti. Skrip belum dijalankan pada CAT milik pengguna; hasil aktual menunggu eksekusi lokal.
+
+
+## Rencana pencocokan gap dengan payload DDS BC1
+
+Skrip [senran_field_gap_bc1_payload_match_audit.py](../analysis/scripts/senran_field_gap_bc1_payload_match_audit.py) disiapkan untuk membandingkan SHA-256 lima irisan 32.768 byte per gap dengan payload DDS BC1/DXT1 256×256 satu mip yang tervalidasi batasnya di seluruh Field CAT. Tujuannya menguji apakah irisan gap sama persis dengan payload DDS yang diketahui. Skrip menyediakan `--self-test`; self-test dan pemindaian CAT lokal belum dijalankan. Rencana dan batas interpretasi: [dokumen audit](../analysis/reports/senran_field_gap_bc1_payload_match_audit_plan.md).
