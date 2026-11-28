@@ -4,18 +4,21 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 
 ## Status saat ini
 
-**TAHAP ANALISIS ASET.** Struktur awal container GameData/Model/Field/bg00.cat, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Hasilnya menjadi dasar untuk membangun parser dan pipeline konversi aset. **Belum ada build Nintendo Switch atau pengujian gameplay yang terverifikasi.**
+**TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Diagnostik UV terbaru berhasil menghasilkan empat varian OBJ untuk Block 4–5. Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain.
+
+Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
 ## Temuan teknis utama
 
-- bg00.cat: 69,568,256 byte.
-- Block 3 mulai pada 0x157900; Block 4 pada 0x24F200; Block 5 pada 0x335100.
-- Block 4: 28,392 vertex, 24,336 face, 73,008 indeks.
-- Block 5: 33,291 vertex, 46,032 face, 138,096 indeks.
+- `bg00.cat`: 69,568,256 byte.
+- Block 3 mulai pada `0x157900`; Block 4 pada `0x24F200`; Block 5 pada `0x335100`.
+- Block 4: 28,392 vertex, 24,336 segitiga, 73,008 indeks.
+- Block 5: 33,291 vertex, 46,032 segitiga, 138,096 indeks.
 - Kandidat stride vertex: 28 byte; tiga nilai float32 pertama digunakan sebagai posisi XYZ.
-- Indeks Block 4–5 telah diperiksa sebagai uint16 dan tidak ditemukan indeks di luar rentang pada pemeriksaan yang tercatat.
-- Layout normal, warna, UV, material, dan tekstur belum seluruhnya tervalidasi.
-- OBJ Block 4 dan Block 5 tersedia di arsip field_bg00_block4_5_obj_exports.zip; SHA-256 tercatat dalam laporan teknis.
+- Pemeriksaan indeks uint16 tidak menemukan indeks di luar rentang pada Block 4–5.
+- Diagnostik UV membuat `block4_uv1.obj`, `block4_uv0_signed.obj`, `block5_uv1.obj`, dan `block5_uv0_signed.obj`; file masih berada di perangkat pengguna dan belum diarsipkan sebagai artefak repository.
+- Offset +0x18 sebagai UV1 uint16, +0x14 sebagai UV0 int16, dan +0x0C sebagai normal int8 masih interpretasi uji, bukan spesifikasi final.
+- Layout material, tekstur, skeleton, dan animasi belum seluruhnya tervalidasi.
 
 ## Dokumentasi inti
 
@@ -23,12 +26,13 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 - [Urutan progress dan roadmap sampai gameplay](docs/PORTING_ROADMAP.md)
 - [Linimasa analisis aset](docs/RESEARCH_TIMELINE.md)
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
+- [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic_2026-11-29.md)
 
 ## Struktur repositori
 
-- analysis/scripts/ — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik.
-- analysis/reports/ — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
-- docs/ — status, temuan teknis, linimasa, dan roadmap porting.
+- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik.
+- `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
+- `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
 
 ## Prinsip teknis
 
@@ -37,6 +41,7 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 3. Pisahkan hasil terukur dari hipotesis format.
 4. Setiap konverter harus memiliki validasi input-output dan pengujian terhadap aset nyata.
 5. Status tahap hanya dinaikkan setelah hasilnya dapat diuji dan direproduksi.
+6. Setiap hasil diagnostik penting dicatat dalam laporan teknis dan disinkronkan ke README, status, linimasa, serta roadmap.
 
 ## Batas status
 
