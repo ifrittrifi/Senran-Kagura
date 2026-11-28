@@ -94,6 +94,18 @@ bukan file game asli. Keduanya kini tersedia sebagai file terpisah:
 - analysis/reports/senran_kagura_inspection.txt
 Tidak digabung karena cakupan dan kontennya berbeda.
 
+H. PEMBERSIHAN DUPLIKAT LIBRARY
+------------------------------
+Ditemukan dua salinan Library bernama block4.obj dan block4(1).obj,
+masing-masing 1,470,709 byte. Keduanya dibandingkan byte-per-byte dan
+memiliki SHA-256 yang sama:
+9467c80b1c4fdadc5cce18c125b42bdfc977f2273aef0cfa96488455037d6e6b
+
+Salinan duplikat block4(1).obj telah dipindahkan ke trash Library.
+Salinan block4.obj dipertahankan. ZIP field_bg00_block4_5_obj_exports.zip
+tetap menjadi arsip lengkap yang berisi block4.obj, block5.obj, dan
+laporan ekspor. Tidak ada OBJ unik yang dihapus.
+
 E. KEKURANGAN YANG MASIH TERBUKTI
 
 1. Dump hex mentah lengkap yang ditempel langsung ke chat.
