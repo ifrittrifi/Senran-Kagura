@@ -6,7 +6,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 **Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.**
 
-Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, dan pengarsipan telah dilakukan. Seluruh hasil OBJ disimpan dalam tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas di repository. ZIP UV diverifikasi isi, ekstraksi, dan checksum sebelum file lepas dibersihkan. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
+Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, dan pengarsipan telah dilakukan. Seluruh hasil OBJ disimpan dalam satu folder `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpisah. Ketiga ZIP dibangun ulang dengan profil seragam `zip -X -9`, seluruh anggota berada di root ZIP, dan hasil ekstraksi dibandingkan byte demi byte. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
 
 ## Tahap yang telah dilalui
 
