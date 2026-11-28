@@ -68,3 +68,7 @@ Hasil perbandingan header/payload harus tersedia sebelum menyatakan pasangan CAT
 - Payload size hanya dihitung untuk format kompresi yang didukung script; format lain ditandai tidak dapat diverifikasi.
 - Kesamaan hash gap tidak berarti isi tekstur di sebelahnya sama.
 - Offset identik bukan bukti bahwa seluruh file identik.
+
+## Hasil validasi payload untuk pasangan yang sebelumnya dipetakan lewat gap
+
+Perbandingan lokal read-only lanjutan kini tersedia di [laporan perbandingan lima pasangan](senran_cat_pair_dds_compare_secondary.txt): bg51/bg67 cocok 103/103 untuk header, fingerprint payload, dan gap; bg52/bg68 cocok 90/90. bg11/bg73 memiliki 79 payload cocok dalam dua blok urutan (33 dan 46) dengan tiga kandidat tambahan pada bg73. bg69/bg_int_A memiliki 55 payload cocok dan bg70/bg_int_B memiliki 100 payload cocok dalam beberapa blok; kedua pasangan terakhir memiliki perbedaan komposisi/kandidat. Hasil ini menguatkan reuse byte payload pada bagian yang cocok, tetapi tidak membuktikan seluruh CAT identik.
