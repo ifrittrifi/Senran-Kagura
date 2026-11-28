@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize structure visible in senran_dds_gap_probe.txt.
-
-Read-only: parses the existing text report; it does not access or modify CAT files.
-"""
+"""Summarize the existing DDS gap probe report (read-only; no CAT access)."""
 from __future__ import annotations
 import argparse
 import re
@@ -10,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 def parse_report(text: str):
-    blocks = re.split(r"(?=\\[GAP \\d+:)", text)
+    blocks = re.split(r"(?=\[GAP \d+:)", text)
     result = []
     for block in blocks:
         if not block.startswith("[GAP"):
@@ -22,7 +19,7 @@ def parse_report(text: str):
             return m.group(1)
         data = {}
         for line in block.splitlines():
-            m = re.match(r"^([0-9A-F]{{4}}): ((?:[0-9A-F]{{2}}(?: |$)){{1,16}})\\s{{2,}}", line)
+            m = re.match(r"^([0-9A-F]{4}): ([0-9A-F ]{47})  ", line)
             if m:
                 start = int(m.group(1), 16)
                 for i, token in enumerate(m.group(2).split()):
@@ -31,8 +28,8 @@ def parse_report(text: str):
             raise ValueError(f"No hex rows in {block.splitlines()[0]}")
         size = int(field("gap_bytes"))
         raw = bytes(data.get(i, 0) for i in range(size))
-        ascii_text = "".join(chr(x) if 32 <= x <= 126 else "\\0" for x in raw)
-        names = re.findall(r"([A-Za-z][A-Za-z0-9_]{{2,}}),", ascii_text)
+        ascii_text = "".join(chr(x) if 32 <= x <= 126 else "\0" for x in raw)
+        names = re.findall(r"([A-Za-z][A-Za-z0-9_]{2,}),", ascii_text)
         runs, start = [], None
         for i in range(size + 1):
             active = i < size and raw[i] != 0
@@ -54,27 +51,30 @@ def parse_report(text: str):
     return result
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("probe_report", type=Path)
-    p.add_argument("-o", "--output", type=Path)
-    args = p.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("probe_report", type=Path)
+    parser.add_argument("-o", "--output", type=Path)
+    args = parser.parse_args()
     gaps = parse_report(args.probe_report.read_text(encoding="utf-8"))
-    counts = defaultdict(list)
-    for i, gap in enumerate(gaps, 1):
+    occurrences = defaultdict(list)
+    for index, gap in enumerate(gaps, 1):
         for name in set(gap["names"]):
-            counts[name].append(i)
-    lines = ["# DDS Gap Structure Summary", "", f"Gaps: {len(gaps)}",
-             f"Unique identifiers: {len(counts)}", "",
-             "| Gap | Size | String offset | Identifiers | Non-zero runs |",
-             "|---:|---:|---:|---:|---|"]
-    for i, g in enumerate(gaps, 1):
-        runs = ", ".join(f"0x{a:X}-0x{b:X}" for a,b in g["runs"])
-        off = "—" if g["string_offset"] < 0 else f"0x{g['string_offset']:X}"
-        lines.append(f"| {i} | {g['size']} | {off} | {len(g['names'])} | {runs} |")
+            occurrences[name].append(index)
+    lines = [
+        "# DDS Gap Structure Summary", "",
+        f"Gaps: {len(gaps)}",
+        f"Unique identifiers: {len(occurrences)}", "",
+        "| Gap | Size | String offset | Identifiers | Non-zero runs |",
+        "|---:|---:|---:|---:|---|",
+    ]
+    for index, gap in enumerate(gaps, 1):
+        runs = ", ".join(f"0x{a:X}-0x{b:X}" for a, b in gap["runs"])
+        offset = "—" if gap["string_offset"] < 0 else f"0x{gap['string_offset']:X}"
+        lines.append(f"| {index} | {gap['size']} | {offset} | {len(gap['names'])} | {runs} |")
     lines += ["", "## Identifier occurrence", "", "| Name | Gaps |", "|---|---|"]
-    for name, ids in sorted(counts.items()):
-        lines.append(f"| `{name}` | {', '.join(map(str, ids))} |")
-    output = "\\n".join(lines) + "\\n"
+    for name, indexes in sorted(occurrences.items()):
+        lines.append(f"| \`{name}\` | {', '.join(map(str, indexes))} |")
+    output = "\n".join(lines) + "\n"
     if args.output:
         args.output.write_text(output, encoding="utf-8")
     else:
