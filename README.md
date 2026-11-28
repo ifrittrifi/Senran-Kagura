@@ -4,7 +4,9 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 
 ## Status saat ini
 
-**TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Diagnostik UV terbaru berhasil menghasilkan empat varian OBJ untuk Block 4–5. Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain.
+**TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Diagnostik UV menghasilkan empat varian OBJ untuk Block 4–5. Dua arsip ekspor OBJ lama dari penelitian lapangan kini tersimpan di folder [obj/](obj/), beserta checksum SHA-256 dan hasil uji integritas ZIP melalui GitHub Actions.
+
+Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain.
 
 Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
@@ -16,7 +18,8 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - Block 5: 33,291 vertex, 46,032 segitiga, 138,096 indeks.
 - Kandidat stride vertex: 28 byte; tiga nilai float32 pertama digunakan sebagai posisi XYZ.
 - Pemeriksaan indeks uint16 tidak menemukan indeks di luar rentang pada Block 4–5.
-- Empat OBJ UV diagnostik, laporan skrip, dan log terminal lengkap telah dikumpulkan di perangkat pengguna pada `~/SENRAN_COMPLETION/UV/` (total sekitar 19 MB); belum dimasukkan ke repository publik karena berasal dari aset game.
+- Arsip OBJ lama: `obj/field_bg00_block4_5_mesh_exports.zip` dan `obj/field_model_obj_exports.zip`; checksum tercatat di `obj/SHA256SUMS.txt`.
+- Empat OBJ UV diagnostik terbaru, laporan skrip, dan log terminal telah dikumpulkan secara lokal di perangkat pengguna pada `~/SENRAN_COMPLETION/UV/`; belum dimasukkan ke repository.
 - Offset +0x18 sebagai UV1 uint16, +0x14 sebagai UV0 int16, dan +0x0C sebagai normal int8 masih interpretasi uji, bukan spesifikasi final.
 - Layout material, tekstur, skeleton, dan animasi belum seluruhnya tervalidasi.
 
@@ -27,12 +30,14 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Linimasa analisis aset](docs/RESEARCH_TIMELINE.md)
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
 - [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic_2026-11-29.md)
+- [Arsip OBJ](obj/)
 
 ## Struktur repositori
 
 - `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik.
 - `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
 - `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
+- `obj/` — arsip ekspor OBJ dan checksum SHA-256.
 
 ## Prinsip teknis
 
@@ -45,4 +50,4 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 
 ## Batas status
 
-Repositori saat ini berisi hasil analisis dan alat pemeriksaan aset. Belum tersedia implementasi runtime port, build NRO, atau hasil uji game berjalan di Nintendo Switch.
+Repositori saat ini berisi hasil analisis, alat pemeriksaan aset, dan dua arsip OBJ hasil ekspor terdahulu. Belum tersedia implementasi runtime port, build NRO, atau hasil uji game berjalan di Nintendo Switch.
