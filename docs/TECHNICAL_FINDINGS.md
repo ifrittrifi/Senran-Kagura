@@ -260,3 +260,8 @@ Hash berulang terkuat mencakup 12 kemunculan rentang 163.840 byte pada bg70/bg_i
 ## Pola ukuran 96 gap besar setelah rerun RGB24
 
 Analisis laporan menemukan 82/96 gap berukuran 163.840 byte, 9/96 berukuran 655.360 byte, dan satu gap 218.520 byte. Ketiga kelompok tersebut tepat 5× estimasi payload BC1 sebelumnya; total 92/96 gap (95,83%) memiliki rasio tepat 5×. Empat lainnya sedikit di atas rasio tersebut. Seluruh 96 kandidat sebelumnya BC1/DXT1; kandidat berikutnya 92 BC1 dan 4 BC3. Ini petunjuk ukuran, bukan bukti bahwa gap berisi lima tekstur/salinan/mipmap. Laporan: [senran_field_gap_size_pattern_analysis.md](../analysis/reports/senran_field_gap_size_pattern_analysis.md).
+
+
+## Rencana hash lima subrentang untuk 96 gap
+
+Skrip read-only [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) dibuat untuk membaca 96 rentang dari laporan audit RGB24 dan menghitung SHA-256 atas lima jendela berukuran sama, masing-masing sebesar estimasi payload kandidat BC1 sebelumnya. Jika ada sisa byte, sisa tersebut di-hash sebagai tail terpisah. Hash yang sama hanya membuktikan kesamaan byte pada jendela yang dibandingkan; pembagian lima bagian ini bukan batas tekstur yang sudah terbukti. Skrip belum dijalankan pada CAT milik pengguna; hasil aktual menunggu eksekusi lokal.
