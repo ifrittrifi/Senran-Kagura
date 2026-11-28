@@ -40,9 +40,12 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-1. Inspeksi visual empat OBJ UV diagnostik dan bandingkan dengan tekstur yang cocok.
-2. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
-3. Petakan material dan relasi tekstur pada container CAT.
+1. Jalankan `analysis/scripts/senran_cat_dds_signature_scan.py` pada `bg00.cat` untuk mencari header tekstur DDS tertanam.
+2. Jika tidak ada header DDS valid, jalankan inventaris folder `GameData/Model/Field` dan pilih CAT tekstur untuk diperiksa.
+3. Verifikasi batas payload DDS dan hubungan tekstur/material sebelum mengekstrak aset.
+4. Inspeksi visual empat OBJ UV diagnostik dengan tekstur yang cocok.
+5. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
+6. Petakan material dan relasi tekstur pada container CAT.
 4. Identifikasi format model, skeleton, animasi, dan data level lain.
 5. Buat spesifikasi container dan parser yang dapat diuji ulang.
 6. Tentukan format aset perantara dan target runtime Switch.
