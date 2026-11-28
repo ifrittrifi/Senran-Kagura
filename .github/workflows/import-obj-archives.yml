@@ -1,6 +1,9 @@
 name: Import OBJ archives from CHDMAN
 
 on:
+  push:
+    paths:
+      - ".github/workflows/import-obj-archives.yml"
   workflow_dispatch:
 
 permissions:
