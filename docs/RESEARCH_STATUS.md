@@ -39,7 +39,7 @@ Skrip `senran_uv_diagnostic_export.py` berhasil dijalankan pada `bg00.cat` dan m
 | Indeks maksimum | 28,391 | 33,290 |
 | Indeks di luar rentang | 0 | 0 |
 
-Empat OBJ diagnostik berhasil dibuat secara lokal:
+Empat OBJ diagnostik berhasil dibuat dan kemudian dikumpulkan dalam folder lokal `~/SENRAN_COMPLETION/UV/` bersama laporan skrip dan log terminal lengkap. Listing Termux melaporkan total sekitar 19 MB:
 - `block4_uv1.obj`
 - `block4_uv0_signed.obj`
 - `block5_uv1.obj`
@@ -50,7 +50,7 @@ Interpretasi skrip:
 - UV0 kandidat: pasangan int16 pada +0x14, dibagi 1024.
 - Normal kandidat: XYZ signed int8 pada +0x0C, dinormalisasi ke unit length.
 
-Interpretasi tersebut adalah hipotesis pengujian, bukan dokumentasi format yang sudah dikonfirmasi. Empat OBJ belum diunggah ke repository; laporan angka hasil tersimpan pada `analysis/reports/bg00_uv_diagnostic_2026-11-29.md`. Output terminal lengkap disimpan lokal pengguna di `~/SENRAN_COMPLETION/UV/uv_diagnostic_full.txt`.
+Interpretasi tersebut adalah hipotesis pengujian, bukan dokumentasi format yang sudah dikonfirmasi. Artefak lokal tidak diunggah ke repository publik karena berasal dari aset game; laporan angka hasil tersimpan pada `analysis/reports/bg00_uv_diagnostic_2026-11-29.md`. Output terminal lengkap disimpan lokal pengguna di `~/SENRAN_COMPLETION/UV/uv_diagnostic_full.txt`.
 
 ### Atribut vertex
 
@@ -95,9 +95,8 @@ Kandidat layout record 28 byte:
 
 ## Data tambahan yang belum tersedia di repository
 
-- Empat OBJ UV diagnostik telah dibuat lokal tetapi belum disalin ke repository.
-- Output lengkap terminal diagnostik UV telah disimpan lokal tetapi belum diarsipkan ke repository.
-- Laporan skrip `senran_uv_diagnostic_export_report.txt` berada di direktori game dan belum disalin ke repository.
+- Empat OBJ UV diagnostik, laporan skrip `senran_uv_diagnostic_export_report.txt`, dan `uv_diagnostic_full.txt` telah dikumpulkan di `~/SENRAN_COMPLETION/UV/` (listing lokal: total sekitar 19 MB).
+- Artefak tersebut sengaja tidak diunggah ke repository publik; metadata dan hasil ukur dicatat dalam laporan teknis. Checksum SHA-256 masih perlu dihitung untuk verifikasi integritas.
 - Dump hex mentah lengkap untuk rentang yang pernah diperiksa belum tersedia; cuplikan yang ada tidak boleh diperluas dengan byte perkiraan.
 
 ## Batas interpretasi
