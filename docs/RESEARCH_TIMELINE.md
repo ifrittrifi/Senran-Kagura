@@ -22,6 +22,7 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 | 16 | Konsolidasi direktori OBJ | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
 | 17 | Pemindai signature DDS dalam CAT | Skrip read-only ditambahkan dan diuji pada data sintetis; pemindaian `bg00.cat` menemukan 102 kandidat DDS. |
 | 18 | Validasi ukuran payload DDS | 86 dari 101 batas antarkandidat cocok persis dengan ukuran header + payload BC terhitung; 15 batas memiliki ruang tambahan 796–1.328 byte, tanpa overlap terhitung. Laporan validasi diarsipkan. |
+| 19 | Probe ruang tambahan DDS | Skrip read-only `senran_dds_gap_probe.py` dibuat untuk memeriksa byte di antara payload terhitung dan header berikutnya; belum dijalankan pada CAT lokal. |
 
 ## Interpretasi saat ini
 
