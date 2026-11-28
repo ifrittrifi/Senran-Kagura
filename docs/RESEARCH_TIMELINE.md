@@ -1,33 +1,36 @@
-# Linimasa Penelitian — SENRAN KAGURA Burst Re:Newal
+# Linimasa Teknis — SENRAN KAGURA Burst Re:Newal
 
-Linimasa ini menyatukan urutan percakapan, artefak, dan riwayat Termux yang dapat diverifikasi. Tanggal tahapan lama tidak dicantumkan bila tidak tersedia.
+Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal tidak dicantumkan jika tidak tersedia.
 
-| Urutan | Tahap | Fokus | Artefak / hasil |
-|---|---|---|---|
-| 1 | Pembacaan CAT awal | Dump hex, header, offset | Cuplikan chat `bg00.cat`; tabel header dan section pada `senran_tmd_sections.txt` |
-| 2 | Pemetaan TMD | Pemetaan bertahap | `senran_tmd_map.txt`, stage2, stage3, `senran_tmd_sections.txt` |
-| 3 | Validasi blok dan Block 3 | Batas blok, indeks, vertex | `senran_blocks_validation.txt`, `senran_block3_check*.txt`, ekspor OBJ Block 3 |
-| 4 | Geometri Block 4–5 | Index, vertex, ekspor OBJ | `block4.obj`, `block5.obj`, laporan ekspor dalam ZIP Library |
-| 5 | Atribut vertex dan UV | Probe layout 28 byte dan interpretasi UV | `senran_vertex_attributes.txt`, `senran_block4_5_vertex_probe.txt`, skrip UV |
-| 6 | Seam dan topologi | Boundary, komponen, proximity | Seam check, topology v2, component audit |
-| 7 | Inventaris GameData | Hitung ekstensi dan ukuran | Skrip, ringkasan, dan laporan penuh `senran_gamedata_asset_inventory.txt` |
-| 8 | Pemulihan riwayat Termux | Rekonstruksi perintah dan skrip yang pernah dijalankan | `termux_history_recovery.md`; riwayat shell mencatat perintah hingga nomor 536 |
-| 9 | Konsolidasi arsip | Hilangkan duplikasi dan koreksi status | Indeks artefak dan status penelitian diperbarui |
+| Urutan | Tahap | Hasil |
+|---:|---|---|
+| 1 | Identifikasi struktur instalasi dan GameData | Laporan struktur direktori, executable, dan ukuran aset. |
+| 2 | Pembacaan container CAT | Pemeriksaan header, rentang byte, dan struktur container. |
+| 3 | Pemetaan TMD dan section | Peta TMD tahap 1–3 serta tabel section. |
+| 4 | Pemetaan blok | Identifikasi batas Block 3, 4, dan 5 pada bg00.cat. |
+| 5 | Validasi Block 3 | Pemeriksaan geometri dan ekspor OBJ diagnostik. |
+| 6 | Ekspor geometri Block 4–5 | block4.obj dan block5.obj berhasil dibuat; vertex dan face dihitung. |
+| 7 | Probe atribut vertex | Kandidat stride 28 byte dan kandidat field XYZ, normal, warna, UV. |
+| 8 | Diagnostik UV | Skrip ekspor UV dijalankan; output empat OBJ belum tersedia di repositori. |
+| 9 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
+| 10 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
+| 11 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
 
-## Detail pemulihan Termux
+## Interpretasi saat ini
 
-Riwayat Termux yang diperiksa mengonfirmasi alur scan/TMD, validasi Block 3, ekspor Block 4–5, probe atribut, diagnostik UV, seam check, topology v2, component audit, dan inventaris. Riwayat menyimpan perintah serta sebagian isi skrip heredoc, tetapi bukan stdout/stderr penuh.
+Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5 dan pemeriksaan awal atribut/topologi. Tahap ini belum cukup untuk membuat konverter aset final karena material, tekstur, UV, skeleton, animasi, dan variasi format antar-container belum dipetakan menyeluruh.
 
-Perintah untuk menjalankan `senran_uv_diagnostic_export.py` dan memeriksa empat nama OBJ UV terekam. Pengguna menyatakan file OBJ UV tersebut belum dikirim melalui chat. Karena output perintah `ls` tidak tersimpan, keberadaan file lokal tidak dapat dipastikan dari riwayat.
+## Tahap lanjutan
 
-## Interpretasi yang masih terbuka
+1. Validasi atribut vertex dan UV lintas aset.
+2. Pemetaan material, tekstur, model, skeleton, animasi, dan data level.
+3. Spesifikasi format dan parser container.
+4. Ekstraksi serta konversi aset ke format runtime.
+5. Penentuan runtime/engine dan implementasi sistem dasar Switch.
+6. Integrasi satu vertical slice: satu level, karakter, kamera, input, dan interaksi.
+7. Build NRO dan pengujian peluncuran.
+8. Pengujian menu, loading, level, karakter, UI, audio, dan animasi.
+9. Pengujian gameplay dari awal stage sampai selesai/gagal.
+10. Optimasi, uji regresi, dan stabilisasi.
 
-- Layout vertex 28 byte dan pemetaan atribut perlu validasi lintas aset.
-- Hasil proximity bukan bukti pasti mesh terpisah atau perlu disatukan.
-- Struktur material dan referensi tekstur di dalam CAT belum dipetakan menyeluruh.
-- Dump hex mentah chat lengkap dan output terminal UV lengkap masih belum dipulihkan.
-- Inventaris penuh GameData sudah tersedia; jangan lagi mencatatnya sebagai belum dimigrasikan.
-
-## Prinsip pencatatan
-
-Pisahkan data sumber, skrip, output terminal, hasil analisis, dan hipotesis. Jangan menyamakan riwayat perintah dengan output. Pertahankan laporan bertahap sebagai jejak perubahan, tetapi hindari menyalin isi yang sama berulang kali ke indeks. Jangan mengisi tanggal, byte, ukuran file, atau hasil yang tidak didukung bukti.
+Lihat [roadmap lengkap sampai gameplay](PORTING_ROADMAP.md).
