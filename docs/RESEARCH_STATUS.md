@@ -149,7 +149,7 @@ Perbandingan DDS lokal read-only untuk lima pasangan tambahan telah selesai tanp
 
 Tiga pasangan keluarga bg57 telah dibandingkan tanpa error (empat CAT): bg57/bg57_00 memiliki 48 payload identik terselaraskan dari 56↔55 payload valid; bg57/bg57_01 memiliki 23 dari 56↔36; bg57/bg58 memiliki 30 dari 56↔40. Kandidat dan urutan berbeda, sehingga hasil menunjukkan reuse parsial, bukan salinan penuh. Laporan: [senran_cat_pair_dds_compare_bg57_family.txt](../analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt).
 
-Pekerjaan berikutnya adalah audit 117 gap yang belum dicakup scanner, lalu korelasi identifier material dengan DDS dan mesh. Seluruh hasil keluarga bg57 berasal dari folder Field; belum ada pembuktian terkait reuse kostum/karakter.
+Pekerjaan berikutnya adalah memvalidasi kalkulasi RGB24 yang baru ditambahkan, lalu menginvestigasi 96 gap besar dan mengorelasikan identifier material dengan DDS dan mesh. Seluruh hasil keluarga bg57 berasal dari folder Field; belum ada pembuktian terkait reuse kostum/karakter.
 
 ## Tahap aktif: audit gap DDS yang dilewati
 
@@ -161,3 +161,8 @@ Audit baru memperluas kalkulasi payload ke BC1–BC5 dan DX10 BC7 Texture2D satu
 ## Hasil audit gap DDS Field
 
 Status berubah dari menunggu eksekusi menjadi **selesai dan diarsipkan**. Pemindaian mencakup 96 CAT tanpa error, 6.648 kandidat DDS tervalidasi, dan 106 transisi kandidat yang dirinci: 96 gap di atas batas inspeksi 65.536 byte, 10 format/resource belum didukung, dan 0 overlap payload. Kasus unsupported tetap unresolved karena akhir payload tidak diketahui. Laporan: [senran_field_skipped_dds_gap_audit.txt](../analysis/reports/senran_field_skipped_dds_gap_audit.txt).
+
+
+## Hasil fingerprint dan penyesuaian kalkulasi RGB24
+
+Laporan fingerprint aktual memproses 106 rentang tanpa read error dan menemukan 25 kelompok hash berulang. Sepuluh rentang yang sebelumnya unresolved ternyata cocok persis dengan panjang payload RGB24 tightly packed berdasarkan dimensi dan mip header: 4 × 768 byte (1×256), 4 × 196.608 byte (256×256), dan 2 × 1.044.480 byte (512×512, empat mip). Skrip audit kini mendukung hitungan RGB24 tersebut; perlu rerun pada direktori Field untuk memverifikasi klasifikasi baru. Fokus aktif selanjutnya adalah 96 gap besar dan korelasi hash dengan kandidat DDS/material. Laporan: [fingerprint](../analysis/reports/senran_field_gap_byte_fingerprint_audit.txt) dan [analisis temuan](../analysis/reports/senran_field_gap_byte_fingerprint_findings.md).
