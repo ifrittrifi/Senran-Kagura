@@ -93,11 +93,11 @@ Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada
 
 ## Pekerjaan yang masih terbuka
 
-1. Jalankan pemindai signature DDS read-only pada `bg00.cat`; periksa apakah ada header DDS valid dan catat offset serta metadata-nya.
-2. Jika `bg00.cat` tidak berisi DDS yang dapat dikenali, inventarisasi `GameData/Model/Field` dan pilih CAT tekstur yang relevan untuk dipindai.
-3. Setelah tekstur yang cocok ditemukan, inspeksi visual empat OBJ UV dan bandingkan dengan tekstur tersebut.
-4. Validasi UV dan atribut vertex pada sampel aset tambahan.
-5. Petakan material dan referensi tekstur dalam CAT.
+1. Audit 15 ruang tambahan di antara payload DDS; klasifikasikan padding, metadata, atau record CAT.
+2. Petakan metadata/material dan relasi 102 kandidat DDS ke mesh/area.
+3. Validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
+4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
+5. Validasi UV dan atribut vertex pada sampel aset tambahan.
 6. Identifikasi struktur model, skeleton, animasi, dan level.
 7. Spesifikasikan container dan implementasikan parser yang dapat diuji.
 8. Bangun pipeline ekstraksi dan konversi aset untuk runtime Switch.
