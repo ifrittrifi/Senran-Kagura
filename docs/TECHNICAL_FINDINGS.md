@@ -27,10 +27,31 @@ Field tersebut adalah hasil pemetaan awal untuk container yang diuji dan tetap p
 | Vertex | 28,392 | 33,291 |
 | Segitiga | 24,336 | 46,032 |
 | Indeks | 73,008 | 138,096 |
+| Rentang indeks | 0x24F420–0x272E80 | 0x335290–0x378970 |
+| Ukuran rentang indeks | 146,016 byte | 276,192 byte |
 | Vertex start | 0x272EE0 | 0x3789D0 |
 | Kandidat stride | 28 byte | 28 byte |
+| Indeks maksimum | 28,391 | 33,290 |
+| Indeks di luar rentang | 0 | 0 |
 
 Indeks dibaca sebagai uint16 pada pemeriksaan yang tercatat; tidak ditemukan indeks di luar rentang.
+
+## Diagnostik UV 2026-11-29
+
+Skrip ekspor diagnostik berhasil membuat empat OBJ terpisah untuk dua blok:
+- `block4_uv1.obj`
+- `block4_uv0_signed.obj`
+- `block5_uv1.obj`
+- `block5_uv0_signed.obj`
+
+Interpretasi yang diuji oleh skrip:
+- UV1 kandidat: pasangan uint16 pada offset record +0x18, dibagi 1023.
+- UV0 kandidat: pasangan int16 pada offset record +0x14, dibagi 1024.
+- Normal kandidat: tiga komponen signed int8 pada +0x0C, dinormalisasi menjadi unit vector.
+
+Nilai ini adalah interpretasi eksperimen, bukan spesifikasi format yang terkonfirmasi. Belum ada inspeksi visual komparatif terhadap tekstur yang cocok dan belum dibuktikan bahwa layout tersebut berlaku untuk aset lain.
+
+Rincian angka dan output terminal: [laporan diagnostik UV](../analysis/reports/bg00_uv_diagnostic_2026-11-29.md).
 
 ## Kandidat layout vertex
 
@@ -42,15 +63,6 @@ Indeks dibaca sebagai uint16 pada pemeriksaan yang tercatat; tidak ditemukan ind
 | +0x10 | RGBA uint8 × 4 | Belum dikonfirmasi |
 | +0x14 | UV0 int16 × 2 | Kandidat; perlu validasi |
 | +0x18 | UV1 uint16 × 2 | Kandidat; perlu validasi |
-
-### Hasil probe UV
-
-- Block 4: pasangan uint16 pada +0x18 menghasilkan 28,392 pasangan unik dengan rentang 0–946.
-- Block 4: pasangan uint16 pada +0x14 hanya menghasilkan 7 pasangan unik dengan rentang 0–1023.
-- Block 5: pasangan pada +0x14 menghasilkan 214 pasangan unik dan beberapa nilai mencapai 65,493; signed int16 perlu diuji.
-- Block 5: pasangan pada +0x18 menghasilkan 33,291 pasangan unik dengan rentang 0–1022.
-
-Angka unik dan rentang nilai bukan bukti final semantik UV. Visualisasi tekstur dan validasi lintas aset diperlukan.
 
 ## Topologi dan komponen
 
@@ -97,7 +109,7 @@ SHA-256:
 
 ## Referensi laporan rinci
 
-Rincian angka dan pemeriksaan tetap disimpan pada laporan:
+- [Laporan diagnostik UV bg00.cat](bg00_uv_diagnostic_2026-11-29.md)
 - senran_tmd_map.txt, senran_tmd_map_stage2.txt, senran_tmd_map_stage3.txt, senran_tmd_sections.txt
 - senran_blocks_validation.txt, senran_block3_check.txt, senran_block3_check_v2.txt
 - senran_vertex_attributes.txt, senran_block4_5_vertex_probe.txt
