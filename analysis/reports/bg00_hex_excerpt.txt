@@ -1,0 +1,10 @@
+# bg00.cat — Cuplikan Hex Tersedia
+
+File: GameData/Model/Field/bg00.cat
+Offset awal: 0x100
+
+00000100: 00 00 00 00 05 00 00 00 00 00 00 00 00 01 00 00
+00000110: 00 00 00 00 00 01 00 00 00 00 eb 00 00 13 eb 00
+00000120: 00 94
+
+Cuplikan berhenti pada byte yang terlihat di atas. Byte lanjutan tidak tersedia pada sumber yang diperiksa dan tidak direkonstruksi. File ini bukan dump lengkap container.
