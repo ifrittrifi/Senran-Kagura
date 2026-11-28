@@ -89,3 +89,8 @@ Laporan: [senran_field_gap_size_pattern_analysis.md](../analysis/reports/senran_
 | 31 | Persiapan audit hash lima subrentang gap | Skrip tersedia; menunggu eksekusi lokal | Skrip read-only disiapkan untuk menghitung SHA-256 lima jendela berukuran estimasi payload per gap, serta tail jika ada. Belum ada hasil aktual; pembagian jendela tidak diasumsikan sebagai batas resource. |
 
 Skrip: [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py).
+
+
+| 32 | Audit hash lima subrentang pada 96 gap | Selesai; hasil diarsipkan | 96/96 gap diproses tanpa error; 480 subrentang, 169 hash unik, dan 12 gap memiliki slot 4/5 identik. Reuse byte lintas file terdeteksi, tetapi batas tekstur/resource belum terbukti. |
+
+Analisis: [senran_field_gap_fiveway_subrange_hash_findings.md](../analysis/reports/senran_field_gap_fiveway_subrange_hash_findings.md). Laporan mentah: [senran_field_gap_fiveway_subrange_hash_audit.txt](../analysis/reports/senran_field_gap_fiveway_subrange_hash_audit.txt).
