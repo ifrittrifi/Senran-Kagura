@@ -2,10 +2,11 @@ SENRAN KAGURA - GAMEDATA ASSET INVENTORY SUMMARY
 =================================================
 
 Source report:
-  [Full GameData inventory](senran_gamedata_asset_inventory.txt) is present in this repository
-  File size: 2,173,573 bytes (approximately 2.1 MB)
-  The report is the archived inventory result; regenerate it only when the source GameData scan changes.
-  Inventory script: [senran_gamedata_asset_inventory.py](../scripts/senran_gamedata_asset_inventory.py)
+  [Full GameData inventory](senran_gamedata_asset_inventory.txt) is present in this repository.
+  File size: 2,173,573 bytes (approximately 2.1 MB).
+  The GitHub connector cannot return its full contents because of the report size; this does not mean the report is missing.
+  Keep this archived result; regenerate it only when the source GameData scan changes.
+  Inventory script: [senran_gamedata_asset_inventory.py](../scripts/senran_gamedata_asset_inventory.py).
 
 Recorded totals:
   .cat : 6,231 files; 16,749 MiB (approximately 16.36 GiB)
