@@ -91,7 +91,7 @@ Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada
 
 ## Pekerjaan yang masih terbuka
 
-1. Jalankan skrip statistik atribut pada `bg00.cat`, arsipkan laporannya, lalu inspeksi visual empat OBJ UV dengan tekstur yang sesuai.
+1. Inspeksi visual empat OBJ UV diagnostik dan bandingkan dengan tekstur yang sesuai.
 2. Validasi UV dan atribut vertex pada sampel aset tambahan.
 3. Petakan material dan referensi tekstur dalam CAT.
 4. Identifikasi struktur model, skeleton, animasi, dan level.
