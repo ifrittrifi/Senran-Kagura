@@ -72,8 +72,8 @@ output terminal.
 
 G. DUA LAPORAN INSPEKSI AWAL DI LIBRARY CHAT
 -------------------------------------------
-Keduanya ditemukan melalui pencarian Library dan isinya telah dibaca.
-Keduanya belum dimigrasikan ke repositori GitHub utama.
+Keduanya ditemukan di Library, dibaca utuh, lalu berhasil dimigrasikan
+ke repositori utama di analysis/reports/.
 
 1. senran_kagura_report.txt
    Ukuran: 241,136 byte; 4,223 baris.
@@ -89,8 +89,10 @@ Keduanya belum dimigrasikan ke repositori GitHub utama.
    bg00_divide.cat berukuran 46,100,048 byte.
 
 Kedua file merupakan laporan teks dari inspeksi instalasi game lokal,
-bukan file game asli. Simpan sebagai dua artefak terpisah karena cakupan
-dan kontennya berbeda.
+bukan file game asli. Keduanya kini tersedia sebagai file terpisah:
+- analysis/reports/senran_kagura_report.txt
+- analysis/reports/senran_kagura_inspection.txt
+Tidak digabung karena cakupan dan kontennya berbeda.
 
 E. KEKURANGAN YANG MASIH TERBUKTI
 
