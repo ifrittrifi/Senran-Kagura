@@ -1,6 +1,6 @@
 # Linimasa Teknis — SENRAN KAGURA Burst Re:Newal
 
-Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal tidak dicantumkan jika tidak tersedia.
+Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal dicantumkan jika tersedia.
 
 | Urutan | Tahap | Hasil |
 |---:|---|---|
@@ -11,26 +11,28 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal ti
 | 5 | Validasi Block 3 | Pemeriksaan geometri dan ekspor OBJ diagnostik. |
 | 6 | Ekspor geometri Block 4–5 | block4.obj dan block5.obj berhasil dibuat; vertex dan face dihitung. |
 | 7 | Probe atribut vertex | Kandidat stride 28 byte dan kandidat field XYZ, normal, warna, UV. |
-| 8 | Diagnostik UV | Skrip ekspor UV dijalankan; output empat OBJ belum tersedia di repositori. |
-| 9 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
-| 10 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
-| 11 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
+| 8 | Diagnostik UV awal | Probe nilai UV pada offset +0x14 dan +0x18 dilakukan. |
+| 9 | Ekspor empat varian UV OBJ (2026-11-29) | Skrip berhasil membuat block4_uv1.obj, block4_uv0_signed.obj, block5_uv1.obj, dan block5_uv0_signed.obj. Indeks di luar rentang: 0 pada kedua blok. |
+| 10 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
+| 11 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
+| 12 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
 
 ## Interpretasi saat ini
 
-Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5 dan pemeriksaan awal atribut/topologi. Tahap ini belum cukup untuk membuat konverter aset final karena material, tekstur, UV, skeleton, animasi, dan variasi format antar-container belum dipetakan menyeluruh.
+Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, dan pembuatan empat varian UV diagnostik. Skrip menyatakan sumber CAT tidak dimodifikasi. Interpretasi UV dan normal masih hipotesis; inspeksi visual dengan tekstur dan validasi lintas aset belum dilakukan. Tahap ini belum cukup untuk membuat konverter aset final karena material, tekstur, skeleton, animasi, dan variasi format antar-container belum dipetakan menyeluruh.
 
 ## Tahap lanjutan
 
-1. Validasi atribut vertex dan UV lintas aset.
-2. Pemetaan material, tekstur, model, skeleton, animasi, dan data level.
-3. Spesifikasi format dan parser container.
-4. Ekstraksi serta konversi aset ke format runtime.
-5. Penentuan runtime/engine dan implementasi sistem dasar Switch.
-6. Integrasi satu vertical slice: satu level, karakter, kamera, input, dan interaksi.
-7. Build NRO dan pengujian peluncuran.
-8. Pengujian menu, loading, level, karakter, UI, audio, dan animasi.
-9. Pengujian gameplay dari awal stage sampai selesai/gagal.
-10. Optimasi, uji regresi, dan stabilisasi.
+1. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
+2. Validasi atribut vertex dan UV lintas aset.
+3. Pemetaan material, tekstur, model, skeleton, animasi, dan level.
+4. Spesifikasi format dan parser container.
+5. Ekstraksi serta konversi aset ke format runtime.
+6. Penentuan runtime/engine dan implementasi sistem dasar Switch.
+7. Integrasi satu vertical slice: satu level, karakter, kamera, input, dan interaksi.
+8. Build NRO dan pengujian peluncuran.
+9. Pengujian menu, loading, level, karakter, UI, audio, dan animasi.
+10. Pengujian gameplay dari awal stage sampai selesai/gagal.
+11. Optimasi, uji regresi, dan stabilisasi.
 
 Lihat [roadmap lengkap sampai gameplay](PORTING_ROADMAP.md).
