@@ -1,0 +1,1187 @@
+SENRAN KAGURA - FIELD SKIPPED DDS GAP DETAIL AUDIT
+MODE: READ ONLY; no DDS payload extracted and no CAT source modified.
+Field directory: /storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/GameData/Model/Field
+CAT files scanned: 96
+CAT scan errors: 0
+Validated DDS candidates: 6648
+Skipped candidate transitions detailed: 106
+Maximum inspectable gap bytes: 65536
+
+REASON SUMMARY
+------------------------------------------------------------------------
+unsupported_format_or_resource: 10
+payload_overlaps_next_candidate: 0
+gap_exceeds_size_limit: 96
+
+DETAILS
+========================================================================
+
+[bg02.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=28->29
+previous=candidate=28 offset=0xF7B494 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=29 offset=0xFAB514 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0xF83514..0xFAB514
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg02.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=29->30
+previous=candidate=29 offset=0xFAB514 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=30 offset=0xFDB594 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0xFB3594..0xFDB594
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg02.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=146->147
+previous=candidate=146 offset=0x3255A0C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=147 offset=0x3285A8C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x325DA8C..0x3285A8C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg02.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=147->148
+previous=candidate=147 offset=0x3285A8C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=148 offset=0x32B5B0C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x328DB0C..0x32B5B0C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg02.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=148->149
+previous=candidate=148 offset=0x32B5B0C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=149 offset=0x32E5B8C format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x32BDB8C..0x32E5B8C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg05.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=75->76
+previous=candidate=75 offset=0x3211A2C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=76 offset=0x3241AAC format=BC1/DXT1 fourCC='DXT1' dimensions=16x16 mips=5 header_bytes=128
+region_status=payload_end_calculated
+region=0x3219AAC..0x3241AAC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg05.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=104->105
+previous=candidate=104 offset=0x3F1C81C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=105 offset=0x3F4C89C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x3F2489C..0x3F4C89C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg06.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=15->16
+previous=candidate=15 offset=0xC005A8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=16 offset=0xC30628 format=BC1/DXT1 fourCC='DXT1' dimensions=512x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0xC08628..0xC30628
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg06.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=39->40
+previous=candidate=39 offset=0x165C11C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=40 offset=0x168C19C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x166419C..0x168C19C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg06.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=43->44
+previous=candidate=43 offset=0x1837138 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=44 offset=0x18671B8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x183F1B8..0x18671B8
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg06.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=44->45
+previous=candidate=44 offset=0x18671B8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=45 offset=0x1897238 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x186F238..0x1897238
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg06.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=55->56
+previous=candidate=55 offset=0x1BB7C68 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=56 offset=0x1BE7CE8 format=BC1/DXT1 fourCC='DXT1' dimensions=64x64 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x1BBFCE8..0x1BE7CE8
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg06.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=89->90
+previous=candidate=89 offset=0x264231C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=90 offset=0x267239C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x264A39C..0x267239C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg14.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=71->72
+previous=candidate=71 offset=0x54C1F18 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=9 header_bytes=128
+following=candidate=72 offset=0x5501FE8 format=BC1/DXT1 fourCC='DXT1' dimensions=16x16 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x54CCA50..0x5501FE8
+region_bytes=218520
+estimated_payload_bytes=43704
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg15.cat]
+reason=unsupported_format_or_resource
+candidate_pair=107->108
+previous=candidate=107 offset=0x3FD3A60 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=108 offset=0x4003AE0 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=unknown_payload_end
+region=0x3FD3AE0..0x4003AE0
+region_bytes=196608
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=8->9
+previous=candidate=8 offset=0x1215070 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=9 offset=0x12450F0 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x121D0F0..0x12450F0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=9->10
+previous=candidate=9 offset=0x12450F0 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=10 offset=0x1305170 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x1265170..0x1305170
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=10->11
+previous=candidate=10 offset=0x1305170 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=11 offset=0x13351F0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x130D1F0..0x13351F0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=11->12
+previous=candidate=11 offset=0x13351F0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=12 offset=0x1365270 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x133D270..0x1365270
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=41->42
+previous=candidate=41 offset=0x28E67BC format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=42 offset=0x291683C format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x28EE83C..0x291683C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=42->43
+previous=candidate=42 offset=0x291683C format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=43 offset=0x29D68BC format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x29368BC..0x29D68BC
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=43->44
+previous=candidate=43 offset=0x29D68BC format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=44 offset=0x2A0693C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x29DE93C..0x2A0693C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=61->62
+previous=candidate=61 offset=0x3FDCB90 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=62 offset=0x400D144 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x3FE4C10..0x400D144
+region_bytes=165172
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=74->75
+previous=candidate=74 offset=0x5A62D2C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=75 offset=0x5A92DAC format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x5A6ADAC..0x5A92DAC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=75->76
+previous=candidate=75 offset=0x5A92DAC format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=76 offset=0x5B5322C format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x5AB2E2C..0x5B5322C
+region_bytes=656384
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=80->81
+previous=candidate=80 offset=0x5D83454 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=81 offset=0x5E434D4 format=BC1/DXT1 fourCC='DXT1' dimensions=2048x2048 mips=12 header_bytes=128
+region_status=payload_end_calculated
+region=0x5DA34D4..0x5E434D4
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=100->101
+previous=candidate=100 offset=0x7891A0C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=101 offset=0x78C1A8C format=BC1/DXT1 fourCC='DXT1' dimensions=2048x2048 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x7899A8C..0x78C1A8C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=128->129
+previous=candidate=128 offset=0x8FCE52C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=129 offset=0x8FFE5AC format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x8FD65AC..0x8FFE5AC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=129->130
+previous=candidate=129 offset=0x8FFE5AC format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=130 offset=0x90BE62C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x901E62C..0x90BE62C
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=130->131
+previous=candidate=130 offset=0x90BE62C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=131 offset=0x90EE6AC format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x90C66AC..0x90EE6AC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg17.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=146->147
+previous=candidate=146 offset=0x9B0CC24 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=147 offset=0x9B3CCA4 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x9B14CA4..0x9B3CCA4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=15->16
+previous=candidate=15 offset=0x1E547A0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=16 offset=0x1E84820 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x1E5C820..0x1E84820
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=16->17
+previous=candidate=16 offset=0x1E84820 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=17 offset=0x1EB48A0 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x1E8C8A0..0x1EB48A0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=35->36
+previous=candidate=35 offset=0x368D754 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=36 offset=0x36BD7D4 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x36957D4..0x36BD7D4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=43->44
+previous=candidate=43 offset=0x3C15EEC format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=44 offset=0x3C45F6C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x3C1DF6C..0x3C45F6C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=53->54
+previous=candidate=53 offset=0x42F3CE8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=54 offset=0x4323D68 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x42FBD68..0x4323D68
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=65->66
+previous=candidate=65 offset=0x4969D50 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=66 offset=0x4999DD0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x4971DD0..0x4999DD0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=66->67
+previous=candidate=66 offset=0x4999DD0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=67 offset=0x49C9E50 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x49A1E50..0x49C9E50
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=83->84
+previous=candidate=83 offset=0x5525590 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=84 offset=0x5555610 format=BC3/DXT5 fourCC='DXT5' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x552D610..0x5555610
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg18.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=97->98
+previous=candidate=97 offset=0x601656C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=98 offset=0x60465EC format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x601E5EC..0x60465EC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg51.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=74->75
+previous=candidate=74 offset=0x44B2324 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=75 offset=0x45723A4 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x44D23A4..0x45723A4
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg52.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=83->84
+previous=candidate=83 offset=0x47A32E8 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=84 offset=0x4863368 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x47C3368..0x4863368
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg53.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=80->81
+previous=candidate=80 offset=0x4FBBA34 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=81 offset=0x507BAB4 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x4FDBAB4..0x507BAB4
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg57.cat]
+reason=unsupported_format_or_resource
+candidate_pair=45->46
+previous=candidate=45 offset=0x1805798 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=1x256 mips=1 header_bytes=128
+following=candidate=46 offset=0x1805B18 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=unknown_payload_end
+region=0x1805818..0x1805B18
+region_bytes=768
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg57_00.cat]
+reason=unsupported_format_or_resource
+candidate_pair=44->45
+previous=candidate=44 offset=0x187BE98 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=1x256 mips=1 header_bytes=128
+following=candidate=45 offset=0x187C218 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=unknown_payload_end
+region=0x187BF18..0x187C218
+region_bytes=768
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg57_01.cat]
+reason=unsupported_format_or_resource
+candidate_pair=25->26
+previous=candidate=25 offset=0xD30D98 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=1x256 mips=1 header_bytes=128
+following=candidate=26 offset=0xD31118 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=unknown_payload_end
+region=0xD30E18..0xD31118
+region_bytes=768
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg58.cat]
+reason=unsupported_format_or_resource
+candidate_pair=29->30
+previous=candidate=29 offset=0x1072098 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=1x256 mips=1 header_bytes=128
+following=candidate=30 offset=0x1072418 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=unknown_payload_end
+region=0x1072118..0x1072418
+region_bytes=768
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg59.cat]
+reason=unsupported_format_or_resource
+candidate_pair=100->101
+previous=candidate=100 offset=0x421C19C format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=101 offset=0x424C21C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=1 header_bytes=128
+region_status=unknown_payload_end
+region=0x421C21C..0x424C21C
+region_bytes=196608
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg60.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=0->1
+previous=candidate=0 offset=0x2BCD28 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=1 offset=0x2ECDA8 format=BC1/DXT1 fourCC='DXT1' dimensions=4096x4096 mips=13 header_bytes=128
+region_status=payload_end_calculated
+region=0x2C4DA8..0x2ECDA8
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg60_00.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=14->15
+previous=candidate=14 offset=0x100852C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=15 offset=0x10385AC format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x10105AC..0x10385AC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg60_00.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=24->25
+previous=candidate=24 offset=0x17B8DDC format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=25 offset=0x17E8E5C format=BC1/DXT1 fourCC='DXT1' dimensions=4096x4096 mips=13 header_bytes=128
+region_status=payload_end_calculated
+region=0x17C0E5C..0x17E8E5C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg60_01.cat]
+reason=unsupported_format_or_resource
+candidate_pair=14->15
+previous=candidate=14 offset=0xDB7220 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=512x512 mips=4 header_bytes=128
+following=candidate=15 offset=0xEB62A0 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=512x512 mips=4 header_bytes=128
+region_status=unknown_payload_end
+region=0xDB72A0..0xEB62A0
+region_bytes=1044480
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg60_01.cat]
+reason=unsupported_format_or_resource
+candidate_pair=15->16
+previous=candidate=15 offset=0xEB62A0 format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=512x512 mips=4 header_bytes=128
+following=candidate=16 offset=0xFB5320 format=BC1/DXT1 fourCC='DXT1' dimensions=2048x2048 mips=12 header_bytes=128
+region_status=unknown_payload_end
+region=0xEB6320..0xFB5320
+region_bytes=1044480
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg60_02.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=24->25
+previous=candidate=24 offset=0x1FE002C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=25 offset=0x2010424 format=BC1/DXT1 fourCC='DXT1' dimensions=2048x2048 mips=12 header_bytes=128
+region_status=payload_end_calculated
+region=0x1FE80AC..0x2010424
+region_bytes=164728
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg60_03.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=115->116
+previous=candidate=115 offset=0x6753C84 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=116 offset=0x6783D04 format=BC1/DXT1 fourCC='DXT1' dimensions=16x16 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x675BD04..0x6783D04
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg61.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=8->9
+previous=candidate=8 offset=0xD02C7C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=9 offset=0xD32CFC format=BC1/DXT1 fourCC='DXT1' dimensions=4096x4096 mips=13 header_bytes=128
+region_status=payload_end_calculated
+region=0xD0ACFC..0xD32CFC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg61.cat]
+reason=unsupported_format_or_resource
+candidate_pair=108->109
+previous=candidate=108 offset=0x6675C9C format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=109 offset=0x66A5D1C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=1 header_bytes=128
+region_status=unknown_payload_end
+region=0x6675D1C..0x66A5D1C
+region_bytes=196608
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=5->6
+previous=candidate=5 offset=0xE1C764 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=6 offset=0xE4C7E4 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0xE247E4..0xE4C7E4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=6->7
+previous=candidate=6 offset=0xE4C7E4 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=7 offset=0xE7C864 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=payload_end_calculated
+region=0xE54864..0xE7C864
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=26->27
+previous=candidate=26 offset=0x1A80120 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=27 offset=0x1AB01A0 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=payload_end_calculated
+region=0x1A881A0..0x1AB01A0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=41->42
+previous=candidate=41 offset=0x2659244 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=42 offset=0x26892C4 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x26612C4..0x26892C4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=42->43
+previous=candidate=42 offset=0x26892C4 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=43 offset=0x26B9344 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=payload_end_calculated
+region=0x2691344..0x26B9344
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=74->75
+previous=candidate=74 offset=0x4BB57F4 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=75 offset=0x4BE5874 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x4BBD874..0x4BE5874
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=75->76
+previous=candidate=75 offset=0x4BE5874 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=76 offset=0x4C158F4 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=payload_end_calculated
+region=0x4BED8F4..0x4C158F4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=96->97
+previous=candidate=96 offset=0x6566B94 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=97 offset=0x6596C14 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=payload_end_calculated
+region=0x656EC14..0x6596C14
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg62.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=113->114
+previous=candidate=113 offset=0x7147904 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=114 offset=0x7177984 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=8 header_bytes=128
+region_status=payload_end_calculated
+region=0x714F984..0x7177984
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg63.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=0->1
+previous=candidate=0 offset=0x13945D8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=1 offset=0x13C4658 format=BC1/DXT1 fourCC='DXT1' dimensions=2048x1024 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x139C658..0x13C4658
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg63.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=104->105
+previous=candidate=104 offset=0x41A6D54 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=105 offset=0x41D6DD4 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x41AEDD4..0x41D6DD4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg63.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=122->123
+previous=candidate=122 offset=0x47E2880 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=123 offset=0x4812900 format=BC1/DXT1 fourCC='DXT1' dimensions=2048x1024 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x47EA900..0x4812900
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg63.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=151->152
+previous=candidate=151 offset=0x51B3B40 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=152 offset=0x51E3BC0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x51BBBC0..0x51E3BC0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg63.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=152->153
+previous=candidate=152 offset=0x51E3BC0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=153 offset=0x5213C40 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x51EBC40..0x5213C40
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=9->10
+previous=candidate=9 offset=0x10C62D8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=10 offset=0x10F6358 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x10CE358..0x10F6358
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=10->11
+previous=candidate=10 offset=0x10F6358 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=11 offset=0x11263D8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x10FE3D8..0x11263D8
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=11->12
+previous=candidate=11 offset=0x11263D8 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=12 offset=0x1156458 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x112E458..0x1156458
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=62->63
+previous=candidate=62 offset=0x508E180 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=63 offset=0x50BE200 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x5096200..0x50BE200
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=63->64
+previous=candidate=63 offset=0x50BE200 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=64 offset=0x50EE628 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x50C6280..0x50EE628
+region_bytes=164776
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=68->69
+previous=candidate=68 offset=0x5313D98 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=69 offset=0x5343E18 format=BC1/DXT1 fourCC='DXT1' dimensions=2048x2048 mips=12 header_bytes=128
+region_status=payload_end_calculated
+region=0x531BE18..0x5343E18
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=119->120
+previous=candidate=119 offset=0x89A1670 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=120 offset=0x89D16F0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x89A96F0..0x89D16F0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=120->121
+previous=candidate=120 offset=0x89D16F0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=121 offset=0x8A01770 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x89D9770..0x8A01770
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=121->122
+previous=candidate=121 offset=0x8A01770 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=122 offset=0x8A317F0 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x8A097F0..0x8A317F0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg64.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=142->143
+previous=candidate=142 offset=0x95500B4 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=143 offset=0x9580134 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x9558134..0x9580134
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg67.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=74->75
+previous=candidate=74 offset=0x44B2124 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=75 offset=0x45721A4 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x44D21A4..0x45721A4
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg68.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=83->84
+previous=candidate=83 offset=0x47A2CE8 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+following=candidate=84 offset=0x4862D68 format=BC1/DXT1 fourCC='DXT1' dimensions=128x128 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x47C2D68..0x4862D68
+region_bytes=655360
+estimated_payload_bytes=131072
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg69.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=47->48
+previous=candidate=47 offset=0x140B68C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=48 offset=0x143B70C format=BC1/DXT1 fourCC='DXT1' dimensions=512x256 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x141370C..0x143B70C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=2->3
+previous=candidate=2 offset=0x2FE340 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=3 offset=0x32E3C0 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x256 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x3063C0..0x32E3C0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=59->60
+previous=candidate=59 offset=0x16F385C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=60 offset=0x17238DC format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x16FB8DC..0x17238DC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=83->84
+previous=candidate=83 offset=0x1CC496C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=84 offset=0x1CF49EC format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x1CCC9EC..0x1CF49EC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=100->101
+previous=candidate=100 offset=0x20AAF40 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=101 offset=0x20DAFC0 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x20B2FC0..0x20DAFC0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=116->117
+previous=candidate=116 offset=0x240A8CC format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=117 offset=0x243A94C format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x241294C..0x243A94C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=133->134
+previous=candidate=133 offset=0x2787A34 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=134 offset=0x27B7AB4 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x278FAB4..0x27B7AB4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=138->139
+previous=candidate=138 offset=0x27F7E24 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=139 offset=0x2827EA4 format=BC3/DXT5 fourCC='DXT5' dimensions=256x256 mips=9 header_bytes=128
+region_status=payload_end_calculated
+region=0x27FFEA4..0x2827EA4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg70.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=149->150
+previous=candidate=149 offset=0x2B2E8D0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=150 offset=0x2B5E950 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x2B36950..0x2B5E950
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg71.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=88->89
+previous=candidate=88 offset=0x1FB8B2C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=89 offset=0x1FE8BAC format=BC1/DXT1 fourCC='DXT1' dimensions=16x16 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x1FC0BAC..0x1FE8BAC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg71.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=120->121
+previous=candidate=120 offset=0x287641C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=121 offset=0x28A649C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x287E49C..0x28A649C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg74.cat]
+reason=unsupported_format_or_resource
+candidate_pair=72->73
+previous=candidate=72 offset=0x3AEFE9C format=RGB/other (24 bpp) fourCC='\x00\x00\x00\x00' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=73 offset=0x3B1FF1C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=1 header_bytes=128
+region_status=unknown_payload_end
+region=0x3AEFF1C..0x3B1FF1C
+region_bytes=196608
+estimated_payload_bytes=None
+NOTE: payload size/end is unknown; region is NOT a proven metadata gap.
+
+[bg_int_A.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=45->46
+previous=candidate=45 offset=0x105DA90 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=46 offset=0x108DB10 format=BC1/DXT1 fourCC='DXT1' dimensions=512x256 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x1065B10..0x108DB10
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=1->2
+previous=candidate=1 offset=0x55C034 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=2 offset=0x58C0B4 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x5640B4..0x58C0B4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=6->7
+previous=candidate=6 offset=0x5CC424 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=7 offset=0x5FC4A4 format=BC3/DXT5 fourCC='DXT5' dimensions=256x256 mips=9 header_bytes=128
+region_status=payload_end_calculated
+region=0x5D44A4..0x5FC4A4
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=58->59
+previous=candidate=58 offset=0x175143C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=59 offset=0x17814BC format=BC3/DXT5 fourCC='DXT5' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x17594BC..0x17814BC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=71->72
+previous=candidate=71 offset=0x1C82168 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=72 offset=0x1CB21E8 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x1C8A1E8..0x1CB21E8
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=98->99
+previous=candidate=98 offset=0x231096C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=99 offset=0x23409EC format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x23189EC..0x23409EC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=115->116
+previous=candidate=115 offset=0x26F6F40 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=116 offset=0x2726FC0 format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x26FEFC0..0x2726FC0
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=131->132
+previous=candidate=131 offset=0x2A568CC format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=132 offset=0x2A8694C format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0x2A5E94C..0x2A8694C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_B00.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=3->4
+previous=candidate=3 offset=0xD88D0 format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=4 offset=0x108950 format=BC1/DXT1 fourCC='DXT1' dimensions=512x512 mips=10 header_bytes=128
+region_status=payload_end_calculated
+region=0xE0950..0x108950
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_C.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=88->89
+previous=candidate=88 offset=0x1FB8B2C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=89 offset=0x1FE8BAC format=BC1/DXT1 fourCC='DXT1' dimensions=16x16 mips=1 header_bytes=128
+region_status=payload_end_calculated
+region=0x1FC0BAC..0x1FE8BAC
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+[bg_int_C.cat]
+reason=gap_exceeds_size_limit
+candidate_pair=120->121
+previous=candidate=120 offset=0x287641C format=BC1/DXT1 fourCC='DXT1' dimensions=256x256 mips=1 header_bytes=128
+following=candidate=121 offset=0x28A649C format=BC1/DXT1 fourCC='DXT1' dimensions=1024x1024 mips=11 header_bytes=128
+region_status=payload_end_calculated
+region=0x287E49C..0x28A649C
+region_bytes=163840
+estimated_payload_bytes=32768
+NOTE: payload end was calculated, but the remaining gap exceeded the configured inspection limit.
+
+This audit reports skipped candidate transitions; it does not prove their contents are textures or metadata.
+DX10 BC7 size estimation is limited to a single 2D array element.
+No DDS payload was extracted. No source CAT file was modified.
