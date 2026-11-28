@@ -86,9 +86,13 @@ Kandidat layout record 28 byte:
 - Inventaris GameData: 6,231 CAT (~16.36 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN.
 - Tidak ditemukannya ekstensi GXT/DDS/TMD terpisah tidak membuktikan format tersebut tidak tertanam dalam CAT.
 
+## Diagnostik lanjutan yang disiapkan
+
+Skrip `analysis/scripts/senran_bg00_attribute_stats.py` telah ditambahkan. Skrip membaca `bg00.cat` secara read-only dan menghasilkan `senran_bg00_attribute_stats.txt` berisi rentang, kuantil, proporsi kandidat UV dalam beberapa rentang, panjang normal mentah, kanal byte warna, serta batas posisi untuk Block 4–5. Skrip belum dijalankan pada instalasi pengguna; hasil statistik belum tersedia dan tidak boleh dianggap sebagai validasi format.
+
 ## Pekerjaan yang masih terbuka
 
-1. Inspeksi visual dan perbandingan empat OBJ UV dengan tekstur yang sesuai.
+1. Jalankan skrip statistik atribut pada `bg00.cat`, arsipkan laporannya, lalu inspeksi visual empat OBJ UV dengan tekstur yang sesuai.
 2. Validasi UV dan atribut vertex pada sampel aset tambahan.
 3. Petakan material dan referensi tekstur dalam CAT.
 4. Identifikasi struktur model, skeleton, animasi, dan level.
