@@ -156,3 +156,28 @@ https://github.com/ifrittrifi/CHDMAN/blob/main/obj.zip
 
 Ukuran: 1,935,358 byte. Blob SHA tetap sama:
 5460676871312885f029875a0efe022abbc2b950.
+
+
+K. KOREKSI HASIL AUDIT DAN PENAMAAN ZIP
+--------------------------------------
+Pemeriksaan ulang senran_tmd_sections.txt menemukan tabel UINT64 header
+dan cuplikan section untuk Block 1-16 pada bg00.cat, serta kelompok
+pemetaan lain. Maka tabel header bukan seluruhnya data hilang.
+Yang belum ditemukan adalah dump hex mentah lengkap yang pernah ditempel
+sebagai chat (di luar data yang telah disalin ke laporan), dan output
+terminal UV diagnostic lengkap.
+
+ZIP di CHDMAN telah ditata ulang:
+- obj.zip -> field_model_obj_exports.zip
+  (berdasarkan klarifikasi pengguna bahwa isinya model 3D)
+- block4_5.zip -> field_bg00_block4_5_mesh_exports.zip
+  (berdasarkan workflow export Block 4/5 dan kategori mesh bg00.cat)
+
+Blob SHA dan byte isi dipertahankan saat rename:
+- field_model_obj_exports.zip: 5460676871312885f029875a0efe022abbc2b950
+- field_bg00_block4_5_mesh_exports.zip: 66aa6ac3b96fa061db0e05325cb1cf33a498f199
+
+Catatan: isi internal ZIP belum diekstrak untuk verifikasi; klasifikasi
+nama didasarkan pada konteks percakapan dan alur analisis. block5.obj
+serta empat output UV diagnostik masih belum ditemukan sebagai file
+tersimpan.
