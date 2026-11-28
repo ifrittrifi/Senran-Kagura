@@ -13,6 +13,8 @@ Repositori utama untuk mengumpulkan skrip, laporan, dan hasil reverse-engineerin
 - [Arsip penelitian dari percakapan](docs/CHAT_RESEARCH_ARCHIVE.md) — data, tautan, hasil pengujian, dan materi chat yang belum lengkap.
 - [Linimasa penelitian](docs/RESEARCH_TIMELINE.md) — urutan tahapan penelitian dari pembacaan CAT hingga inventaris GameData.
 - [Status penelitian](docs/RESEARCH_STATUS.md) — capaian, batasan interpretasi, dan pekerjaan berikutnya.
+- [Indeks artefak chat](analysis/reports/chat_shared_artifact_index.txt) — daftar kanonis artefak dan status pemulihan.
+- [Pemulihan riwayat Termux](analysis/reports/termux_history_recovery.md) — temuan audit riwayat perintah melalui GitHub Actions.
 
 ## Ringkasan teknis saat ini
 
@@ -29,7 +31,7 @@ Repositori utama untuk mengumpulkan skrip, laporan, dan hasil reverse-engineerin
 ### Atribut dan topologi
 
 - Indeks geometri blok 4 dan 5 telah diperiksa sebagai uint16; jumlah indeks sesuai jumlah segitiga dan tidak ditemukan indeks di luar rentang pada pemeriksaan sebelumnya.
-- Ekspor OBJ diagnostik dibuat dengan dua interpretasi UV alternatif.
+- Skrip ekspor OBJ diagnostik UV telah dijalankan menurut riwayat Termux; empat output UV belum diserahkan ke repositori utama dan keberadaan lokalnya belum dapat dipastikan dari output riwayat.
 - Audit topologi menunjukkan banyak komponen geometri terpisah; hal ini tidak otomatis berarti aset rusak.
 - Uji kedekatan antarblok hanya bersifat diagnostik. Jarak titik saja tidak cukup untuk menyimpulkan bahwa dua blok harus tersambung.
 
