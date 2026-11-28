@@ -37,12 +37,13 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Validasi batas payload DDS](analysis/reports/senran_dds_payload_boundary_validation.md)
 - [Probe byte 15 ruang tambahan DDS](analysis/reports/senran_dds_gap_probe.txt)
 - [Audit struktur gap dan frekuensi identifier material](analysis/reports/senran_dds_gap_structure_audit.md)
+- [Pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py) — disiapkan, belum dijalankan pada folder Field lokal.
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
 ## Struktur repositori
 
-- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py), serta [probe byte di antara payload DDS](analysis/scripts/senran_dds_gap_probe.py) dan [audit struktur gap](analysis/scripts/senran_dds_gap_structure_audit.py).
+- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py), serta [probe byte di antara payload DDS](analysis/scripts/senran_dds_gap_probe.py) dan [audit struktur gap](analysis/scripts/senran_dds_gap_structure_audit.py), serta [pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py).
 - `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
 - `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
 - `obj/archives/` — seluruh ZIP OBJ berada di satu folder; README dan satu manifest checksum mencakup ketiga arsip.
