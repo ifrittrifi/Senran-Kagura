@@ -193,3 +193,17 @@ SHA-256:
 - [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt), [senran_block4_5_vertex_probe.txt](../analysis/reports/senran_block4_5_vertex_probe.txt)
 - [senran_block4_5_topology_v2_report.txt](../analysis/reports/senran_block4_5_topology_v2_report.txt), [senran_component_structure_audit.txt](../analysis/reports/senran_component_structure_audit.txt)
 - [senran_gamedata_asset_inventory.txt](../analysis/reports/senran_gamedata_asset_inventory.txt), [senran_gamedata_asset_inventory_summary.txt](../analysis/reports/senran_gamedata_asset_inventory_summary.txt)
+
+
+## Perbandingan header dan payload DDS pada pasangan CAT prioritas
+
+Laporan lokal [senran_cat_pair_dds_compare_priority.txt](../analysis/reports/senran_cat_pair_dds_compare_priority.txt) membandingkan dua pasangan CAT secara read-only. Hasilnya:
+
+| Pasangan | Ukuran file masing-masing | Kandidat DDS | Payload valid | Header identik pada urutan sama | Fingerprint payload identik | Gap setelah payload identik |
+|---|---:|---:|---:|---:|---:|---:|
+| `bg71.cat` ↔ `bg_int_C.cat` | 44,330,240 byte | 128 vs 128 | 128 vs 128 | 128/128 | 128/128 | 128/128 |
+| `bg72.cat` ↔ `bg_int_D.cat` | 52,131,072 byte | 130 vs 130 | 130 vs 130 | 130/130 | 130/130 | 130/130 |
+
+Semua record cocok dalam satu blok urutan penuh mulai indeks 0. Dengan demikian, seluruh kandidat DDS yang didukung dan lolos pemeriksaan batas pada kedua pasangan memiliki header, fingerprint payload (dimensi, format, mip count, ukuran, SHA-256), dan gap berikutnya yang identik pada ordinal yang sama. Ini merupakan bukti sangat kuat bahwa kedua pasangan berbagi data tekstur DDS beserta metadata/gap terkait secara byte-identik pada cakupan yang dipindai.
+
+**Batas kesimpulan:** hasil ini tidak membuktikan seluruh file CAT identik. Perbandingan hanya mencakup header kandidat DDS yang dikenali, payload format BC1–BC5 dan DX10 BC7 yang dihitung, serta rentang gap setelah payload. Bagian CAT di luar rentang tersebut, struktur model/geometri, dan referensi runtime belum dibandingkan. Tidak ada tekstur diekstrak dan CAT sumber tidak diubah.
