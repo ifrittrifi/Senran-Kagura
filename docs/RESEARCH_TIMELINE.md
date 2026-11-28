@@ -24,7 +24,7 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 
 ## Interpretasi saat ini
 
-Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. File ZIP mentah tidak dipertahankan setelah isi penting diekstrak dan diverifikasi. Interpretasi UV dan normal masih hipotesis; pemindai DDS telah disiapkan tetapi belum dijalankan, sehingga pencocokan tekstur dan inspeksi visual masih menunggu hasil pemindaian.
+Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. Pemindaian `bg00.cat` menemukan 102 kandidat DDS; 86 dari 101 batas antarkandidat cocok persis dengan ukuran payload terhitung. Lima belas ruang tambahan dan relasi material/mesh masih perlu dipetakan. Interpretasi UV dan normal masih hipotesis; pencocokan tekstur dan inspeksi visual belum dilakukan.
 
 ## Tahap lanjutan
 
