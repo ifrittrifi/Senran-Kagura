@@ -93,11 +93,35 @@ Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada
 
 Pemindai [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_signature_scan.py) telah dijalankan pada `bg00.cat` secara read-only. Hasilnya: 102 kandidat header DDS (85 BC1/DXT1, 15 BC3/DXT5, 2 DX10). Audit ukuran payload menemukan 86/101 batas antarkandidat cocok persis; 15 batas memiliki ruang tambahan 796–1.328 byte dan tidak menunjukkan overlap. Laporan scan, [audit batas payload](../analysis/reports/senran_dds_payload_boundary_validation.md), [probe lengkap 15 gap](../analysis/reports/senran_dds_gap_probe.txt), dan [audit struktur gap](../analysis/reports/senran_dds_gap_structure_audit.md) telah diarsipkan. Probe menemukan nama material/tekstur ASCII dan flag blend di dalam gap (antara lain `bg00_ground_mask`, `bg00_treeleaf01`, `bg00_plant01`, `bg00_water00_nml`, `non_add`, `non_mul`). Ini mengubah status gap dari ruang tambahan belum diketahui menjadi metadata material/tekstur terdeteksi; audit lanjutan menemukan 70 identifier unik dalam 15 gap (3–27 identifier per gap), serta pola daftar string dan rentang byte biner yang berulang. Gap 3 dan Gap 13 terbukti identik byte demi byte (984 byte; SHA-256 `cf4762b0e235b26c7aad13bbafe59352ce69e303e1edccc2f76ce6b7981ae9f7`), mendukung reuse record metadata. Semantik field dan relasi setiap nama ke kandidat DDS/mesh tetap belum final. Tekstur tidak diekstrak.
 
+
+
+## Audit DDS dan metadata material lintas seluruh CAT Field
+
+Pemindaian read-only lintas folder `GameData/Model/Field` selesai pada 96 file CAT tanpa kesalahan pemindaian. Laporan lengkap: [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt).
+
+Hasil:
+- 6.648 kandidat header DDS tervalidasi.
+- 497 gap di antara kandidat DDS mengandung identifier material-like.
+- 3.078 identifier unik terdeteksi.
+- 117 gap kandidat dilewati karena format payload belum didukung, overlap, atau melewati batas ukuran yang dikonfigurasi. Angka ini harus dipertahankan sebagai cakupan yang belum diperiksa, bukan dianggap gap kosong.
+- Dari 497 gap yang tercatat terdapat 431 hash SHA-256 unik; 48 kelompok hash muncul lebih dari sekali dan 36 kelompok terbukti berulang lintas file CAT.
+
+Contoh reuse lintas CAT yang terukur:
+- `bg11.cat` dan `bg73.cat`: 8 kelompok gap identik byte demi byte.
+- `bg51.cat` dan `bg67.cat`: 4 kelompok.
+- `bg52.cat` dan `bg68.cat`: 4 kelompok.
+- `bg57.cat`, `bg57_00.cat`, `bg57_01.cat`, dan `bg58.cat`: beberapa kelompok metadata langit/bulan/awan identik.
+- `bg69.cat`/`bg_int_A.cat`, `bg70.cat`/`bg_int_B.cat`, `bg71.cat`/`bg_int_C.cat`, dan `bg72.cat`/`bg_int_D.cat` juga memiliki gap metadata identik.
+
+Hash yang sama membuktikan byte gap tersebut identik, tetapi tidak membuktikan seluruh file CAT identik, tidak membuktikan bahwa DDS di sekitar gap juga identik, dan belum menentukan apakah file-file tersebut adalah salinan, varian, atau pengguna ulang library material. Identifier yang berulang juga belum dipasangkan dengan tekstur atau mesh tertentu. Tidak ada payload DDS diekstrak dan CAT sumber tidak diubah.
+
+Implikasi analisis: kelompok CAT dengan gap identik menjadi prioritas untuk dibandingkan pada level header DDS, offset, ukuran payload, daftar identifier, serta struktur model. Prioritas pertama adalah memeriksa pasangan `bg11/bg73`, `bg51/bg67`, `bg52/bg68`, dan keluarga `bg57`; setelah itu pasangan `bg_int_*`. 117 gap yang dilewati perlu ditinjau terpisah setelah batas dukungan format dan ukuran scanner dievaluasi.
+
 ## Pekerjaan yang masih terbuka
 
-1. Jalankan [senran_dds_gap_probe.py](../analysis/scripts/senran_dds_gap_probe.py) pada CAT dan laporan scan untuk memeriksa 15 ruang tambahan di antara payload DDS; jangan mengubah atau mengekstrak payload tekstur.
-2. Petakan metadata/material dan relasi 102 kandidat DDS ke mesh/area.
-3. Validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
+1. Korelasikan 497 gap lintas CAT dengan kandidat DDS di kedua sisi, lalu prioritaskan kelompok hash identik lintas file.
+2. Audit 117 gap yang dilewati (format belum didukung, overlap, atau batas ukuran), tanpa menganggapnya sebagai data kosong.
+3. Petakan identifier material ke DDS dan mesh/area, lalu validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
 5. Validasi UV dan atribut vertex pada sampel aset tambahan.
 6. Identifikasi struktur model, skeleton, animasi, dan level.
