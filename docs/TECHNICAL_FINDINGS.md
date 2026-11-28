@@ -92,6 +92,30 @@ Pola tersebut mendukung adanya struktur metadata berulang yang mencakup tabel st
 
 Skrip ringkasan: [senran_dds_gap_structure_audit.py](../analysis/scripts/senran_dds_gap_structure_audit.py). Laporan probe asli tetap tersedia di [senran_dds_gap_probe.txt](../analysis/reports/senran_dds_gap_probe.txt).
 
+
+
+## Audit DDS dan metadata material lintas seluruh CAT Field
+
+Pemindaian read-only lintas folder `GameData/Model/Field` selesai pada 96 file CAT tanpa kesalahan pemindaian. Laporan lengkap: [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt).
+
+Hasil:
+- 6.648 kandidat header DDS tervalidasi.
+- 497 gap di antara kandidat DDS mengandung identifier material-like.
+- 3.078 identifier unik terdeteksi.
+- 117 gap kandidat dilewati karena format payload belum didukung, overlap, atau melewati batas ukuran yang dikonfigurasi. Angka ini harus dipertahankan sebagai cakupan yang belum diperiksa, bukan dianggap gap kosong.
+- Dari 497 gap yang tercatat terdapat 431 hash SHA-256 unik; 48 kelompok hash muncul lebih dari sekali dan 36 kelompok terbukti berulang lintas file CAT.
+
+Contoh reuse lintas CAT yang terukur:
+- `bg11.cat` dan `bg73.cat`: 8 kelompok gap identik byte demi byte.
+- `bg51.cat` dan `bg67.cat`: 4 kelompok.
+- `bg52.cat` dan `bg68.cat`: 4 kelompok.
+- `bg57.cat`, `bg57_00.cat`, `bg57_01.cat`, dan `bg58.cat`: beberapa kelompok metadata langit/bulan/awan identik.
+- `bg69.cat`/`bg_int_A.cat`, `bg70.cat`/`bg_int_B.cat`, `bg71.cat`/`bg_int_C.cat`, dan `bg72.cat`/`bg_int_D.cat` juga memiliki gap metadata identik.
+
+Hash yang sama membuktikan byte gap tersebut identik, tetapi tidak membuktikan seluruh file CAT identik, tidak membuktikan bahwa DDS di sekitar gap juga identik, dan belum menentukan apakah file-file tersebut adalah salinan, varian, atau pengguna ulang library material. Identifier yang berulang juga belum dipasangkan dengan tekstur atau mesh tertentu. Tidak ada payload DDS diekstrak dan CAT sumber tidak diubah.
+
+Implikasi analisis: kelompok CAT dengan gap identik menjadi prioritas untuk dibandingkan pada level header DDS, offset, ukuran payload, daftar identifier, serta struktur model. Prioritas pertama adalah memeriksa pasangan `bg11/bg73`, `bg51/bg67`, `bg52/bg68`, dan keluarga `bg57`; setelah itu pasangan `bg_int_*`. 117 gap yang dilewati perlu ditinjau terpisah setelah batas dukungan format dan ukuran scanner dievaluasi.
+
 ## Sampel atribut Block 3
 
 Laporan [senran_block3_check_v2.txt](../analysis/reports/senran_block3_check_v2.txt) memetakan kandidat awal vertex Block 3 pada `0x17E1C0` sampai `0x24F200`, dengan 30,576 record. Uji stride menunjukkan 28 byte paling konsisten dengan XYZ dan bounds yang diukur. Laporan [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt) memeriksa record 28 byte tersebut:
