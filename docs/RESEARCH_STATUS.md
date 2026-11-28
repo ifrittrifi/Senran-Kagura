@@ -91,15 +91,17 @@ Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada
 
 ## Pekerjaan yang masih terbuka
 
-1. Inspeksi visual empat OBJ UV diagnostik dan bandingkan dengan tekstur yang sesuai.
-2. Validasi UV dan atribut vertex pada sampel aset tambahan.
-3. Petakan material dan referensi tekstur dalam CAT.
-4. Identifikasi struktur model, skeleton, animasi, dan level.
-5. Spesifikasikan container dan implementasikan parser yang dapat diuji.
-6. Bangun pipeline ekstraksi dan konversi aset untuk runtime Switch.
-7. Tetapkan runtime/engine dan implementasikan renderer, input, audio, filesystem, serta resource management.
-8. Integrasikan aset dan sistem gameplay.
-9. Build NRO, uji boot/menu, uji pemuatan level, lalu uji gameplay.
+1. Jalankan pemindai signature DDS read-only pada `bg00.cat`; periksa apakah ada header DDS valid dan catat offset serta metadata-nya.
+2. Jika `bg00.cat` tidak berisi DDS yang dapat dikenali, inventarisasi `GameData/Model/Field` dan pilih CAT tekstur yang relevan untuk dipindai.
+3. Setelah tekstur yang cocok ditemukan, inspeksi visual empat OBJ UV dan bandingkan dengan tekstur tersebut.
+4. Validasi UV dan atribut vertex pada sampel aset tambahan.
+5. Petakan material dan referensi tekstur dalam CAT.
+6. Identifikasi struktur model, skeleton, animasi, dan level.
+7. Spesifikasikan container dan implementasikan parser yang dapat diuji.
+8. Bangun pipeline ekstraksi dan konversi aset untuk runtime Switch.
+9. Tetapkan runtime/engine dan implementasikan renderer, input, audio, filesystem, serta resource management.
+10. Integrasikan aset dan sistem gameplay.
+11. Build NRO, uji boot/menu, uji pemuatan level, lalu uji gameplay.
 
 ## Batas interpretasi
 
