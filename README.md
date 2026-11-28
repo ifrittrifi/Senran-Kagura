@@ -68,3 +68,8 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 
 Repositori saat ini berisi hasil analisis, alat pemeriksaan aset, arsip ZIP OBJ yang terpisah per kelompok, dan dokumentasi diagnostik UV. Belum tersedia implementasi runtime port, build NRO, atau hasil uji game berjalan di Nintendo Switch.
 
+
+
+## Laporan audit Field terbaru
+
+Laporan audit rinci gap DDS yang sebelumnya dilewati tersedia di [analysis/reports/senran_field_skipped_dds_gap_audit.txt](analysis/reports/senran_field_skipped_dds_gap_audit.txt). Audit mencakup 96 CAT, 6.648 kandidat DDS tervalidasi, dan 106 transisi yang dirinci. Tidak ada kesalahan pemindaian; 96 gap melebihi batas inspeksi, 10 format/resource belum didukung, dan 0 payload overlap. Rentang format tak didukung belum dapat dipastikan sebagai gap metadata.
