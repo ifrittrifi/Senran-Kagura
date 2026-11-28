@@ -121,9 +121,11 @@ Rincian 36 kelompok hash lintas CAT dan konteks offset DDS telah dirangkum dalam
 
 Analisis offset lanjutan mengidentifikasi 7 gap sejajar tepat pada bg71/bg_int_C dan 4 pada bg72/bg_int_D. Perbandingan lokal read-only kini selesai: bg71/bg_int_C cocok pada 128/128 header, fingerprint payload, dan gap; bg72/bg_int_D cocok pada 130/130 untuk ketiga kategori tersebut. Semua kandidat yang dibandingkan valid terhadap batas dan format payload yang didukung. Ini bukti kuat reuse/duplikasi seluruh rentang DDS yang terdeteksi pada pasangan tersebut, tetapi bukan bukti seluruh CAT identik. Laporan: [hasil perbandingan pasangan](../analysis/reports/senran_cat_pair_dds_compare_priority.txt); konteks offset: [laporan keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md); alat: [script pembanding](../analysis/scripts/senran_cat_pair_dds_compare.py).
 
+Perbandingan DDS lokal read-only untuk lima pasangan tambahan telah selesai tanpa error (10 CAT): bg51/bg67 cocok 103/103 untuk header, payload, dan gap; bg52/bg68 cocok 90/90; bg11/bg73 memiliki 79 payload yang cocok dari 79 vs 82 kandidat; bg69/bg_int_A memiliki 55 payload cocok dari 71 vs 74; bg70/bg_int_B memiliki 100 payload cocok dari 159 vs 149. Dua pasangan pertama menunjukkan kecocokan penuh pada urutan yang sama, sedangkan tiga pasangan lain memperlihatkan sisipan/perbedaan komposisi. Laporan lengkap: [senran_cat_pair_dds_compare_secondary.txt](../analysis/reports/senran_cat_pair_dds_compare_secondary.txt).
+
 ## Pekerjaan yang masih terbuka
 
-1. Perluas perbandingan header/payload ke pasangan prioritas berikutnya: bg11/bg73, bg51/bg67, bg52/bg68, dan keluarga bg57; lalu bandingkan pasangan bg69/bg_int_A dan bg70/bg_int_B.
+1. Bandingkan keluarga bg57 (bg57, bg57_00, bg57_01, bg58) pada level header/payload; pasangan bg11/bg73, bg51/bg67, bg52/bg68, bg69/bg_int_A, dan bg70/bg_int_B sudah diperiksa.
 2. Audit 117 gap yang dilewati (format belum didukung, overlap, atau batas ukuran), tanpa menganggapnya sebagai data kosong.
 3. Petakan identifier material ke DDS dan mesh/area, lalu validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
