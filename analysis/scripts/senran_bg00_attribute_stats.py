@@ -145,7 +145,7 @@ def main():
     ]
     report = "\n".join(out)
     report_path = os.path.join(os.path.dirname(os.path.abspath(src)),
-                               "senran_bg00_attribute_stats.txt")
+                               "bg00_attribute_stats.txt")
     with open(report_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(report)
     print(report)
