@@ -139,6 +139,7 @@ def main() -> int:
         parser.error("No gap records found in the five-way report")
     subranges = defaultdict(list)
     errors = []
+    eligible_gap_records = sum(1 for row in rows if row["unit"] == TARGET_BYTES and row["bytes"] >= 5 * TARGET_BYTES)
     for row in rows:
         path = (root / row["file"]).resolve()
         if root not in path.parents:
@@ -168,6 +169,7 @@ def main() -> int:
         f"Field CAT files scanned: {files_scanned}",
         f"DDS candidates inspected: {candidates_seen}",
         f"Gap records parsed: {len(rows)}",
+        f"Gap records eligible for 32,768-byte slots: {eligible_gap_records}",
         f"Unique gap-slice hashes: {len(subranges)}",
         f"Unique validated 256x256 BC1 payload hashes: {len(payloads)}",
         f"Gap-slice hashes matching at least one DDS payload: {sum(1 for h in subranges if h in payloads)}",
@@ -204,6 +206,7 @@ def main() -> int:
     print(f"Field CAT files scanned: {files_scanned}")
     print(f"DDS candidates inspected: {candidates_seen}")
     print(f"Gap records parsed: {len(rows)}")
+    print(f"Gap records eligible for 32,768-byte slots: {eligible_gap_records}")
     print(f"Gap-slice hashes matching at least one DDS payload: {sum(1 for h in subranges if h in payloads)}")
     print(f"Errors: {len(errors)}")
     print(f"Report: {output}")
