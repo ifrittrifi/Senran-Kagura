@@ -1,0 +1,931 @@
+SENRAN KAGURA - EMBEDDED DDS SIGNATURE SCAN
+MODE: READ ONLY; source CAT was not modified.
+Source: /storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/GameData/Model/Field/bg00.cat
+File size: 69568256 bytes
+Validated DDS header candidates: 102
+
+Candidates are header matches only. Payload boundaries, compression,
+mip layout, and association with a model/material are not yet proven.
+
+[DDS CANDIDATE 1]
+offset=0xF8CC28 (16305192)
+dimensions=2048x2048
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=12; depth=1
+pitch_or_linear_size=2097152
+header_bytes=128; bytes_after_header=53262936
+
+[DDS CANDIDATE 2]
+offset=0x1237760 (19101536)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=50466592
+
+[DDS CANDIDATE 3]
+offset=0x12E2298 (19800728)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=49767400
+
+[DDS CANDIDATE 4]
+offset=0x1302318 (19931928)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=49636200
+
+[DDS CANDIDATE 5]
+offset=0x13ACE50 (20631120)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=48937008
+
+[DDS CANDIDATE 6]
+offset=0x1457988 (21330312)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=48237816
+
+[DDS CANDIDATE 7]
+offset=0x15024C0 (22029504)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=47538624
+
+[DDS CANDIDATE 8]
+offset=0x1502A78 (22030968)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=47537160
+
+[DDS CANDIDATE 9]
+offset=0x15AD5B0 (22730160)
+dimensions=2048x2048
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=12; depth=1
+pitch_or_linear_size=2097152
+header_bytes=128; bytes_after_header=46837968
+
+[DDS CANDIDATE 10]
+offset=0x18580E8 (25526504)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=44041624
+
+[DDS CANDIDATE 11]
+offset=0x1902C20 (26225696)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=43342432
+
+[DDS CANDIDATE 12]
+offset=0x192D758 (26400600)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=43167528
+
+[DDS CANDIDATE 13]
+offset=0x19D8290 (27099792)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=42468336
+
+[DDS CANDIDATE 14]
+offset=0x1A02DC8 (27274696)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=42293432
+
+[DDS CANDIDATE 15]
+offset=0x1AAD900 (27973888)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=41594240
+
+[DDS CANDIDATE 16]
+offset=0x1AD8438 (28148792)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=41419336
+
+[DDS CANDIDATE 17]
+offset=0x1B82F70 (28847984)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=40720144
+
+[DDS CANDIDATE 18]
+offset=0x1BADAA8 (29022888)
+dimensions=2048x2048
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=12; depth=1
+pitch_or_linear_size=2097152
+header_bytes=128; bytes_after_header=40545240
+
+[DDS CANDIDATE 19]
+offset=0x1E585E0 (31819232)
+dimensions=512x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=37748896
+
+[DDS CANDIDATE 20]
+offset=0x1EADBC8 (32168904)
+dimensions=512x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=37399224
+
+[DDS CANDIDATE 21]
+offset=0x1F031B0 (32518576)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=37049552
+
+[DDS CANDIDATE 22]
+offset=0x1FADCE8 (33217768)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=36350360
+
+[DDS CANDIDATE 23]
+offset=0x1FD8820 (33392672)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=36175456
+
+[DDS CANDIDATE 24]
+offset=0x2083358 (34091864)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=35476264
+
+[DDS CANDIDATE 25]
+offset=0x212DE90 (34791056)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=34777072
+
+[DDS CANDIDATE 26]
+offset=0x214DF10 (34922256)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=34645872
+
+[DDS CANDIDATE 27]
+offset=0x21F8A48 (35621448)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=33946680
+
+[DDS CANDIDATE 28]
+offset=0x2218AC8 (35752648)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=33815480
+
+[DDS CANDIDATE 29]
+offset=0x22C3600 (36451840)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=33116288
+
+[DDS CANDIDATE 30]
+offset=0x236E138 (37151032)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=32417096
+
+[DDS CANDIDATE 31]
+offset=0x2418C70 (37850224)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=31717904
+
+[DDS CANDIDATE 32]
+offset=0x2438CF0 (37981424)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=31586704
+
+[DDS CANDIDATE 33]
+offset=0x24E3828 (38680616)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=30887512
+
+[DDS CANDIDATE 34]
+offset=0x24E3928 (38680872)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=30887256
+
+[DDS CANDIDATE 35]
+offset=0x24E3E18 (38682136)
+dimensions=512x512
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=30885992
+
+[DDS CANDIDATE 36]
+offset=0x2539408 (39031816)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=30536312
+
+[DDS CANDIDATE 37]
+offset=0x2563F40 (39206720)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=30361408
+
+[DDS CANDIDATE 38]
+offset=0x2564418 (39207960)
+dimensions=512x512
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=30360168
+
+[DDS CANDIDATE 39]
+offset=0x25B9A08 (39557640)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=30010488
+
+[DDS CANDIDATE 40]
+offset=0x25E4540 (39732544)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=29835584
+
+[DDS CANDIDATE 41]
+offset=0x25E4A18 (39733784)
+dimensions=512x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=29834344
+
+[DDS CANDIDATE 42]
+offset=0x263A000 (40083456)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=29484672
+
+[DDS CANDIDATE 43]
+offset=0x2664B38 (40258360)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=29309768
+
+[DDS CANDIDATE 44]
+offset=0x266501C (40259612)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=29308516
+
+[DDS CANDIDATE 45]
+offset=0x270FB54 (40958804)
+dimensions=256x256
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=9; depth=1
+pitch_or_linear_size=32768
+header_bytes=128; bytes_after_header=28609324
+
+[DDS CANDIDATE 46]
+offset=0x271A68C (41002636)
+dimensions=4096x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=13; depth=1
+pitch_or_linear_size=2097152
+header_bytes=128; bytes_after_header=28565492
+
+[DDS CANDIDATE 47]
+offset=0x29C51D4 (43798996)
+dimensions=2048x2048
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=12; depth=1
+pitch_or_linear_size=2097152
+header_bytes=128; bytes_after_header=25769132
+
+[DDS CANDIDATE 48]
+offset=0x2C7013C (46596412)
+dimensions=2048x2048
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=12; depth=0
+pitch_or_linear_size=2097152
+header_bytes=128; bytes_after_header=22971716
+
+[DDS CANDIDATE 49]
+offset=0x2F1AC74 (49392756)
+dimensions=256x256
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=9; depth=0
+pitch_or_linear_size=32768
+header_bytes=128; bytes_after_header=20175372
+
+[DDS CANDIDATE 50]
+offset=0x2F257AC (49436588)
+dimensions=2048x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=12; depth=1
+pitch_or_linear_size=1048576
+header_bytes=128; bytes_after_header=20131540
+
+[DDS CANDIDATE 51]
+offset=0x307AD94 (50834836)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=18733292
+
+[DDS CANDIDATE 52]
+offset=0x31258CC (51534028)
+dimensions=1024x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=18034100
+
+[DDS CANDIDATE 53]
+offset=0x317AEB4 (51883700)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=17684428
+
+[DDS CANDIDATE 54]
+offset=0x32259EC (52582892)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=16985236
+
+[DDS CANDIDATE 55]
+offset=0x32D0524 (53282084)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=16286044
+
+[DDS CANDIDATE 56]
+offset=0x32FB05C (53456988)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=16111140
+
+[DDS CANDIDATE 57]
+offset=0x3325B94 (53631892)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=15936236
+
+[DDS CANDIDATE 58]
+offset=0x33506CC (53806796)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=15761332
+
+[DDS CANDIDATE 59]
+offset=0x33507CC (53807052)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=15761076
+
+[DDS CANDIDATE 60]
+offset=0x3350C18 (53808152)
+dimensions=512x256
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=15759976
+
+[DDS CANDIDATE 61]
+offset=0x337B768 (53983080)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=15585048
+
+[DDS CANDIDATE 62]
+offset=0x33A62A0 (54157984)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=15410144
+
+[DDS CANDIDATE 63]
+offset=0x3426718 (54683416)
+dimensions=512x256
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=14884712
+
+[DDS CANDIDATE 64]
+offset=0x3451268 (54858344)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=14709784
+
+[DDS CANDIDATE 65]
+offset=0x347BDA0 (55033248)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=14534880
+
+[DDS CANDIDATE 66]
+offset=0x34FC350 (55558992)
+dimensions=1024x1024
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=1048576
+header_bytes=128; bytes_after_header=14009136
+
+[DDS CANDIDATE 67]
+offset=0x3651940 (56957248)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=12610880
+
+[DDS CANDIDATE 68]
+offset=0x367C478 (57132152)
+dimensions=512x256
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=12435976
+
+[DDS CANDIDATE 69]
+offset=0x36A6FC8 (57307080)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=12261048
+
+[DDS CANDIDATE 70]
+offset=0x36D1B00 (57481984)
+dimensions=512x512
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=12086144
+
+[DDS CANDIDATE 71]
+offset=0x37270F0 (57831664)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=11736464
+
+[DDS CANDIDATE 72]
+offset=0x3751C28 (58006568)
+dimensions=1024x1024
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=1048576
+header_bytes=128; bytes_after_header=11561560
+
+[DDS CANDIDATE 73]
+offset=0x38A7218 (59404824)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=10163304
+
+[DDS CANDIDATE 74]
+offset=0x38D1D50 (59579728)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=9988400
+
+[DDS CANDIDATE 75]
+offset=0x38FC888 (59754632)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=9813496
+
+[DDS CANDIDATE 76]
+offset=0x39273C0 (59929536)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=9638592
+
+[DDS CANDIDATE 77]
+offset=0x3951EF8 (60104440)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=9463688
+
+[DDS CANDIDATE 78]
+offset=0x39D1F78 (60628856)
+dimensions=1024x1024
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=1048576
+header_bytes=128; bytes_after_header=8939272
+
+[DDS CANDIDATE 79]
+offset=0x3B27568 (62027112)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=7541016
+
+[DDS CANDIDATE 80]
+offset=0x3B520A0 (62202016)
+dimensions=512x512
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=7366112
+
+[DDS CANDIDATE 81]
+offset=0x3BA7690 (62551696)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=7016432
+
+[DDS CANDIDATE 82]
+offset=0x3BD21C8 (62726600)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=6841528
+
+[DDS CANDIDATE 83]
+offset=0x3BD2618 (62727704)
+dimensions=256x128
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=16384
+header_bytes=128; bytes_after_header=6840424
+
+[DDS CANDIDATE 84]
+offset=0x3BD6698 (62744216)
+dimensions=1024x1024
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=1048576
+header_bytes=128; bytes_after_header=6823912
+
+[DDS CANDIDATE 85]
+offset=0x3D2BC88 (64142472)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=5425656
+
+[DDS CANDIDATE 86]
+offset=0x3D56B1C (64318236)
+dimensions=1024x1024
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=11; depth=1
+pitch_or_linear_size=1048576
+header_bytes=128; bytes_after_header=5249892
+
+[DDS CANDIDATE 87]
+offset=0x3EAC10C (65716492)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=3851636
+
+[DDS CANDIDATE 88]
+offset=0x3ED6C44 (65891396)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=3676732
+
+[DDS CANDIDATE 89]
+offset=0x3F0177C (66066300)
+dimensions=1024x1024
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=524288
+header_bytes=128; bytes_after_header=3501828
+
+[DDS CANDIDATE 90]
+offset=0x3F81B18 (66591512)
+dimensions=512x512
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=2976616
+
+[DDS CANDIDATE 91]
+offset=0x3FD7108 (66941192)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=2626936
+
+[DDS CANDIDATE 92]
+offset=0x4001C40 (67116096)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=2452032
+
+[DDS CANDIDATE 93]
+offset=0x4002118 (67117336)
+dimensions=512x512
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=262144
+header_bytes=128; bytes_after_header=2450792
+
+[DDS CANDIDATE 94]
+offset=0x4057708 (67467016)
+dimensions=512x512
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=10; depth=1
+pitch_or_linear_size=131072
+header_bytes=128; bytes_after_header=2101112
+
+[DDS CANDIDATE 95]
+offset=0x4082240 (67641920)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=1926208
+
+[DDS CANDIDATE 96]
+offset=0x4082718 (67643160)
+dimensions=1024x1024
+format=BC3/DXT5
+fourCC='DXT5'; pixel_format_flags=0x4
+mip_count=11; depth=0
+pitch_or_linear_size=1048576
+header_bytes=128; bytes_after_header=1924968
+
+[DDS CANDIDATE 97]
+offset=0x41D7D08 (69041416)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=526712
+
+[DDS CANDIDATE 98]
+offset=0x41D7E08 (69041672)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=526456
+
+[DDS CANDIDATE 99]
+offset=0x41D831C (69042972)
+dimensions=512x512
+format=DX10 extended header
+fourCC='DX10'; pixel_format_flags=0x4
+mip_count=1; depth=1
+pitch_or_linear_size=262144
+header_bytes=148; bytes_after_header=525136
+DX10: dxgi_format=98, resource_dimension=3, misc_flag=0x0, array_size=1, misc_flags2=0x0
+
+[DDS CANDIDATE 100]
+offset=0x42183B0 (69305264)
+dimensions=512x512
+format=DX10 extended header
+fourCC='DX10'; pixel_format_flags=0x4
+mip_count=1; depth=1
+pitch_or_linear_size=262144
+header_bytes=148; bytes_after_header=262844
+DX10: dxgi_format=98, resource_dimension=3, misc_flag=0x0, array_size=1, misc_flags2=0x0
+
+[DDS CANDIDATE 101]
+offset=0x4258444 (69567556)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=572
+
+[DDS CANDIDATE 102]
+offset=0x4258544 (69567812)
+dimensions=16x16
+format=BC1/DXT1
+fourCC='DXT1'; pixel_format_flags=0x4
+mip_count=1; depth=0
+pitch_or_linear_size=128
+header_bytes=128; bytes_after_header=316
+
+No texture payload was extracted.
+No source bytes were changed.
