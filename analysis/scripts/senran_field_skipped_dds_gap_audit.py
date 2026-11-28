@@ -22,6 +22,16 @@ from senran_cat_dds_signature_scan import scan_file
 def payload_size(item: dict) -> int | None:
     """Estimate a single 2D surface's BC mip-chain size for supported formats."""
     fmt = item["format_name"]
+    if fmt == "RGB/other (24 bpp)":
+        # Field CAT evidence shows tightly packed RGB24 surfaces: observed
+        # payload lengths match width * height * 3 for every mip level,
+        # including 1x256 -> 768 bytes and 512x512 with 4 mips -> 1,044,480.
+        # Do not apply DWORD row padding unless the file's pitch proves it.
+        return sum(
+            max(1, item["width"] >> level)
+            * max(1, item["height"] >> level) * 3
+            for level in range(max(1, item["mip_count"]))
+        )
     if fmt in {"BC1/DXT1", "BC4"}:
         block_bytes = 8
     elif fmt in {"BC2/DXT3", "BC3/DXT5", "BC5"}:
