@@ -79,3 +79,8 @@ Laporan: [senran_field_gap_byte_fingerprint_audit.txt](../analysis/reports/senra
 | 29 | Rerun audit gap DDS dengan dukungan RGB24 | Selesai; laporan diarsipkan | Pemindaian 96 CAT tanpa error, 6.648 kandidat DDS tervalidasi. Hasil: 96 gap di atas 65.536 byte, 0 unsupported, 0 overlap. Sepuluh kasus sebelumnya unsupported berhasil diklasifikasikan melalui kalkulasi RGB24; 96 gap besar tetap perlu diteliti. |
 
 Laporan: [senran_field_skipped_dds_gap_audit_rgb24.txt](../analysis/reports/senran_field_skipped_dds_gap_audit_rgb24.txt).
+
+
+| 30 | Analisis pola ukuran 96 gap besar | Selesai; analisis metadata laporan diarsipkan | 92/96 gap berukuran tepat 5× estimasi payload kandidat BC1 sebelumnya; 4 lainnya mendekati rasio tersebut. Temuan hanya petunjuk ukuran, bukan identifikasi isi. Tahap selanjutnya menguji hash subrentang dan empat pengecualian. |
+
+Laporan: [senran_field_gap_size_pattern_analysis.md](../analysis/reports/senran_field_gap_size_pattern_analysis.md).
