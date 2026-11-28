@@ -68,7 +68,21 @@ Statistik menyaring hipotesis, bukan menetapkan spesifikasi format. Validasi ber
 
 ## Riset tekstur CAT
 
-Pemindaian read-only pada `bg00.cat` menemukan 102 kandidat header DDS: 85 BC1/DXT1, 15 BC3/DXT5, dan 2 header DX10 (512×512; `dxgi_format=98`). Audit ukuran payload menghitung panjang mip chain dari blok 4×4: 86 dari 101 pasangan kandidat berurutan berakhir tepat pada offset header berikutnya; 15 pasangan lainnya memiliki ruang tambahan 796–1.328 byte. Tidak ada overlap terhitung. Ini mendukung bahwa sebagian besar kandidat merupakan payload block-compressed nyata, tetapi ruang tambahan belum dipetakan dan relasi ke material/mesh belum diketahui. Lihat [laporan scan](../analysis/reports/senran_cat_dds_signature_scan.txt) dan [validasi batas payload](../analysis/reports/senran_dds_payload_boundary_validation.md). Skrip read-only: [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_signature_scan.py).
+Pemindaian read-only pada `bg00.cat` menemukan 102 kandidat header DDS: 85 BC1/DXT1, 15 BC3/DXT5, dan 2 header DX10 (512×512; `dxgi_format=98`). Audit ukuran payload menghitung panjang mip chain dari blok 4×4: 86 dari 101 pasangan kandidat berurutan berakhir tepat pada offset header berikutnya; 15 pasangan lainnya memiliki ruang tambahan 796–1.328 byte. Tidak ada overlap terhitung. Ini mendukung bahwa sebagian besar kandidat merupakan payload block-compressed nyata, tetapi ruang tambahan belum dipetakan dan relasi ke material/mesh belum diketahui. Lihat [laporan scan](../analysis/reports/senran_cat_dds_signature_scan.txt), [validasi batas payload](../analysis/reports/senran_dds_payload_boundary_validation.md), dan [probe metadata pada 15 gap](../analysis/reports/senran_dds_gap_probe.txt). Skrip read-only: [senran_cat_dds_signature_scan.py](../analysis/scripts/senran_cat_dds_signature_scan.py).
+
+## Metadata material yang ditemukan pada ruang antar-payload DDS
+
+Probe read-only terhadap 15 ruang tambahan menemukan string ASCII yang konsisten berupa daftar nama tekstur/material dan flag blend, bukan sekadar padding nol. Contohnya:
+
+- Terrain/permukaan: `bg00_ground_mask`, `bg00_ground_mul`, `bg00_iwa01`, `bg00_kabe01`, `bg00_kaidan02`, `bg00_mizu03`, `bg00_yuka01`.
+- Vegetasi: `bg00_treeleaf01`, `bg00_treevista01`, `bg00_tuta02`, `bg00_kusa02`, `bg00_kusa03`, `bg00_plant01`.
+- Objek/lingkungan: `bg00_wood01`, `bg00_hashi01`, `bg00_komono01`, `bg00_enkei01`.
+- Air/normal map: `bg00_water01_taki01`, `bg00_water00_nml`, `bg00_water01_nml`.
+- Flag berulang: `non_add` dan `non_mul`; suffix `_mul`, `_spc`, `_nml`, dan `_flw` juga muncul.
+
+Ini bukti langsung bahwa struktur CAT menyimpan metadata referensi material/tekstur di sekitar payload DDS. Pengulangan daftar yang sama pada beberapa gap (misalnya `bg00_treeleaf01`) dapat menunjukkan tabel/record material yang digunakan bersama. Namun semantik field, batas record, urutan channel, serta relasi tepat setiap nama dengan kandidat DDS dan mesh belum dipastikan. Nama-nama tersebut adalah identifier yang ditemukan di file, bukan hasil ekstraksi tekstur.
+
+Ringkasan: 15 gap diperiksa; 0 overlap payload terhitung; ukuran gap 796–1.328 byte. Laporan byte lengkap: [senran_dds_gap_probe.txt](../analysis/reports/senran_dds_gap_probe.txt). CAT tetap read-only dan tidak ada payload tekstur yang diekstrak.
 
 ## Sampel atribut Block 3
 
