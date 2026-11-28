@@ -399,3 +399,25 @@ menyatakan proses hanya membaca daftar file dan mengambil sampel
 Dengan pemulihan ini, laporan inventaris lengkap tidak lagi berstatus
 belum tersedia. Namun dump hex lengkap dari chat dan isi ZIP model yang
 belum dipindahkan tetap belum dapat dinyatakan pulih.
+
+
+============================================================
+PEMULIHAN MATERI YANG SEBELUMNYA BELUM ADA DI REPOSITORI UTAMA
+============================================================
+
+Laporan inventaris GameData lengkap telah dipulihkan sebagai:
+analysis/reports/senran_gamedata_asset_inventory.txt
+
+Sumber pemulihan: blob laporan yang masih tersedia di repositori CHDMAN.
+Ukuran file pada Git tree: 2,173,573 byte. SHA/blob cocok dengan blob
+sumber lama. Laporan memuat ringkasan ekstensi dan daftar kandidat aset.
+Header laporan menyatakan proses hanya membaca daftar file dan mengambil
+sampel 32 byte; file game tidak diekstrak, diganti nama, atau dimodifikasi.
+
+Catatan: file besar telah terdaftar pada repositori tujuan. Pembaca
+teks GitHub yang digunakan untuk verifikasi mengembalikan konten kosong
+karena ukuran file, sehingga verifikasi dilakukan melalui ukuran dan
+identitas blob di Git tree.
+
+Dump hex lengkap dari chat, isi ZIP model, dan seluruh output OBJ lokal
+tetap belum dapat dinyatakan pulih.
