@@ -6,7 +6,7 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 
 **TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Arsip OBJ terdahulu dan empat OBJ diagnostik UV Block 4–5 telah disusun di repository, disertai checksum SHA-256 dan laporan yang relevan.
 
-Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain.
+Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain. Skrip statistik atribut read-only telah ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi sebelum pemilihan format.
 
 Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
