@@ -119,11 +119,11 @@ Implikasi analisis: kelompok CAT dengan gap identik menjadi prioritas untuk diba
 
 Rincian 36 kelompok hash lintas CAT dan konteks offset DDS telah dirangkum dalam [audit reuse metadata](../analysis/reports/senran_field_material_reuse_audit.md).
 
-Analisis offset lanjutan mengidentifikasi 7 gap sejajar tepat pada bg71/bg_int_C dan 4 pada bg72/bg_int_D. Script pembanding header/payload DDS telah ditambahkan; eksekusi lokal pada pasangan prioritas masih menunggu hasil. Lihat [laporan keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md) dan [script pembanding](../analysis/scripts/senran_cat_pair_dds_compare.py).
+Analisis offset lanjutan mengidentifikasi 7 gap sejajar tepat pada bg71/bg_int_C dan 4 pada bg72/bg_int_D. Perbandingan lokal read-only kini selesai: bg71/bg_int_C cocok pada 128/128 header, fingerprint payload, dan gap; bg72/bg_int_D cocok pada 130/130 untuk ketiga kategori tersebut. Semua kandidat yang dibandingkan valid terhadap batas dan format payload yang didukung. Ini bukti kuat reuse/duplikasi seluruh rentang DDS yang terdeteksi pada pasangan tersebut, tetapi bukan bukti seluruh CAT identik. Laporan: [hasil perbandingan pasangan](../analysis/reports/senran_cat_pair_dds_compare_priority.txt); konteks offset: [laporan keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md); alat: [script pembanding](../analysis/scripts/senran_cat_pair_dds_compare.py).
 
 ## Pekerjaan yang masih terbuka
 
-1. Korelasikan 497 gap lintas CAT dengan kandidat DDS di kedua sisi, lalu prioritaskan kelompok hash identik lintas file.
+1. Perluas perbandingan header/payload ke pasangan prioritas berikutnya: bg11/bg73, bg51/bg67, bg52/bg68, dan keluarga bg57; lalu bandingkan pasangan bg69/bg_int_A dan bg70/bg_int_B.
 2. Audit 117 gap yang dilewati (format belum didukung, overlap, atau batas ukuran), tanpa menganggapnya sebagai data kosong.
 3. Petakan identifier material ke DDS dan mesh/area, lalu validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
@@ -142,3 +142,4 @@ Analisis offset lanjutan mengidentifikasi 7 gap sejajar tepat pada bg71/bg_int_C
 - Statistik topologi/proximity tidak boleh digunakan sendiri untuk menyimpulkan kerusakan mesh.
 - Build NRO bukan bukti gameplay berhasil.
 - Sumber game tetap read-only; jangan menyimpan aset proprietary atau executable game di repositori publik tanpa hak redistribusi.
+
