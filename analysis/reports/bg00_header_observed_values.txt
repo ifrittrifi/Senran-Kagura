@@ -1,0 +1,9 @@
+# bg00.cat — Nilai Header yang Terverifikasi
+
+File: GameData/Model/Field/bg00.cat
+
+Tabel UINT64 header:
+- +0x28 = 0xE0 (224)
+- +0x30 = 0x0 (0)
+
+Hanya dua entri ini yang dapat dipastikan dari data yang tersedia. Ini bukan tabel UINT64 lengkap; entri lain tidak boleh diasumsikan bernilai nol atau berurutan.
