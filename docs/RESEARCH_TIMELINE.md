@@ -42,8 +42,8 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 
 ## Tahap lanjutan
 
-1. Audit 117 gap yang dilewati scanner karena format belum didukung, overlap, atau batas ukuran; keluarga bg57 sudah dibandingkan.
-2. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran.
+1. Validasi ulang kalkulasi RGB24 pada 10 kasus yang sebelumnya unresolved.
+2. Identifikasi 96 gap besar melalui korelasi hash, kandidat DDS tetangga, dan identifier material.
 3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.
 4. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
 5. Validasi atribut vertex dan UV lintas aset.
@@ -69,3 +69,8 @@ Skrip: [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_
 
 
 Laporan: [senran_field_skipped_dds_gap_audit.txt](../analysis/reports/senran_field_skipped_dds_gap_audit.txt).
+
+
+| 28 | Fingerprint rentang unresolved DDS Field | Selesai; laporan diarsipkan | 106 rentang diproses tanpa read error; ditemukan 25 kelompok hash berulang. Sepuluh kasus unsupported cocok persis dengan panjang payload RGB24 packed (4×768, 4×196.608, 2×1.044.480 byte). Skrip audit diperbarui; rerun klasifikasi menunggu. 96 gap besar masih perlu identifikasi. |
+
+Laporan: [senran_field_gap_byte_fingerprint_audit.txt](../analysis/reports/senran_field_gap_byte_fingerprint_audit.txt). Analisis: [senran_field_gap_byte_fingerprint_findings.md](../analysis/reports/senran_field_gap_byte_fingerprint_findings.md).
