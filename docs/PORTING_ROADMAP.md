@@ -4,9 +4,9 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 ## Ringkasan posisi
 
-**Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.** <span style="color: #9a6700;">BERLANGSUNG</span>
+**Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.** ![BERLANGSUNG](../assets/status-berlangsung.svg)
 
-**Legenda status:** <span style="color: #1a7f37;">SELESAI</span> = berhasil sesuai cakupan yang tercatat; <span style="color: #cf222e;">GAGAL</span> = gagal berdasarkan hasil uji; <span style="color: #9a6700;">BERLANGSUNG</span> = masih berlangsung atau baru selesai sebagian. Tahap yang belum dikerjakan dibiarkan tanpa warna. Belum ada kegagalan teknis yang terkonfirmasi pada pekerjaan yang tercatat.
+**Legenda status:** ![SELESAI](../assets/status-selesai.svg) = berhasil sesuai cakupan yang tercatat; ![GAGAL](../assets/status-gagal.svg) = gagal berdasarkan hasil uji; ![BERLANGSUNG](../assets/status-berlangsung.svg) = masih berlangsung atau baru selesai sebagian. Tahap yang belum dikerjakan dibiarkan tanpa warna. Belum ada kegagalan teknis yang terkonfirmasi pada pekerjaan yang tercatat.
 
 Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, pengarsipan, audit gap DDS bg00, dan pemindaian metadata material lintas 96 CAT Field telah dilakukan. Seluruh hasil OBJ disimpan dalam satu folder `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpisah. Ketiga ZIP dibangun ulang dengan profil seragam `zip -X -9`, seluruh anggota berada di root ZIP, dan hasil ekstraksi dibandingkan byte demi byte. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
 
@@ -14,19 +14,19 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 | No. | Tahap | Status | Hasil / bukti |
 |---:|---|---|---|
-| 1 | Identifikasi instalasi PC dan struktur GameData | <span style="color: #9a6700;">BERLANGSUNG</span> Selesai sebagian | Laporan inspeksi struktur dan inventaris GameData tersedia. |
-| 2 | Pembacaan container CAT dan pemetaan TMD | <span style="color: #9a6700;">BERLANGSUNG</span> Selesai sebagian | Peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia. |
-| 3 | Validasi blok dan geometri awal | <span style="color: #9a6700;">BERLANGSUNG</span> Sebagian validasi berhasil | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
-| 4 | Pemeriksaan vertex dan topologi | <span style="color: #1a7f37;">SELESAI</span> Diagnostik awal berhasil | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
-| 5 | Inventaris GameData | <span style="color: #1a7f37;">SELESAI</span> Pemindaian berhasil | Inventaris ekstensi dan ukuran file tersedia. |
-| 6 | Ekspor UV diagnostik Block 4–5 | <span style="color: #9a6700;">BERLANGSUNG</span> Ekspor berhasil; validasi format berlangsung | Empat OBJ dibuat; indeks di luar rentang 0. |
-| 7 | Konsolidasi arsip OBJ lama | <span style="color: #1a7f37;">SELESAI</span> Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
-| 8 | Pengarsipan empat OBJ UV diagnostik | <span style="color: #1a7f37;">SELESAI</span> Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
-| 9 | Statistik atribut Block 4–5 | <span style="color: #1a7f37;">SELESAI</span> Diagnostik selesai | Skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
-| 10 | Probe metadata pada 15 ruang tambahan DDS | <span style="color: #1a7f37;">SELESAI</span> Inspeksi selesai | Laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
-| 11 | Audit struktur string dan byte gap DDS | <span style="color: #1a7f37;">SELESAI</span> Analisis selesai | 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
+| 1 | Identifikasi instalasi PC dan struktur GameData | ![BERLANGSUNG](../assets/status-berlangsung.svg) Selesai sebagian | Laporan inspeksi struktur dan inventaris GameData tersedia. |
+| 2 | Pembacaan container CAT dan pemetaan TMD | ![BERLANGSUNG](../assets/status-berlangsung.svg) Selesai sebagian | Peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia. |
+| 3 | Validasi blok dan geometri awal | ![BERLANGSUNG](../assets/status-berlangsung.svg) Sebagian validasi berhasil | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
+| 4 | Pemeriksaan vertex dan topologi | ![SELESAI](../assets/status-selesai.svg) Diagnostik awal berhasil | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
+| 5 | Inventaris GameData | ![SELESAI](../assets/status-selesai.svg) Pemindaian berhasil | Inventaris ekstensi dan ukuran file tersedia. |
+| 6 | Ekspor UV diagnostik Block 4–5 | ![BERLANGSUNG](../assets/status-berlangsung.svg) Ekspor berhasil; validasi format berlangsung | Empat OBJ dibuat; indeks di luar rentang 0. |
+| 7 | Konsolidasi arsip OBJ lama | ![SELESAI](../assets/status-selesai.svg) Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
+| 8 | Pengarsipan empat OBJ UV diagnostik | ![SELESAI](../assets/status-selesai.svg) Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
+| 9 | Statistik atribut Block 4–5 | ![SELESAI](../assets/status-selesai.svg) Diagnostik selesai | Skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
+| 10 | Probe metadata pada 15 ruang tambahan DDS | ![SELESAI](../assets/status-selesai.svg) Inspeksi selesai | Laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
+| 11 | Audit struktur string dan byte gap DDS | ![SELESAI](../assets/status-selesai.svg) Analisis selesai | 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
 
-| 12 | Pemindaian metadata material lintas CAT Field | <span style="color: #1a7f37;">SELESAI</span> Pemindaian selesai untuk cakupan scanner | 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik. Audit lanjutan merinci 106 transisi: 96 gap besar dan 10 format/resource belum didukung. Laporan dan analisis hash diarsipkan. |
+| 12 | Pemindaian metadata material lintas CAT Field | ![SELESAI](../assets/status-selesai.svg) Pemindaian selesai untuk cakupan scanner | 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik. Audit lanjutan merinci 106 transisi: 96 gap besar dan 10 format/resource belum didukung. Laporan dan analisis hash diarsipkan. |
 
 ## Tahap berikutnya sampai gameplay
 
@@ -46,9 +46,9 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-<span style="color: #9a6700;">BERLANGSUNG</span> **Sedang dikerjakan:** telaah 96 gap berukuran di atas batas inspeksi dan 10 kasus format/resource yang belum didukung. Audit rinci telah menghasilkan laporan, tetapi isi rentang tersebut belum dipastikan sebagai metadata atau payload tekstur.
+![BERLANGSUNG](../assets/status-berlangsung.svg) **Sedang dikerjakan:** telaah 96 gap berukuran di atas batas inspeksi dan 10 kasus format/resource yang belum didukung. Audit rinci telah menghasilkan laporan, tetapi isi rentang tersebut belum dipastikan sebagai metadata atau payload tekstur.
 
-<span style="color: #9a6700;">BERLANGSUNG</span> **Berikutnya:** korelasikan identifier material dengan payload DDS dan mesh/area; validasi format/mipmap yang belum didukung; inspeksi empat OBJ UV diagnostik bersama tekstur yang cocok; lalu validasi atribut vertex dan UV pada aset tambahan.
+![BERLANGSUNG](../assets/status-berlangsung.svg) **Berikutnya:** korelasikan identifier material dengan payload DDS dan mesh/area; validasi format/mipmap yang belum didukung; inspeksi empat OBJ UV diagnostik bersama tekstur yang cocok; lalu validasi atribut vertex dan UV pada aset tambahan.
 
 Setelah format aset lebih dipahami, lanjutkan identifikasi model karakter/kostum, skeleton, animasi, dan data level; susun parser yang dapat diuji ulang; kemudian tentukan format perantara dan target runtime Switch. Vertical slice baru dimulai setelah prasyarat aset dan runtime cukup jelas.
 
@@ -84,10 +84,10 @@ Tiga pasangan bg57 telah diuji tanpa error pada empat CAT. Hasilnya: bg57/bg57_0
 
 ## Prioritas analisis setelah keluarga bg57
 
-1. <span style="color: #1a7f37;">SELESAI</span> Audit rinci sudah dijalankan dan diarsipkan; hasil aktualnya 106 transisi: 96 gap di atas batas 65.536 byte, 10 format/resource belum didukung, dan 0 overlap.
-2. <span style="color: #9a6700;">BERLANGSUNG</span> Teliti gap besar dan format/resource yang belum didukung; jangan menganggap rentang unresolved sebagai metadata.
-3. <span style="color: #9a6700;">BERLANGSUNG</span> Korelasikan identifier material dengan payload DDS dan mesh/area serta perluas validasi format/mipmap.
-4. <span style="color: #9a6700;">BERLANGSUNG</span> Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field bukan bukti reuse kostum karakter.
+1. ![SELESAI](../assets/status-selesai.svg) Audit rinci sudah dijalankan dan diarsipkan; hasil aktualnya 106 transisi: 96 gap di atas batas 65.536 byte, 10 format/resource belum didukung, dan 0 overlap.
+2. ![BERLANGSUNG](../assets/status-berlangsung.svg) Teliti gap besar dan format/resource yang belum didukung; jangan menganggap rentang unresolved sebagai metadata.
+3. ![BERLANGSUNG](../assets/status-berlangsung.svg) Korelasikan identifier material dengan payload DDS dan mesh/area serta perluas validasi format/mipmap.
+4. ![BERLANGSUNG](../assets/status-berlangsung.svg) Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field bukan bukti reuse kostum karakter.
 
 ## Alat audit gap DDS yang dilewati
 
