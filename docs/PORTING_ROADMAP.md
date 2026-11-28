@@ -18,8 +18,8 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 | 4 | Pemeriksaan vertex dan topologi | Selesai sebagai diagnostik awal | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
 | 5 | Inventaris GameData | Selesai untuk pemindaian yang tercatat | Inventaris ekstensi dan ukuran file tersedia. |
 | 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat; indeks di luar rentang 0. |
-| 7 | Konsolidasi arsip OBJ lama | Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
-| 8 | Pengarsipan empat OBJ UV diagnostik | Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/uv_diagnostics/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
+| 7 | Konsolidasi arsip OBJ lama | Selesai | Dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
+| 8 | Pengarsipan empat OBJ UV diagnostik | Selesai | Empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
 
 ## Tahap berikutnya sampai gameplay
 
