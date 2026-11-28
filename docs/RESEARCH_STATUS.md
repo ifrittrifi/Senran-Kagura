@@ -6,7 +6,7 @@ Pembaruan: 2026-11-29
 
 **Tahap 2: analisis dan validasi format aset — berlangsung.**
 
-Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Seluruh hasil OBJ kini dikonsolidasikan menjadi tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas di folder repository. Arsip UV lolos uji integritas, daftar isi tepat, dan hasil ekstraksi dibandingkan byte demi byte sebelum file lepas dihapus. Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
+Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Seluruh hasil OBJ kini berada bersama dalam satu folder `obj/archives/`, dengan tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpencar. Ketiga ZIP dibangun ulang memakai profil seragam `zip -X -9` dengan seluruh anggota di root ZIP; hasil ekstraksi dibandingkan byte demi byte sebelum arsip baru menggantikan arsip lama. Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
 ## Hasil terukur
 
@@ -25,9 +25,9 @@ Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi
 
 ### Arsip OBJ yang dikonsolidasikan
 
-Dua arsip OBJ terdahulu tersimpan di `obj/` bersama checksum pada `obj/SHA256SUMS.txt`.
+Dua arsip OBJ terdahulu dan satu arsip UV sekarang disimpan bersama di `obj/archives/`; seluruh checksum terpusat di `obj/archives/SHA256SUMS.txt`.
 
-Arsip sumber `obj.zip` berisi empat OBJ UV diagnostik dan satu laporan skrip. Kelimanya kini dikemas kembali sebagai satu arsip khusus `obj/uv_diagnostics/bg00_block4_5_uv_diagnostics.zip`. Workflow memverifikasi `unzip -t`, memastikan daftar isi tepat lima file, mengekstrak ulang, membandingkan setiap file byte demi byte, dan memverifikasi SHA-256 ZIP. Setelah itu empat file `.obj` lepas dan laporan lepas dihapus dari repository. Folder hanya menyimpan ZIP, checksum, dan README penjelas.
+Arsip sumber `obj.zip` berisi empat OBJ UV diagnostik dan satu laporan skrip. Kelimanya kini dikemas kembali sebagai satu arsip khusus `obj/archives/bg00_block4_5_uv_diagnostics.zip`. Workflow memverifikasi `unzip -t`, memastikan daftar isi tepat lima file, mengekstrak ulang, membandingkan setiap file byte demi byte, dan memverifikasi SHA-256 ZIP. Setelah itu empat file `.obj` lepas dan laporan lepas dihapus dari repository. Folder hanya menyimpan ZIP, checksum, dan README penjelas.
 
 | File | Ukuran |
 |---|---:|
