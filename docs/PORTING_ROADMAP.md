@@ -44,7 +44,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-2. Korelasikan gap identik lintas CAT dengan kandidat DDS sebelum/sesudahnya; prioritaskan pasangan bg11/bg73, bg51/bg67, bg52/bg68, keluarga bg57, dan pasangan bg_int_*.
+2. Perluas perbandingan header/payload DDS ke bg11/bg73, bg51/bg67, bg52/bg68, keluarga bg57, serta bg69/bg_int_A dan bg70/bg_int_B.
 3. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran; perluas dukungan hanya setelah validasi payload.
 4. Cari tabel material/model dan korelasikan identifier dengan DDS serta mesh terkait; validasi kandidat DX10 (`dxgi_format=98`) dan format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
@@ -75,4 +75,5 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Hasil lintas CAT Field terbaru
 
-Pemindaian lokal read-only mencakup 96/96 CAT tanpa error, menghasilkan 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap yang dilewati karena batas dukungan format/overlap/ukuran. Laporan lengkap berada di [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt). Audit hash menghasilkan 431 hash unik untuk 497 gap; 48 kelompok hash berulang, 36 di antaranya lintas file. Ini memperkuat hipotesis metadata/material yang digunakan ulang, tetapi belum memetakan nama ke DDS atau mesh. Rincian kelompok dan offset tersedia di [audit reuse metadata lintas CAT](../analysis/reports/senran_field_material_reuse_audit.md) dan [analisis keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md). Script [pembanding header/payload DDS antar-CAT](../analysis/scripts/senran_cat_pair_dds_compare.py) sudah tersedia untuk validasi lokal. Tahap selanjutnya adalah perbandingan struktur DDS dan CAT pada kelompok identik, kemudian penanganan 117 gap yang belum diperiksa.
+Pemindaian lokal read-only mencakup 96/96 CAT tanpa error, menghasilkan 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap yang dilewati karena batas dukungan format/overlap/ukuran. Laporan lengkap berada di [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt). Audit hash menghasilkan 431 hash unik untuk 497 gap; 48 kelompok hash berulang, 36 di antaranya lintas file. Ini memperkuat hipotesis metadata/material yang digunakan ulang, tetapi belum memetakan nama ke DDS atau mesh. Rincian kelompok dan offset tersedia di [audit reuse metadata lintas CAT](../analysis/reports/senran_field_material_reuse_audit.md) dan [analisis keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md). Script [pembanding header/payload DDS antar-CAT](../analysis/scripts/senran_cat_pair_dds_compare.py) sudah tersedia untuk validasi lokal. Tahap selanjutnya adalah memperluas perbandingan struktur DDS pada pasangan CAT prioritas yang belum diuji, kemudian menangani 117 gap yang belum diperiksa.
+
