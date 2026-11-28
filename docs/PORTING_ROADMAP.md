@@ -114,3 +114,8 @@ Laporan rerun: [senran_field_skipped_dds_gap_audit_rgb24.txt](../analysis/report
 ## Temuan pola ukuran 96 gap besar
 
 Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× estimasi payload kandidat BC1 sebelumnya (82 × 163.840 byte, 9 × 655.360 byte, dan 1 × 218.520 byte). Empat lainnya mendekati rasio tersebut. Pola ini menjadi petunjuk investigasi, bukan bukti bahwa setiap gap terdiri dari lima tekstur atau salinan payload. Prioritas aktif berikutnya adalah menguji subrentang dan fingerprint, sambil mempertahankan label BERLANGSUNG kuning cerah untuk pekerjaan yang belum selesai. Detail: [analisis pola ukuran](../analysis/reports/senran_field_gap_size_pattern_analysis.md).
+
+
+## Tahap aktif: fingerprint lima subrentang pada 96 gap
+
+![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Skrip [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) siap dijalankan untuk menguji lima jendela berukuran sama pada setiap gap. Sisa byte pada empat pengecualian diperiksa sebagai tail terpisah. Pembagian ini hanya alat analisis, bukan asumsi batas tekstur. Status tetap berlangsung sampai hasil aktual diperiksa.
