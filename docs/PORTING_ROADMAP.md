@@ -40,17 +40,16 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-1. Jalankan `analysis/scripts/senran_cat_dds_signature_scan.py` pada `bg00.cat` untuk mencari header tekstur DDS tertanam.
-2. Jika tidak ada header DDS valid, jalankan inventaris folder `GameData/Model/Field` dan pilih CAT tekstur untuk diperiksa.
-3. Verifikasi batas payload DDS dan hubungan tekstur/material sebelum mengekstrak aset.
-4. Inspeksi visual empat OBJ UV diagnostik dengan tekstur yang cocok.
+1. Audit 15 ruang tambahan di antara payload DDS; klasifikasikan padding, metadata, atau record CAT.
+2. Petakan metadata/material dan relasi 102 kandidat DDS ke mesh/area.
+3. Validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
+4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
 5. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
-6. Petakan material dan relasi tekstur pada container CAT.
-4. Identifikasi format model, skeleton, animasi, dan data level lain.
-5. Buat spesifikasi container dan parser yang dapat diuji ulang.
-6. Tentukan format aset perantara dan target runtime Switch.
-7. Bangun satu vertical slice: satu area, satu karakter, satu kamera, input dasar, dan satu interaksi gameplay.
-8. Setelah vertical slice stabil, perluas cakupan aset dan sistem game.
+6. Identifikasi format model, skeleton, animasi, dan data level lain.
+7. Buat spesifikasi container dan parser yang dapat diuji ulang.
+8. Tentukan format aset perantara dan target runtime Switch.
+9. Bangun satu vertical slice: satu area, satu karakter, satu kamera, input dasar, dan satu interaksi gameplay.
+10. Setelah vertical slice stabil, perluas cakupan aset dan sistem game.
 
 ## Definisi milestone
 
