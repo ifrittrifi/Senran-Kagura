@@ -181,3 +181,14 @@ Catatan: isi internal ZIP belum diekstrak untuk verifikasi; klasifikasi
 nama didasarkan pada konteks percakapan dan alur analisis. block5.obj
 serta empat output UV diagnostik masih belum ditemukan sebagai file
 tersimpan.
+
+
+L. PEMULIHAN FILE DARI LIBRARY CHAT
+-----------------------------------
+Ditemukan senran_block4_5_extracted.zip di Library percakapan. ZIP berisi
+block4.obj (1,470,709 byte), block5.obj (2,062,632 byte), dan
+senran_block4_5_export_report.txt (441 byte). ZIP telah diganti nama menjadi
+field_bg00_block4_5_obj_exports.zip. block5.obj berhasil diekstrak dan
+SHA-256-nya dicatat dalam manifest. Upload OBJ terpisah ke Library gagal
+karena batas penyimpanan; ZIP Library tetap utuh. block5.obj tidak lagi
+boleh dianggap belum ditemukan.
