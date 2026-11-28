@@ -1,0 +1,62 @@
+# Roadmap Porting — SENRAN KAGURA Burst Re:Newal ke Nintendo Switch
+
+Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gameplay. Status hanya berubah setelah bukti teknis tersedia.
+
+## Ringkasan posisi
+
+**Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.**
+
+Tahap analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, dan inventaris GameData telah dilakukan. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
+
+## Tahap yang telah dilalui
+
+| No. | Tahap | Status | Hasil / bukti |
+|---:|---|---|---|
+| 1 | Identifikasi instalasi PC dan struktur GameData | Selesai sebagian | Laporan inspeksi struktur dan inventaris GameData tersedia. |
+| 2 | Pembacaan container CAT dan pemetaan TMD | Selesai sebagian | Peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia. |
+| 3 | Validasi blok dan geometri awal | Selesai untuk pemeriksaan yang tercatat | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
+| 4 | Pemeriksaan vertex dan topologi | Selesai sebagai diagnostik awal | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
+| 5 | Inventaris GameData | Selesai untuk pemindaian yang tercatat | Inventaris ekstensi dan ukuran file tersedia. |
+| 6 | Validasi UV dan pemahaman atribut | Berlangsung | Kandidat UV0/UV1 telah diperiksa; empat OBJ UV diagnostik belum tersedia di repositori dan interpretasi atribut belum final. |
+
+## Tahap berikutnya sampai gameplay
+
+| No. | Tahap | Status | Kriteria selesai |
+|---:|---|---|---|
+| 7 | Validasi format aset lintas sampel | Belum dimulai penuh | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
+| 8 | Pemetaan dan ekstraksi aset lengkap | Belum dimulai | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
+| 9 | Konverter aset ke format runtime Switch | Belum dimulai | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
+| 10 | Pemilihan dan implementasi runtime/engine | Belum dimulai | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
+| 11 | Integrasi aset dan sistem game | Belum dimulai | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
+| 12 | Build awal Nintendo Switch (.nro) | Belum dimulai | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
+| 13 | Pengujian boot dan menu | Belum dimulai | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
+| 14 | Pengujian pemuatan level dan karakter | Belum dimulai | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
+| 15 | Pengujian gameplay | Belum dimulai | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
+| 16 | Optimasi dan stabilisasi | Belum dimulai | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
+| 17 | Uji regresi dan rilis kandidat | Belum dimulai | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
+
+## Prioritas pekerjaan langsung
+
+1. Validasi UV0/UV1 dan seluruh atribut vertex dengan sampel geometri lain, bukan hanya Block 4–5.
+2. Petakan material dan relasi tekstur pada container CAT.
+3. Identifikasi format model, skeleton, animasi, dan data level lain.
+4. Buat spesifikasi container dan parser yang dapat diuji ulang.
+5. Tentukan format aset perantara dan target runtime Switch.
+6. Bangun satu vertical slice: satu area, satu karakter, satu kamera, input dasar, dan satu interaksi gameplay.
+7. Setelah vertical slice stabil, perluas cakupan aset dan sistem game.
+
+## Definisi milestone
+
+- **Asset milestone:** satu level dapat diekstrak dan seluruh aset visual penting dapat dikonversi.
+- **Runtime milestone:** aplikasi NRO dapat diluncurkan dan merender scene uji di Switch.
+- **Playable milestone:** satu stage dapat dimainkan dari awal sampai akhir.
+- **Gameplay milestone:** alur permainan inti berjalan dengan input, animasi, collision, UI, audio, kemenangan/kekalahan.
+- **Compatibility milestone:** beberapa stage dan alur utama stabil serta teruji.
+
+## Risiko dan ketergantungan
+
+- Format proprietary belum seluruhnya dipahami; jangan mengasumsikan layout dari satu aset berlaku universal.
+- Aset PC mungkin membutuhkan konversi endian, format tekstur, kompresi, shader, skeleton, dan animasi.
+- Ketersediaan source/runtime game yang dapat dipakai ulang belum dipastikan.
+- Build NRO saja tidak membuktikan game sudah terport; integrasi sistem dan gameplay tetap diperlukan.
+- Pengujian akhir membutuhkan perangkat Nintendo Switch yang sesuai dan lingkungan homebrew yang sah.
