@@ -6,7 +6,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 **Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.**
 
-Tahap analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, dan inventaris GameData telah dilakukan. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
+Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, dan pembuatan empat varian OBJ UV diagnostik telah dilakukan. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
 
 ## Tahap yang telah dilalui
 
@@ -17,13 +17,13 @@ Tahap analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemer
 | 3 | Validasi blok dan geometri awal | Selesai untuk pemeriksaan yang tercatat | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
 | 4 | Pemeriksaan vertex dan topologi | Selesai sebagai diagnostik awal | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
 | 5 | Inventaris GameData | Selesai untuk pemindaian yang tercatat | Inventaris ekstensi dan ukuran file tersedia. |
-| 6 | Validasi UV dan pemahaman atribut | Berlangsung | Kandidat UV0/UV1 telah diperiksa; empat OBJ UV diagnostik belum tersedia di repositori dan interpretasi atribut belum final. |
+| 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat; indeks di luar rentang 0. Interpretasi UV/normal belum final dan artefak belum disalin ke repository. |
 
 ## Tahap berikutnya sampai gameplay
 
 | No. | Tahap | Status | Kriteria selesai |
 |---:|---|---|---|
-| 7 | Validasi format aset lintas sampel | Belum dimulai penuh | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
+| 7 | Validasi format aset lintas sampel | Belum selesai | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
 | 8 | Pemetaan dan ekstraksi aset lengkap | Belum dimulai | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
 | 9 | Konverter aset ke format runtime Switch | Belum dimulai | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
 | 10 | Pemilihan dan implementasi runtime/engine | Belum dimulai | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
@@ -37,13 +37,14 @@ Tahap analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemer
 
 ## Prioritas pekerjaan langsung
 
-1. Validasi UV0/UV1 dan seluruh atribut vertex dengan sampel geometri lain, bukan hanya Block 4–5.
-2. Petakan material dan relasi tekstur pada container CAT.
-3. Identifikasi format model, skeleton, animasi, dan data level lain.
-4. Buat spesifikasi container dan parser yang dapat diuji ulang.
-5. Tentukan format aset perantara dan target runtime Switch.
-6. Bangun satu vertical slice: satu area, satu karakter, satu kamera, input dasar, dan satu interaksi gameplay.
-7. Setelah vertical slice stabil, perluas cakupan aset dan sistem game.
+1. Ambil dan inspeksi empat OBJ UV diagnostik yang baru dibuat; bandingkan dengan tekstur yang cocok.
+2. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
+3. Petakan material dan relasi tekstur pada container CAT.
+4. Identifikasi format model, skeleton, animasi, dan data level lain.
+5. Buat spesifikasi container dan parser yang dapat diuji ulang.
+6. Tentukan format aset perantara dan target runtime Switch.
+7. Bangun satu vertical slice: satu area, satu karakter, satu kamera, input dasar, dan satu interaksi gameplay.
+8. Setelah vertical slice stabil, perluas cakupan aset dan sistem game.
 
 ## Definisi milestone
 
@@ -57,6 +58,7 @@ Tahap analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemer
 
 - Format proprietary belum seluruhnya dipahami; jangan mengasumsikan layout dari satu aset berlaku universal.
 - Aset PC mungkin membutuhkan konversi endian, format tekstur, kompresi, shader, skeleton, dan animasi.
+- Aset OBJ UV lokal belum diperiksa visual dan belum diarsipkan di repository.
 - Ketersediaan source/runtime game yang dapat dipakai ulang belum dipastikan.
 - Build NRO saja tidak membuktikan game sudah terport; integrasi sistem dan gameplay tetap diperlukan.
 - Pengujian akhir membutuhkan perangkat Nintendo Switch yang sesuai dan lingkungan homebrew yang sah.
