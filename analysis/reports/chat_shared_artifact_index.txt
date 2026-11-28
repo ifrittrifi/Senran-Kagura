@@ -45,6 +45,8 @@ Semua file berikut berada di `analysis/reports/`:
 - senran_component_structure_audit.txt
 - senran_gamedata_asset_inventory_summary.txt
 - senran_gamedata_asset_inventory.txt
+- senran_kagura_report.txt (inspeksi awal, 4.223 baris)
+- senran_kagura_inspection.txt (inspeksi executable/struktur/header, 6.766 baris)
 - chat_raw_bg00_hex_excerpt.txt
 - chat_raw_bg00_header_values.txt
 - chat_user_observations_and_terminal_notes.txt
