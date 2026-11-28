@@ -59,3 +59,13 @@ Indeks ini berdasarkan percakapan dan daftar repositori yang masih
 tersedia. Ini bukan bukti bahwa setiap pesan lama atau setiap
 lampiran dari semua sesi telah ditemukan. Materi yang hilang harus
 ditandai belum dipulihkan, bukan direkonstruksi sebagai data asli.
+
+
+F. PEMULIHAN TAMBAHAN
+--------------------
+- senran_gamedata_asset_inventory.txt telah dipulihkan utuh dari blob
+  laporan yang masih tersedia di repositori CHDMAN lama.
+- Ukuran isi teks: 2,173,573 karakter.
+- Laporan memuat ringkasan ekstensi dan daftar kandidat aset beserta
+  path, ukuran, identifikasi, serta sampel 32 byte sebagaimana dibuat
+  oleh skrip inventaris. Header laporan menyatakan pemeriksaan read-only.
