@@ -61,6 +61,33 @@ Perintah sebelum kelompok SENRAN mencakup pekerjaan lain (misalnya pemeriksaan b
 - Jangan memasukkan environment, token, path pribadi yang tidak diperlukan, atau data game asli ke artefak publik.
 - File game asli tetap read-only.
 
+## 7. Dua laporan inspeksi awal yang ditemukan di Library
+
+Pencarian Library tambahan menemukan dua file teks yang belum dimigrasikan
+ke repositori utama:
+- `senran_kagura_report.txt` — 241,136 byte, 4,223 baris; snapshot root,
+  tree GameData, dan daftar file/ukuran.
+- `senran_kagura_inspection.txt` — 389,984 byte, 6,766 baris; identifikasi
+  executable, struktur folder, daftar ukuran, dan pemeriksaan awal sejumlah
+  file. Baris 6,765 mencatat `bg00.cat` 69,568,256 byte dan
+  `bg00_divide.cat` 46,100,048 byte.
+
+Keduanya merupakan laporan berbeda, bukan duplikat penuh. Keduanya masih
+tersimpan di Library percakapan; belum disalin ke repositori GitHub.
+Pencarian dengan nama file dari riwayat tidak menemukan arsip terpisah
+untuk `senran_kagura_headers.txt`, `senran_kagura_structure.txt`,
+`senran_kagura_deep_inspection.txt`, `senran_kagura_next.txt`, atau
+`senran_kagura_tmd_check.txt`. Tidak ditemukannya file tersebut dalam
+pencarian bukan bukti file lokalnya hilang.
+
+## 8. Langkah pemulihan lanjutan
+
+1. Dua laporan Library di atas perlu dimigrasikan ke `analysis/reports/`
+   setelah bytes aslinya dimaterialisasi dan diverifikasi.
+2. Jika file lokal masih tersedia, ekspor ulang output UV dan dump hex
+   dengan pencatatan stdout/stderr serta SHA-256.
+3. Jangan mengisi laporan yang tidak ditemukan dengan hasil perkiraan.
+
 ## 6. Hash arsip asal
 
 SHA-256 arsip asal dicatat dalam artefak workflow `archive_sha256.txt`. Artefak pemeriksaan memiliki masa simpan terbatas di GitHub Actions; laporan ini menjadi catatan hasil audit yang menetap di repositori.
