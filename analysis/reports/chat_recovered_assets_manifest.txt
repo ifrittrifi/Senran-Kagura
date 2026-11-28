@@ -111,3 +111,47 @@ F. ATURAN ARSIP
 ============================================================
 AKHIR MANIFEST
 ============================================================
+
+
+G. PEMULIHAN TAMBAHAN DARI RIWAYAT FILE / LIBRARY CHAT (29 NOV 2026)
+====================================================================
+
+Ditemukan arsip Library percakapan bernama senran_block4_5_extracted.zip.
+File ini sebelumnya tidak masuk audit repositori GitHub, sehingga block5.obj
+salah dicatat sebagai belum ditemukan. ZIP berisi tiga file:
+- block4.obj (1,470,709 byte)
+- block5.obj (2,062,632 byte)
+- senran_block4_5_export_report.txt (441 byte)
+
+Isi ZIP telah diekstrak dan diverifikasi:
+block4.obj:
+- 28,392 vertex; 24,336 face; 1,470,709 byte.
+- SHA-256 9467c80b1c4fdadc5cce18c125b42bdfc977f2273aef0cfa96488455037d6e6b
+
+block5.obj:
+- 33,291 vertex; 46,032 face; 2,062,632 byte.
+- SHA-256 d53cd6d58bf008777dc1cb6e34f21cb1909cf089de7e011611f32901241f21e4
+- Vertex start 0x3789D0; vertex end 0x45C304; trailing bytes 252.
+
+Report menyebut Block 4 dan Block 5 sama-sama mempunyai jumlah indeks
+sesuai 3 x jumlah triangle, index_min 0, dan index_max sesuai vertex terakhir.
+
+ZIP Library telah diganti nama menjadi field_bg00_block4_5_obj_exports.zip.
+File report terpisah berhasil disimpan di Library:
+/SENRAN_KAGURA/field_bg00_block4_5_export_report.txt
+
+block5.obj telah berhasil diekstrak ke runtime /mnt/data/files/block5.obj,
+namun upload salinan OBJ terpisah ke Library gagal karena batas penyimpanan.
+File tetap tersedia di dalam ZIP Library yang telah dinamai ulang dan sebagai
+file hasil ekstraksi pada sesi kerja ini.
+
+Kekurangan yang masih perlu dicari di history chat:
+- empat file OBJ diagnostik UV (block4_uv1.obj, block4_uv0_signed.obj,
+  block5_uv1.obj, block5_uv0_signed.obj).
+- output terminal lengkap senran_uv_diagnostic_export.py.
+- dump hex mentah lengkap yang pernah ditempel melalui chat di luar
+  cuplikan/laporan TMD yang telah diarsipkan.
+
+Catatan: hasil pencarian Library ini membuktikan bahwa file Block 5 pernah
+tersimpan. Jangan lagi menandai block5.obj sebagai belum pernah ditemukan.
+====================================================================
