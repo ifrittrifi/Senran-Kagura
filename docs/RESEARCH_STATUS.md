@@ -180,4 +180,9 @@ Analisis lanjutan atas 96 gap menemukan 92/96 berukuran tepat 5× estimasi paylo
 
 ## Tahap aktif: hash lima subrentang gap
 
+## Hasil audit hash lima subrentang
+
+Hasil aktual sudah diterima: 96/96 gap diproses tanpa error, 480 subrentang di-hash, 169 hash unik, 119 hash berulang lintas slot, dan 24 kelompok hash berulang pada masing-masing posisi slot. Dua belas gap di keluarga `bg70`/ `bg_int_B` menunjukkan slot 4 dan 5 identik. Empat tail berukuran 888–1.332 byte memiliki hash unik. Temuan memperkuat indikasi reuse blok byte, tetapi belum menetapkan batas tekstur atau jenis resource. Laporan: [temuan fingerprint lima subrentang](../analysis/reports/senran_field_gap_fiveway_subrange_hash_findings.md).
+
+
 Skrip [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) telah disiapkan. Skrip membaca offset dari laporan audit RGB24, memvalidasi panjang dan batas file, lalu menghitung SHA-256 lima jendela per gap serta tail bila ada. Belum ada klaim hasil karena skrip belum dijalankan pada data CAT lokal. Setelah laporan hasil diterima, bandingkan hash berdasarkan posisi slot, lintas gap, dan dalam gap yang sama.
