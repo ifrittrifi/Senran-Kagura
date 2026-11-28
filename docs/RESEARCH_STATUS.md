@@ -66,6 +66,8 @@ Kandidat layout record 28 byte:
 - +0x14: kandidat UV0 int16 × 2.
 - +0x18: kandidat UV1 uint16 × 2.
 
+Sampel Block 3 pada `0x17E1C0` memiliki 30,576 record; stride 28 byte paling konsisten dengan batas XYZ yang diuji. Pada sampel itu, +0x14 uint16 hanya memiliki 7 pasangan unik dalam 0–1023, sedangkan +0x18 memiliki 28,392 pasangan unik dalam 0–946. Ini mendukung pengujian dua channel UV, tetapi belum menetapkan skala atau semantiknya.
+
 **Belum final:** semantik normal, warna, UV, skala UV, dan konsistensi layout lintas jenis aset.
 
 ### Topologi
