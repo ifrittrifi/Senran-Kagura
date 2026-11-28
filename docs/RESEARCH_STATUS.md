@@ -1,6 +1,5 @@
 # Status Teknis — SENRAN KAGURA Burst Re:Newal
 
-Pembaruan: 2026-11-29
 
 ## Posisi proyek
 
@@ -88,7 +87,7 @@ Kandidat layout record 28 byte:
 
 ## Diagnostik lanjutan yang disiapkan
 
-Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada `bg00.cat` secara read-only. Laporan lengkap diarsipkan di [bg00_attribute_stats_2026-11-29.txt](../analysis/reports/bg00_attribute_stats_2026-11-29.txt). Offset +0x18 menghasilkan pasangan dalam [0,1] untuk 100% vertex kedua blok dan menjadi kandidat UV lintas blok yang paling konsisten. Offset +0x14 berbeda tajam antara Block 4 dan Block 5. Statistik kanal +0x10 tidak mendukung interpretasi RGBA biasa, sedangkan kandidat normal +0x0C masih belum pasti. Temuan ini belum memvalidasi semantik atribut; inspeksi visual dan pencocokan tekstur/material tetap diperlukan.
+Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada `bg00.cat` secara read-only. Laporan lengkap diarsipkan di [bg00_attribute_stats.txt](../analysis/reports/bg00_attribute_stats.txt). Offset +0x18 menghasilkan pasangan dalam [0,1] untuk 100% vertex kedua blok dan menjadi kandidat UV lintas blok yang paling konsisten. Offset +0x14 berbeda tajam antara Block 4 dan Block 5. Statistik kanal +0x10 tidak mendukung interpretasi RGBA biasa, sedangkan kandidat normal +0x0C masih belum pasti. Temuan ini belum memvalidasi semantik atribut; inspeksi visual dan pencocokan tekstur/material tetap diperlukan.
 
 ## Pekerjaan yang masih terbuka
 
