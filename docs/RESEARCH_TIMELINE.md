@@ -84,3 +84,8 @@ Laporan: [senran_field_skipped_dds_gap_audit_rgb24.txt](../analysis/reports/senr
 | 30 | Analisis pola ukuran 96 gap besar | Selesai; analisis metadata laporan diarsipkan | 92/96 gap berukuran tepat 5× estimasi payload kandidat BC1 sebelumnya; 4 lainnya mendekati rasio tersebut. Temuan hanya petunjuk ukuran, bukan identifikasi isi. Tahap selanjutnya menguji hash subrentang dan empat pengecualian. |
 
 Laporan: [senran_field_gap_size_pattern_analysis.md](../analysis/reports/senran_field_gap_size_pattern_analysis.md).
+
+
+| 31 | Persiapan audit hash lima subrentang gap | Skrip tersedia; menunggu eksekusi lokal | Skrip read-only disiapkan untuk menghitung SHA-256 lima jendela berukuran estimasi payload per gap, serta tail jika ada. Belum ada hasil aktual; pembagian jendela tidak diasumsikan sebagai batas resource. |
+
+Skrip: [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py).
