@@ -36,7 +36,7 @@ Field tersebut adalah hasil pemetaan awal untuk container yang diuji dan tetap p
 
 Indeks dibaca sebagai uint16 pada pemeriksaan yang tercatat; tidak ditemukan indeks di luar rentang.
 
-## Diagnostik UV 2026-11-29
+## Diagnostik UV
 
 Skrip ekspor diagnostik menghasilkan empat varian OBJ untuk dua blok; seluruhnya kini disimpan di dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip` (tidak ada OBJ lepas di repository):
 - `block4_uv1.obj`
@@ -51,11 +51,11 @@ Interpretasi yang diuji oleh skrip:
 
 Nilai ini adalah interpretasi eksperimen, bukan spesifikasi format yang terkonfirmasi. Belum ada inspeksi visual komparatif terhadap tekstur yang cocok dan belum dibuktikan bahwa layout tersebut berlaku untuk aset lain.
 
-Rincian angka dan output terminal: [laporan diagnostik UV](../analysis/reports/bg00_uv_diagnostic_2026-11-29.md).
+Rincian angka dan output terminal: [laporan diagnostik UV](../analysis/reports/bg00_uv_diagnostic.md).
 
-## Diagnostik statistik atribut lanjutan — 2026-11-29
+## Diagnostik statistik atribut lanjutan
 
-Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada `bg00.cat` secara read-only. Laporan lengkap diarsipkan pada [bg00_attribute_stats_2026-11-29.txt](../analysis/reports/bg00_attribute_stats_2026-11-29.txt).
+Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada `bg00.cat` secara read-only. Laporan lengkap diarsipkan pada [bg00_attribute_stats.txt](../analysis/reports/bg00_attribute_stats.txt).
 
 Temuan terukur:
 - Offset +0x18 sebagai pasangan uint16 dibagi 1023 menghasilkan seluruh pasangan UV dalam rentang [0,1] pada Block 4 dan Block 5 (100% vertex untuk masing-masing blok). Ini kandidat UV paling konsisten lintas kedua blok, tetapi belum terbukti benar tanpa pencocokan tekstur dan inspeksi visual.
@@ -122,7 +122,7 @@ SHA-256:
 
 ## Referensi laporan rinci
 
-- [Laporan diagnostik UV bg00.cat](bg00_uv_diagnostic_2026-11-29.md)
+- [Laporan diagnostik UV bg00.cat](bg00_uv_diagnostic.md)
 - senran_tmd_map.txt, senran_tmd_map_stage2.txt, senran_tmd_map_stage3.txt, senran_tmd_sections.txt
 - senran_blocks_validation.txt, senran_block3_check.txt, senran_block3_check_v2.txt
 - senran_vertex_attributes.txt, senran_block4_5_vertex_probe.txt
