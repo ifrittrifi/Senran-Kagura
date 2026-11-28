@@ -14,12 +14,12 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal di
 | 8 | Diagnostik UV awal | Probe nilai UV pada offset +0x14 dan +0x18 dilakukan. |
 | 9 | Ekspor empat varian UV OBJ (2026-11-29) | Skrip berhasil membuat empat OBJ; indeks di luar rentang: 0 pada kedua blok. |
 | 10 | Pengarsipan arsip OBJ lama | Dua ZIP ekspor OBJ dipindahkan dari CHDMAN ke folder `obj/`; ZIP lolos uji integritas dan SHA-256 tercatat. |
-| 11 | Pengarsipan diagnostik UV (2026-11-29) | Empat OBJ dan laporan skrip diekstrak dari `obj.zip` ke `obj/uv_diagnostics/`; checksum dibuat; ZIP mentah dihapus setelah verifikasi. |
+| 11 | Pengarsipan diagnostik UV (2026-11-29) | Empat OBJ dan laporan skrip dikemas menjadi ZIP diagnostik; arsip mentah dihapus setelah verifikasi. |
 | 12 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
 | 13 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
 | 14 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
 | 15 | Persiapan statistik atribut (2026-11-29) | Skrip read-only ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi Block 4–5; belum dijalankan pada CAT pengguna. |
-| 16 | Perapian arsip OBJ (2026-11-29) | Empat OBJ UV dan laporan dikemas menjadi satu ZIP khusus; ZIP diuji, isi dan checksum diverifikasi, lalu file OBJ lepas dihapus. Repository kini hanya menyimpan ZIP per kelompok arsip. |
+| 16 | Konsolidasi direktori OBJ (2026-11-29) | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
 
 ## Interpretasi saat ini
 
