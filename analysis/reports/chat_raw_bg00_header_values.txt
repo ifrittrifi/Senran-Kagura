@@ -1,0 +1,29 @@
+ARSIP NILAI HEADER BG00.CAT DARI CHAT
+SENRAN KAGURA Burst Re:Newal
+============================================================
+
+SUMBER
+------
+Nilai yang dikirim pengguna dalam percakapan saat pembacaan header
+dan tabel UINT64.
+
+FILE
+----
+GameData/Model/Field/bg00.cat
+
+NILAI YANG TERCATAT
+-------------------
+TABEL UINT64 HEADER:
++0x28 = 0xE0 (224)
++0x30 = 0x0 (0)
+
+BATASAN
+-------
+Hanya dua entri tabel di atas yang dapat dipastikan dari konteks chat
+yang tersedia. Ini bukan keseluruhan tabel UINT64 header. Jangan
+menganggap entri yang tidak tercantum bernilai nol atau berurutan.
+
+STATUS
+------
+Kutipan nilai header berhasil diarsipkan. Tabel lengkap perlu
+dipulihkan dari pesan asli jika diperlukan.
