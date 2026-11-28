@@ -89,3 +89,22 @@ Artefak yang belum dapat disalin tetap ditandai belum dipulihkan.
 ============================================================
 AKHIR MANIFEST
 ============================================================
+
+
+PEMULIHAN TERBARU - OBJ.ZIP SUDAH DIRESTORE KE MAIN CHDMAN
+----------------------------------------------------------
+Setelah menemukan blob asli dalam riwayat Git, obj.zip berhasil
+kembali ditambahkan ke branch main repositori CHDMAN.
+
+Commit pemulihan:
+62e81f3faadf140f4a6e19d805699d60af8c3b7e
+
+Tautan file aktif:
+https://github.com/ifrittrifi/CHDMAN/blob/main/obj.zip
+
+Ukuran dan blob SHA setelah pemulihan diverifikasi cocok:
+1,935,358 byte
+5460676871312885f029875a0efe022abbc2b950
+
+Dengan demikian obj.zip bukan hanya tersedia melalui riwayat lama;
+file sekarang kembali tercatat di main CHDMAN.
