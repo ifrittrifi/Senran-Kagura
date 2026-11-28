@@ -1,6 +1,6 @@
 # Linimasa Teknis — SENRAN KAGURA Burst Re:Newal
 
-Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal dicantumkan jika tersedia.
+Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tahap disajikan tanpa tanggal pada judul dan nama artefak.
 
 | Urutan | Tahap | Hasil |
 |---:|---|---|
@@ -12,14 +12,14 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal di
 | 6 | Ekspor geometri Block 4–5 | block4.obj dan block5.obj berhasil dibuat; vertex dan face dihitung. |
 | 7 | Probe atribut vertex | Kandidat stride 28 byte dan kandidat field XYZ, normal, warna, UV. |
 | 8 | Diagnostik UV awal | Probe nilai UV pada offset +0x14 dan +0x18 dilakukan. |
-| 9 | Ekspor empat varian UV OBJ (2026-11-29) | Skrip berhasil membuat empat OBJ; indeks di luar rentang: 0 pada kedua blok. |
+| 9 | Ekspor empat varian UV OBJ | Skrip berhasil membuat empat OBJ; indeks di luar rentang: 0 pada kedua blok. |
 | 10 | Pengarsipan arsip OBJ lama | Dua ZIP ekspor OBJ dipindahkan dari CHDMAN ke folder `obj/`; ZIP lolos uji integritas dan SHA-256 tercatat. |
-| 11 | Pengarsipan diagnostik UV (2026-11-29) | Empat OBJ dan laporan skrip dikemas menjadi ZIP diagnostik; arsip mentah dihapus setelah verifikasi. |
+| 11 | Pengarsipan diagnostik UV | Empat OBJ dan laporan skrip dikemas menjadi ZIP diagnostik; arsip mentah dihapus setelah verifikasi. |
 | 12 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
 | 13 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
 | 14 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
-| 15 | Persiapan statistik atribut (2026-11-29) | Skrip read-only ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi Block 4–5; belum dijalankan pada CAT pengguna. |
-| 16 | Konsolidasi direktori OBJ (2026-11-29) | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
+| 15 | Diagnostik statistik atribut | Skrip read-only dijalankan pada CAT; laporan statistik diarsipkan dan hasilnya dicatat dalam temuan teknis. |
+| 16 | Konsolidasi direktori OBJ | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
 
 ## Interpretasi saat ini
 
