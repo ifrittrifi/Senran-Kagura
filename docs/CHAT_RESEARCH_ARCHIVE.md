@@ -11,6 +11,20 @@ Dokumen ini merangkum data chat, artefak, dan hasil analisis yang relevan. Dafta
 - **HYPOTHESIS** — interpretasi sementara.
 - **NOT_ARCHIVED** — materi yang belum tersedia utuh di repositori utama.
 
+
+## 1A. Dua laporan inspeksi awal yang dipulihkan
+
+Dua laporan teks lama yang ditemukan di Library percakapan kini juga telah
+dipindahkan ke repositori utama sebagai file terpisah:
+- `analysis/reports/senran_kagura_report.txt` — snapshot root directory,
+  tree GameData, dan daftar file/ukuran (4.223 baris).
+- `analysis/reports/senran_kagura_inspection.txt` — identifikasi executable,
+  struktur folder, daftar ukuran, dan pemeriksaan awal header (6.766 baris).
+
+Keduanya bukan salinan penuh satu sama lain. Laporan inventaris awal ini
+dilengkapi oleh inventaris ekstensi GameData yang lebih baru; jangan
+menganggap laporan lama sebagai pengganti inventaris tersebut.
+
 ## 1. Pembacaan awal CAT dan TMD
 
 Target utama yang dibahas adalah `GameData/Model/Field/bg00.cat`. Pengguna mengirim cuplikan hex sekitar offset `0x100`; cuplikan yang masih tersedia berhenti pada offset `0x120`. Tabel UINT64 header dan pemetaan section tersedia lebih luas di `senran_tmd_sections.txt`; nilai chat yang masih dicatat secara eksplisit meliputi `+0x28 = 0xE0` dan `+0x30 = 0`.
