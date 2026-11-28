@@ -95,3 +95,8 @@ Tiga pasangan bg57 telah diuji tanpa error pada empat CAT. Hasilnya: bg57/bg57_0
 ## Alat audit gap DDS yang dilewati
 
 Skrip [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) kini tersedia untuk menghasilkan daftar rinci kasus yang sebelumnya dilewati scanner Field. Skrip mengelompokkan format/resource yang belum didukung, overlap hasil hitung terhadap kandidat berikutnya, dan gap di atas batas ukuran. Pada format tak didukung, batas akhir payload tidak diketahui sehingga laporan hanya menyebut rentang unresolved. Pemindaian lokal belum dijalankan; angka dan klasifikasi baru harus diambil dari report hasil eksekusi, bukan diasumsikan sama dengan 117.
+
+
+## Status audit gap DDS Field
+
+Tahap audit rinci kini selesai dijalankan dan hasilnya diarsipkan: 96 CAT, 6.648 kandidat DDS tervalidasi, 106 transisi dirinci (96 gap melebihi batas 65.536 byte; 10 format/resource belum didukung; 0 overlap). Jangan menganggap gap besar sebagai metadata atau rentang unsupported sebagai gap karena akhir payload belum diketahui. Laporan: [senran_field_skipped_dds_gap_audit.txt](../analysis/reports/senran_field_skipped_dds_gap_audit.txt). Langkah berikutnya adalah menelaah gap besar dengan batas/aturan payload yang lebih sesuai dan mengidentifikasi format yang belum didukung tanpa mengekstrak atau mengubah CAT asli.
