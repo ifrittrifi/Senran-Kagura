@@ -20,6 +20,7 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 | 14 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
 | 15 | Diagnostik statistik atribut | Skrip read-only dijalankan pada CAT; laporan statistik diarsipkan dan hasilnya dicatat dalam temuan teknis. |
 | 16 | Konsolidasi direktori OBJ | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
+| 17 | Pemindai signature DDS dalam CAT | Skrip read-only ditambahkan, lolos pemeriksaan sintaks dan uji sintetis signature yang melintasi batas chunk; belum dijalankan pada CAT game. |
 
 ## Interpretasi saat ini
 
