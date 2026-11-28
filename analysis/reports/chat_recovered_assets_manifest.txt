@@ -70,6 +70,28 @@ Arsip memuat riwayat perintah, informasi sesi, dan inventaris yang sangat
 terbatas. Snapshot tersebut bukan transkrip seluruh sesi dan bukan rekaman
 output terminal.
 
+G. DUA LAPORAN INSPEKSI AWAL DI LIBRARY CHAT
+-------------------------------------------
+Keduanya ditemukan melalui pencarian Library dan isinya telah dibaca.
+Keduanya belum dimigrasikan ke repositori GitHub utama.
+
+1. senran_kagura_report.txt
+   Ukuran: 241,136 byte; 4,223 baris.
+   Isi: snapshot root directory, file tree GameData, serta daftar aset
+   beserta ukuran. Ini laporan inventaris awal, berbeda dari inventaris
+   ekstensi penuh yang dibuat kemudian.
+
+2. senran_kagura_inspection.txt
+   Ukuran: 389,984 byte; 6,766 baris.
+   Isi: identifikasi executable Windows x86-64, struktur direktori,
+   daftar file/ukuran, dan pemeriksaan 32 byte awal sejumlah file.
+   Baris 6,765 mencatat bg00.cat berukuran 69,568,256 byte dan
+   bg00_divide.cat berukuran 46,100,048 byte.
+
+Kedua file merupakan laporan teks dari inspeksi instalasi game lokal,
+bukan file game asli. Simpan sebagai dua artefak terpisah karena cakupan
+dan kontennya berbeda.
+
 E. KEKURANGAN YANG MASIH TERBUKTI
 
 1. Dump hex mentah lengkap yang ditempel langsung ke chat.
