@@ -38,7 +38,7 @@ Indeks dibaca sebagai uint16 pada pemeriksaan yang tercatat; tidak ditemukan ind
 
 ## Diagnostik UV 2026-11-29
 
-Skrip ekspor diagnostik menghasilkan empat varian OBJ untuk dua blok; seluruhnya kini disimpan di dalam `obj/uv_diagnostics/bg00_block4_5_uv_diagnostics.zip` (tidak ada OBJ lepas di repository):
+Skrip ekspor diagnostik menghasilkan empat varian OBJ untuk dua blok; seluruhnya kini disimpan di dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip` (tidak ada OBJ lepas di repository):
 - `block4_uv1.obj`
 - `block4_uv0_signed.obj`
 - `block5_uv1.obj`
