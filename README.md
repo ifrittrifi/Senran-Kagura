@@ -36,7 +36,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 
 ## Struktur repositori
 
-- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik.
+- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py).
 - `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
 - `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
 - `obj/` — arsip ekspor OBJ lama, diagnostik UV terpilih, dan checksum SHA-256.
