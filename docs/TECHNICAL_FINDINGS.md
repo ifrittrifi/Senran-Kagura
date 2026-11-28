@@ -53,9 +53,18 @@ Nilai ini adalah interpretasi eksperimen, bukan spesifikasi format yang terkonfi
 
 Rincian angka dan output terminal: [laporan diagnostik UV](../analysis/reports/bg00_uv_diagnostic_2026-11-29.md).
 
-## Diagnostik statistik atribut lanjutan
+## Diagnostik statistik atribut lanjutan — 2026-11-29
 
-Skrip `analysis/scripts/senran_bg00_attribute_stats.py` disiapkan untuk mengukur distribusi kandidat UV pada offset +0x14 (signed dan unsigned) serta +0x18 (unsigned), panjang normal signed-byte sebelum normalisasi, kanal byte pada +0x10, dan batas XYZ. Output yang diharapkan adalah `senran_bg00_attribute_stats.txt` di direktori sumber CAT. Skrip bersifat read-only. Belum ada hasil eksekusi; statistik nantinya hanya membantu menyaring hipotesis dan tidak menggantikan pemeriksaan tekstur/visual.
+Skrip `analysis/scripts/senran_bg00_attribute_stats.py` berhasil dijalankan pada `bg00.cat` secara read-only. Laporan lengkap diarsipkan pada [bg00_attribute_stats_2026-11-29.txt](../analysis/reports/bg00_attribute_stats_2026-11-29.txt).
+
+Temuan terukur:
+- Offset +0x18 sebagai pasangan uint16 dibagi 1023 menghasilkan seluruh pasangan UV dalam rentang [0,1] pada Block 4 dan Block 5 (100% vertex untuk masing-masing blok). Ini kandidat UV paling konsisten lintas kedua blok, tetapi belum terbukti benar tanpa pencocokan tekstur dan inspeksi visual.
+- Offset +0x14 sebagai pasangan int16 dibagi 1024 berada dalam [0,1] untuk seluruh vertex Block 4, tetapi distribusinya pada Block 5 mencakup nilai negatif hingga sekitar -3.69; hanya 11.52% pasangan berada seluruhnya dalam [-1,1]. Ini dapat mencerminkan UV tiled/mirrored atau interpretasi field yang berbeda; belum dapat diputuskan.
+- Panjang vektor tiga signed-byte pada +0x0C memiliki median 0.970 pada Block 4 dan 1.076 pada Block 5, dengan rentang yang cukup lebar. Normalisasi saja tidak membuktikan bahwa field tersebut benar-benar normal.
+- Kanal R, G, dan B pada +0x10 selalu 255 di kedua blok; kanal A bervariasi pada Block 4 tetapi selalu 0 pada Block 5. Interpretasi RGBA biasa tidak didukung oleh statistik ini dan field +0x10 harus dianggap belum diketahui.
+- Posisi XYZ dan jumlah vertex/indeks lolos pemeriksaan skrip; indeks maksimum masing-masing 28,391 dan 33,290.
+
+Statistik menyaring hipotesis, bukan menetapkan spesifikasi format. Validasi berikutnya memerlukan inspeksi empat varian OBJ dan pencocokan dengan tekstur/material yang benar.
 
 ## Kandidat layout vertex
 
