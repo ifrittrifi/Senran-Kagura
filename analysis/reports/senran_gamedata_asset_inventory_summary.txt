@@ -1,0 +1,24 @@
+SENRAN KAGURA - GAMEDATA ASSET INVENTORY SUMMARY
+=================================================
+
+Source report:
+  senran_gamedata_asset_inventory.txt (in CHDMAN; approximately 2.1 MB)
+  Full report could not be fetched by the GitHub connector during repository migration.
+  The inventory script is available at ../scripts/senran_gamedata_asset_inventory.py
+  Run it locally to regenerate the full report.
+
+Recorded totals:
+  .cat : 6,231 files; 16,749 MiB (approximately 16.36 GiB)
+  .awb : 111 files; 1,219 MiB
+  .acb : 140 files; 352 MiB
+  .usm : 5 files; 273 MiB
+  .lds : 7 files; 44 MiB
+  .bin : 3,211 files; 23 MiB
+
+Extension observations:
+  No standalone .gxt, .dds, or .tmd files were recorded in the inventory.
+  This does NOT prove those asset types are absent; they may be embedded in .cat containers.
+
+Interpretation:
+  The next useful scope is GameData/Model/Field rather than scanning all GameData.
+  The field-specific inventory script is included in this repository.
