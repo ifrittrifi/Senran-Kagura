@@ -6,14 +6,20 @@ Repositori utama untuk mengumpulkan skrip, laporan, dan hasil reverse-engineerin
 
 - `analysis/scripts/` — skrip diagnostik, inventaris, dan ekspor. Skrip analisis membaca aset sumber secara read-only.
 - `analysis/reports/` — laporan inventaris, pemetaan blok/TMD, pemeriksaan vertex, UV, topologi, dan struktur komponen.
-- `docs/` — catatan status dan batasan interpretasi.
+- `docs/` — status penelitian, linimasa, dan arsip data yang pernah dibagikan melalui chat.
 
-## Status penelitian
+## Dokumentasi utama
+
+- [Arsip penelitian dari percakapan](docs/CHAT_RESEARCH_ARCHIVE.md) — data, tautan, hasil pengujian, dan materi chat yang belum lengkap.
+- [Linimasa penelitian](docs/RESEARCH_TIMELINE.md) — urutan tahapan penelitian dari pembacaan CAT hingga inventaris GameData.
+- [Status penelitian](docs/RESEARCH_STATUS.md) — capaian, batasan interpretasi, dan pekerjaan berikutnya.
+
+## Ringkasan teknis saat ini
 
 ### Container dan geometri
 
 - `GameData/Model/Field/bg00.cat` telah dianalisis sebagian.
-- Ukuran file yang tercatat: 69,568,256 byte.
+- Ukuran file tercatat: 69,568,256 byte.
 - Blok 3 dimulai pada offset `0x157900`; blok 4 pada `0x24F200`; blok 5 pada `0x335100`.
 - Blok 4: 24,336 segitiga dan 28,392 vertex.
 - Blok 5: 46,032 segitiga dan 33,291 vertex.
@@ -29,7 +35,7 @@ Repositori utama untuk mengumpulkan skrip, laporan, dan hasil reverse-engineerin
 
 ### Inventaris GameData
 
-Inventaris sebelumnya mencatat sekitar 6.231 file CAT (sekitar 16.7 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3.211 BIN. Ekstensi file saja tidak membuktikan bahwa data tekstur atau model tidak ada; data dapat tertanam di dalam container CAT.
+Inventaris sebelumnya mencatat sekitar 6.231 file CAT (sekitar 16.7 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN. Ekstensi file saja tidak membuktikan bahwa data tekstur atau model tidak ada; data dapat tertanam di dalam container CAT.
 
 ## Prinsip kerja
 
@@ -39,14 +45,10 @@ Inventaris sebelumnya mencatat sekitar 6.231 file CAT (sekitar 16.7 GiB), 111 AW
 4. Labeli interpretasi format yang belum pasti sebagai hipotesis.
 5. Catat input, perintah, dan hasil agar pemeriksaan dapat diulang.
 
-## Tahap berikutnya
+## Status porting
 
-1. Jalankan inventaris khusus `GameData/Model/Field/`.
-2. Pilih CAT lingkungan yang paling relevan untuk dianalisis.
-3. Petakan struktur container, tabel model, material, dan referensi tekstur.
-4. Validasi interpretasi vertex/UV melalui beberapa aset dan hasil visualisasi.
-5. Setelah format aset lebih jelas, rancang jalur konversi untuk porting.
+Pekerjaan yang terdokumentasi saat ini masih pada tahap analisis dan pemetaan aset. Belum ada klaim bahwa game sudah berhasil berjalan sebagai port Nintendo Switch.
 
 ## Migrasi dari CHDMAN
 
-Skrip dan laporan teks penelitian SENRAN dari repositori kerja CHDMAN dipindahkan ke direktori `analysis/`. Arsip ZIP alat dan file biner tidak disalin karena bukan laporan analisis inti dan perlu ditinjau terpisah.
+Skrip dan laporan teks penelitian SENRAN dari repositori kerja CHDMAN dipindahkan ke direktori `analysis/`. Arsip ZIP dan file biner tidak disalin otomatis karena perlu ditinjau relevansi, isi, dan hak redistribusinya.
