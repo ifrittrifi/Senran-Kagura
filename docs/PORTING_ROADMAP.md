@@ -11,20 +11,20 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 ### Status proyek
 
 - ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) **Sedang dikerjakan** — analisis payload dan struktur 96 gap besar; menyiapkan pencocokan slot 32 KiB dengan payload DDS lintas format.
-- ![SELESAI](../assets/status-selesai.svg) **Sudah diselesaikan** — inventaris GameData, ekspor geometri Block 4–5, pemeriksaan topologi awal, pengarsipan tiga ZIP OBJ, pemindaian 96 CAT Field, audit fingerprint, analisis pola ukuran, dan uji pencocokan slot dengan payload BC1 terbatas.
-- **Belum dimulai** — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
-- ![DITUNDA](../assets/status-ditunda.svg) **Ditunda** — digunakan hanya untuk pekerjaan yang secara eksplisit dihentikan sementara; saat ini belum ada tahap utama yang diberi status ini.
+- ![SELESAI](../assets/status-selesai-teks.svg) **Sudah diselesaikan** — inventaris GameData, ekspor geometri Block 4–5, pemeriksaan topologi awal, pengarsipan tiga ZIP OBJ, pemindaian 96 CAT Field, audit fingerprint, analisis pola ukuran, dan uji pencocokan slot dengan payload BC1 terbatas.
+- ![BELUM](../assets/status-belum-putih.svg) — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
+- ![DITUNDA](../assets/status-ditunda-abu.svg) **Ditunda** — digunakan hanya untuk pekerjaan yang secara eksplisit dihentikan sementara; saat ini belum ada tahap utama yang diberi status ini.
 - ![GAGAL](../assets/status-gagal.svg) **Gagal** — belum ada kegagalan teknis yang terkonfirmasi pada tahap utama.
 
 ### Legenda status
 
 | Label | Arti |
 |---|---|
-| ![SELESAI](../assets/status-selesai.svg) | Berhasil sesuai cakupan dan bukti yang tercatat. |
+| ![SELESAI](../assets/status-selesai-teks.svg) | Berhasil sesuai cakupan dan bukti yang tercatat. |
 | ![GAGAL](../assets/status-gagal.svg) | Pengujian gagal dan hasilnya telah diverifikasi. |
 | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Sedang dikerjakan atau baru selesai sebagian. |
-| ![DITUNDA](../assets/status-ditunda.svg) | Pernah direncanakan/dimulai, tetapi dihentikan sementara. |
-| **Belum dimulai** | Belum dikerjakan; tidak memakai label warna. |
+| ![DITUNDA](../assets/status-ditunda-abu.svg) | Pernah direncanakan/dimulai, tetapi dihentikan sementara. |
+| ![BELUM](../assets/status-belum-putih.svg) | Belum dikerjakan; tidak memakai label warna. |
 
 ### Capaian penting
 
@@ -45,32 +45,32 @@ Hasil yang tersedia masih berupa analisis dan diagnostik aset. Parser format len
 | 1 | Identifikasi instalasi PC dan struktur GameData | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Selesai sebagian: laporan inspeksi struktur dan inventaris GameData tersedia. |
 | 2 | Pembacaan container CAT dan pemetaan TMD | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Selesai sebagian: peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia. |
 | 3 | Validasi blok dan geometri awal | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Sebagian validasi berhasil: Block 3 divalidasi; geometri Block 4–5 diekspor ke OBJ. |
-| 4 | Pemeriksaan vertex dan topologi | ![SELESAI](../assets/status-selesai.svg) | Diagnostik awal berhasil: kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
-| 5 | Inventaris GameData | ![SELESAI](../assets/status-selesai.svg) | Pemindaian berhasil; inventaris ekstensi dan ukuran file tersedia. |
+| 4 | Pemeriksaan vertex dan topologi | ![SELESAI](../assets/status-selesai-teks.svg) | Diagnostik awal berhasil: kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
+| 5 | Inventaris GameData | ![SELESAI](../assets/status-selesai-teks.svg) | Pemindaian berhasil; inventaris ekstensi dan ukuran file tersedia. |
 | 6 | Ekspor UV diagnostik Block 4–5 | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Ekspor berhasil: empat OBJ dibuat dan indeks di luar rentang berjumlah 0; validasi format masih berlangsung. |
-| 7 | Konsolidasi arsip OBJ lama | ![SELESAI](../assets/status-selesai.svg) | Selesai: dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
-| 8 | Pengarsipan empat OBJ UV diagnostik | ![SELESAI](../assets/status-selesai.svg) | Selesai: empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
-| 9 | Statistik atribut Block 4–5 | ![SELESAI](../assets/status-selesai.svg) | Diagnostik selesai: skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
-| 10 | Probe metadata pada 15 ruang tambahan DDS | ![SELESAI](../assets/status-selesai.svg) | Inspeksi selesai: laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
-| 11 | Audit struktur string dan byte gap DDS | ![SELESAI](../assets/status-selesai.svg) | Analisis selesai: 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
+| 7 | Konsolidasi arsip OBJ lama | ![SELESAI](../assets/status-selesai-teks.svg) | Selesai: dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
+| 8 | Pengarsipan empat OBJ UV diagnostik | ![SELESAI](../assets/status-selesai-teks.svg) | Selesai: empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
+| 9 | Statistik atribut Block 4–5 | ![SELESAI](../assets/status-selesai-teks.svg) | Diagnostik selesai: skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
+| 10 | Probe metadata pada 15 ruang tambahan DDS | ![SELESAI](../assets/status-selesai-teks.svg) | Inspeksi selesai: laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
+| 11 | Audit struktur string dan byte gap DDS | ![SELESAI](../assets/status-selesai-teks.svg) | Analisis selesai: 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
 
-| 12 | Pemindaian metadata material lintas CAT Field | ![SELESAI](../assets/status-selesai.svg) | Pemindaian selesai untuk cakupan scanner: 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik. Audit lanjutan merinci 106 transisi: 96 gap besar dan 10 format/resource belum didukung. Laporan dan analisis hash diarsipkan. |
+| 12 | Pemindaian metadata material lintas CAT Field | ![SELESAI](../assets/status-selesai-teks.svg) | Pemindaian selesai untuk cakupan scanner: 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik. Audit lanjutan merinci 106 transisi: 96 gap besar dan 10 format/resource belum didukung. Laporan dan analisis hash diarsipkan. |
 
 ## Tahap berikutnya sampai gameplay
 
 | No. | Tahap | Status | Kriteria selesai |
 |---:|---|---|---|
 | 13 | Validasi format aset lintas sampel | Belum selesai | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
-| 14 | Pemetaan dan ekstraksi aset lengkap | Belum dimulai | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
-| 15 | Konverter aset ke format runtime Switch | Belum dimulai | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
-| 16 | Pemilihan dan implementasi runtime/engine | Belum dimulai | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
-| 17 | Integrasi aset dan sistem game | Belum dimulai | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
-| 18 | Build awal Nintendo Switch (.nro) | Belum dimulai | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
-| 19 | Pengujian boot dan menu | Belum dimulai | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
-| 20 | Pengujian pemuatan level dan karakter | Belum dimulai | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
-| 21 | Pengujian gameplay | Belum dimulai | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
-| 22 | Optimasi dan stabilisasi | Belum dimulai | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
-| 23 | Uji regresi dan rilis kandidat | Belum dimulai | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
+| 14 | Pemetaan dan ekstraksi aset lengkap | ![BELUM](../assets/status-belum-putih.svg) | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
+| 15 | Konverter aset ke format runtime Switch | ![BELUM](../assets/status-belum-putih.svg) | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
+| 16 | Pemilihan dan implementasi runtime/engine | ![BELUM](../assets/status-belum-putih.svg) | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
+| 17 | Integrasi aset dan sistem game | ![BELUM](../assets/status-belum-putih.svg) | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
+| 18 | Build awal Nintendo Switch (.nro) | ![BELUM](../assets/status-belum-putih.svg) | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
+| 19 | Pengujian boot dan menu | ![BELUM](../assets/status-belum-putih.svg) | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
+| 20 | Pengujian pemuatan level dan karakter | ![BELUM](../assets/status-belum-putih.svg) | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
+| 21 | Pengujian gameplay | ![BELUM](../assets/status-belum-putih.svg) | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
+| 22 | Optimasi dan stabilisasi | ![BELUM](../assets/status-belum-putih.svg) | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
+| 23 | Uji regresi dan rilis kandidat | ![BELUM](../assets/status-belum-putih.svg) | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
 
 ## Prioritas pekerjaan langsung
 
@@ -116,8 +116,8 @@ Tiga pasangan bg57 telah diuji tanpa error pada empat CAT. Hasilnya: bg57/bg57_0
 
 ## Prioritas analisis setelah keluarga bg57
 
-1. ![SELESAI](../assets/status-selesai.svg) Audit rinci sudah dijalankan dan diarsipkan; hasil aktualnya 106 transisi: 96 gap di atas batas 65.536 byte, 10 format/resource belum didukung, dan 0 overlap.
-2. ![SELESAI](../assets/status-selesai.svg) Validasi ulang hitungan RGB24 pada 10 kasus sebelumnya unsupported: rerun menghasilkan 0 unsupported dan 0 overlap. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Teliti 96 gap besar yang masih melebihi batas inspeksi; jangan menganggap gap besar sebagai metadata.
+1. ![SELESAI](../assets/status-selesai-teks.svg) Audit rinci sudah dijalankan dan diarsipkan; hasil aktualnya 106 transisi: 96 gap di atas batas 65.536 byte, 10 format/resource belum didukung, dan 0 overlap.
+2. ![SELESAI](../assets/status-selesai-teks.svg) Validasi ulang hitungan RGB24 pada 10 kasus sebelumnya unsupported: rerun menghasilkan 0 unsupported dan 0 overlap. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Teliti 96 gap besar yang masih melebihi batas inspeksi; jangan menganggap gap besar sebagai metadata.
 3. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Korelasikan identifier material dengan payload DDS dan mesh/area serta perluas validasi format/mipmap.
 4. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field bukan bukti reuse kostum karakter.
 
@@ -160,4 +160,4 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 
 ## Audit pencocokan slot gap dengan payload DDS BC1 — selesai
 
-![SELESAI](../assets/status-selesai.svg) Audit lokal selesai pada 96 Field CAT tanpa error. Sebanyak 85 gap memenuhi syarat; 139 hash irisan dibandingkan dengan 82 hash payload BC1/DXT1 256×256 satu mip. Tidak ditemukan kecocokan persis. Ini menutup pengujian subset tersebut, bukan menyelesaikan identifikasi 96 gap; interpretasi gap secara keseluruhan tetap berlangsung. [Analisis hasil](../analysis/reports/senran_field_gap_bc1_payload_match_findings.md) · [laporan mentah](../analysis/reports/senran_field_gap_bc1_payload_match_audit.txt).
+![SELESAI](../assets/status-selesai-teks.svg) Audit lokal selesai pada 96 Field CAT tanpa error. Sebanyak 85 gap memenuhi syarat; 139 hash irisan dibandingkan dengan 82 hash payload BC1/DXT1 256×256 satu mip. Tidak ditemukan kecocokan persis. Ini menutup pengujian subset tersebut, bukan menyelesaikan identifikasi 96 gap; interpretasi gap secara keseluruhan tetap berlangsung. [Analisis hasil](../analysis/reports/senran_field_gap_bc1_payload_match_findings.md) · [laporan mentah](../analysis/reports/senran_field_gap_bc1_payload_match_audit.txt).
