@@ -4,7 +4,7 @@ Repositori utama untuk mengumpulkan skrip, laporan, dan hasil reverse-engineerin
 
 ## Struktur
 
-- `analysis/scripts/` — skrip diagnostik, inventaris, dan ekspor. Skrip analisis membaca aset sumber secara read-only.
+- `analysis/scripts/` — skrip diagnostik, inventaris, dan ekspor. Skrip analisis membaca aset sumber secara read-only, termasuk `senran_bg00_known_hex_export.py` untuk mengekspor ulang rentang hex yang pernah diperiksa.
 - `analysis/reports/` — laporan inventaris, pemetaan blok/TMD, pemeriksaan vertex, UV, topologi, dan struktur komponen.
 - `docs/` — status penelitian, linimasa, dan arsip data yang pernah dibagikan melalui chat.
 
