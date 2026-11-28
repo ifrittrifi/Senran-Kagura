@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import difflib
 import hashlib
-import json
 import struct
 from pathlib import Path
 
@@ -95,7 +94,7 @@ def inspect_cat(path: Path) -> dict:
 
 def fingerprint(record: dict):
     if not record["payload_valid_to_next"]:
-        return None
+        return ("INVALID", record["index"], record["offset"])
     return (
         record["width"], record["height"], record["format"], record["fourcc"],
         record["mips"], record["payload_bytes"], record["payload_sha256"],
