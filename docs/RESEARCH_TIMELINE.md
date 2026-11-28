@@ -19,10 +19,11 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal di
 | 13 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
 | 14 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
 | 15 | Persiapan statistik atribut (2026-11-29) | Skrip read-only ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi Block 4–5; belum dijalankan pada CAT pengguna. |
+| 16 | Perapian arsip OBJ (2026-11-29) | Empat OBJ UV dan laporan dikemas menjadi satu ZIP khusus; ZIP diuji, isi dan checksum diverifikasi, lalu file OBJ lepas dihapus. Repository kini hanya menyimpan ZIP per kelompok arsip. |
 
 ## Interpretasi saat ini
 
-Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan arsip OBJ terpilih. File ZIP mentah tidak dipertahankan setelah isi penting diekstrak dan diverifikasi. Interpretasi UV dan normal masih hipotesis; inspeksi visual dengan tekstur dan validasi lintas aset belum dilakukan.
+Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. File ZIP mentah tidak dipertahankan setelah isi penting diekstrak dan diverifikasi. Interpretasi UV dan normal masih hipotesis; inspeksi visual dengan tekstur dan validasi lintas aset belum dilakukan.
 
 ## Tahap lanjutan
 
