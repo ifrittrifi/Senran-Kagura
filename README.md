@@ -40,7 +40,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 
 ## Struktur repositori
 
-- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py).
+- `analysis/scripts/` — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik; termasuk [skrip statistik atribut BG00 read-only](analysis/scripts/senran_bg00_attribute_stats.py) dan [pemindai signature DDS dalam CAT](analysis/scripts/senran_cat_dds_signature_scan.py), serta [probe byte di antara payload DDS](analysis/scripts/senran_dds_gap_probe.py).
 - `analysis/reports/` — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
 - `docs/` — status, temuan teknis, linimasa, dan roadmap porting.
 - `obj/archives/` — seluruh ZIP OBJ berada di satu folder; README dan satu manifest checksum mencakup ketiga arsip.
