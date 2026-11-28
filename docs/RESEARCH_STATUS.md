@@ -117,6 +117,8 @@ Hash yang sama membuktikan byte gap tersebut identik, tetapi tidak membuktikan s
 
 Implikasi analisis: kelompok CAT dengan gap identik menjadi prioritas untuk dibandingkan pada level header DDS, offset, ukuran payload, daftar identifier, serta struktur model. Prioritas pertama adalah memeriksa pasangan `bg11/bg73`, `bg51/bg67`, `bg52/bg68`, dan keluarga `bg57`; setelah itu pasangan `bg_int_*`. 117 gap yang dilewati perlu ditinjau terpisah setelah batas dukungan format dan ukuran scanner dievaluasi.
 
+Rincian 36 kelompok hash lintas CAT dan konteks offset DDS telah dirangkum dalam [audit reuse metadata](../analysis/reports/senran_field_material_reuse_audit.md).
+
 ## Pekerjaan yang masih terbuka
 
 1. Korelasikan 497 gap lintas CAT dengan kandidat DDS di kedua sisi, lalu prioritaskan kelompok hash identik lintas file.
