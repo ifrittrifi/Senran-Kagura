@@ -119,6 +119,8 @@ Implikasi analisis: kelompok CAT dengan gap identik menjadi prioritas untuk diba
 
 Rincian 36 kelompok hash lintas CAT dan konteks offset DDS telah dirangkum dalam [audit reuse metadata](../analysis/reports/senran_field_material_reuse_audit.md).
 
+Analisis offset lanjutan mengidentifikasi 7 gap sejajar tepat pada bg71/bg_int_C dan 4 pada bg72/bg_int_D. Script pembanding header/payload DDS telah ditambahkan; eksekusi lokal pada pasangan prioritas masih menunggu hasil. Lihat [laporan keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md) dan [script pembanding](../analysis/scripts/senran_cat_pair_dds_compare.py).
+
 ## Pekerjaan yang masih terbuka
 
 1. Korelasikan 497 gap lintas CAT dengan kandidat DDS di kedua sisi, lalu prioritaskan kelompok hash identik lintas file.
