@@ -44,7 +44,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-2. Perluas perbandingan header/payload DDS ke bg11/bg73, bg51/bg67, bg52/bg68, keluarga bg57, serta bg69/bg_int_A dan bg70/bg_int_B.
+2. Selesaikan perbandingan header/payload keluarga bg57 (bg57, bg57_00, bg57_01, bg58); lima pasangan prioritas lain sudah dibandingkan dan hasilnya diarsipkan.
 3. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran; perluas dukungan hanya setelah validasi payload.
 4. Cari tabel material/model dan korelasikan identifier dengan DDS serta mesh terkait; validasi kandidat DX10 (`dxgi_format=98`) dan format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
@@ -54,6 +54,10 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 8. Tentukan format aset perantara dan target runtime Switch.
 9. Bangun satu vertical slice: satu area, satu karakter, satu kamera, input dasar, dan satu interaksi gameplay.
 10. Setelah vertical slice stabil, perluas cakupan aset dan sistem game.
+
+## Hasil perbandingan DDS lintas pasangan CAT
+
+Dua pasangan tambahan menunjukkan kecocokan penuh: bg51/bg67 (103/103 header, payload, dan gap) serta bg52/bg68 (90/90). bg11/bg73 memiliki 79 payload identik dalam dua blok urutan dengan tiga kandidat tambahan pada bg73. bg69/bg_int_A memiliki 55 payload identik yang tersebar, sedangkan bg70/bg_int_B memiliki 100; kedua pasangan terakhir memiliki komposisi kandidat yang berbeda dan belum boleh dianggap duplikat. Laporan: [senran_cat_pair_dds_compare_secondary.txt](../analysis/reports/senran_cat_pair_dds_compare_secondary.txt). Tahap perbandingan pasangan prioritas berikutnya adalah keluarga bg57.
 
 ## Definisi milestone
 
