@@ -12,8 +12,8 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 - ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) **Sedang dikerjakan** — analisis payload dan struktur 96 gap besar; menyiapkan pencocokan slot 32 KiB dengan payload DDS lintas format.
 - ![SELESAI](../assets/status-selesai-teks.svg) **Sudah diselesaikan** — inventaris GameData, ekspor geometri Block 4–5, pemeriksaan topologi awal, pengarsipan tiga ZIP OBJ, pemindaian 96 CAT Field, audit fingerprint, analisis pola ukuran, dan uji pencocokan slot dengan payload BC1 terbatas.
-- ![BELUM](../assets/status-belum-putih.svg) — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
-- ![DITUNDA](../assets/status-ditunda-abu.svg) **Ditunda** — digunakan hanya untuk pekerjaan yang secara eksplisit dihentikan sementara; saat ini belum ada tahap utama yang diberi status ini.
+- ![BELUM](../assets/status-belum-abuputih.svg) — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
+- ![DITUNDA](../assets/status-ditunda-putih.svg) **Ditunda** — digunakan hanya untuk pekerjaan yang secara eksplisit dihentikan sementara; saat ini belum ada tahap utama yang diberi status ini.
 - ![GAGAL](../assets/status-gagal.svg) **Gagal** — belum ada kegagalan teknis yang terkonfirmasi pada tahap utama.
 
 ### Legenda status
@@ -23,8 +23,8 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 | ![SELESAI](../assets/status-selesai-teks.svg) | Berhasil sesuai cakupan dan bukti yang tercatat. |
 | ![GAGAL](../assets/status-gagal.svg) | Pengujian gagal dan hasilnya telah diverifikasi. |
 | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Sedang dikerjakan atau baru selesai sebagian. |
-| ![DITUNDA](../assets/status-ditunda-abu.svg) | Pernah direncanakan/dimulai, tetapi dihentikan sementara. |
-| ![BELUM](../assets/status-belum-putih.svg) | Belum dikerjakan; tidak memakai label warna. |
+| ![DITUNDA](../assets/status-ditunda-putih.svg) | Pernah direncanakan/dimulai, tetapi dihentikan sementara. |
+| ![BELUM](../assets/status-belum-abuputih.svg) | Belum dikerjakan; tidak memakai label warna. |
 
 ### Capaian penting
 
@@ -61,16 +61,16 @@ Hasil yang tersedia masih berupa analisis dan diagnostik aset. Parser format len
 | No. | Tahap | Status | Kriteria selesai |
 |---:|---|---|---|
 | 13 | Validasi format aset lintas sampel | Belum selesai | Struktur CAT/TMD, vertex, indeks, UV, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
-| 14 | Pemetaan dan ekstraksi aset lengkap | ![BELUM](../assets/status-belum-putih.svg) | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
-| 15 | Konverter aset ke format runtime Switch | ![BELUM](../assets/status-belum-putih.svg) | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
-| 16 | Pemilihan dan implementasi runtime/engine | ![BELUM](../assets/status-belum-putih.svg) | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
-| 17 | Integrasi aset dan sistem game | ![BELUM](../assets/status-belum-putih.svg) | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
-| 18 | Build awal Nintendo Switch (.nro) | ![BELUM](../assets/status-belum-putih.svg) | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
-| 19 | Pengujian boot dan menu | ![BELUM](../assets/status-belum-putih.svg) | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
-| 20 | Pengujian pemuatan level dan karakter | ![BELUM](../assets/status-belum-putih.svg) | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
-| 21 | Pengujian gameplay | ![BELUM](../assets/status-belum-putih.svg) | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
-| 22 | Optimasi dan stabilisasi | ![BELUM](../assets/status-belum-putih.svg) | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
-| 23 | Uji regresi dan rilis kandidat | ![BELUM](../assets/status-belum-putih.svg) | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
+| 14 | Pemetaan dan ekstraksi aset lengkap | ![BELUM](../assets/status-belum-abuputih.svg) | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
+| 15 | Konverter aset ke format runtime Switch | ![BELUM](../assets/status-belum-abuputih.svg) | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
+| 16 | Pemilihan dan implementasi runtime/engine | ![BELUM](../assets/status-belum-abuputih.svg) | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
+| 17 | Integrasi aset dan sistem game | ![BELUM](../assets/status-belum-abuputih.svg) | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
+| 18 | Build awal Nintendo Switch (.nro) | ![BELUM](../assets/status-belum-abuputih.svg) | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
+| 19 | Pengujian boot dan menu | ![BELUM](../assets/status-belum-abuputih.svg) | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
+| 20 | Pengujian pemuatan level dan karakter | ![BELUM](../assets/status-belum-abuputih.svg) | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
+| 21 | Pengujian gameplay | ![BELUM](../assets/status-belum-abuputih.svg) | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
+| 22 | Optimasi dan stabilisasi | ![BELUM](../assets/status-belum-abuputih.svg) | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
+| 23 | Uji regresi dan rilis kandidat | ![BELUM](../assets/status-belum-abuputih.svg) | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
 
 ## Prioritas pekerjaan langsung
 
