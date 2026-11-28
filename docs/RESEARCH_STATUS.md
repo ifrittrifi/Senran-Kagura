@@ -145,3 +145,8 @@ Perbandingan DDS lokal read-only untuk lima pasangan tambahan telah selesai tanp
 - Build NRO bukan bukti gameplay berhasil.
 - Sumber game tetap read-only; jangan menyimpan aset proprietary atau executable game di repositori publik tanpa hak redistribusi.
 
+## Perbandingan DDS keluarga bg57 — selesai
+
+Tiga pasangan keluarga bg57 telah dibandingkan tanpa error (empat CAT): bg57/bg57_00 memiliki 48 payload identik terselaraskan dari 56↔55 payload valid; bg57/bg57_01 memiliki 23 dari 56↔36; bg57/bg58 memiliki 30 dari 56↔40. Kandidat dan urutan berbeda, sehingga hasil menunjukkan reuse parsial, bukan salinan penuh. Laporan: [senran_cat_pair_dds_compare_bg57_family.txt](../analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt).
+
+Pekerjaan berikutnya adalah audit 117 gap yang belum dicakup scanner, lalu korelasi identifier material dengan DDS dan mesh. Seluruh hasil keluarga bg57 berasal dari folder Field; belum ada pembuktian terkait reuse kostum/karakter.
