@@ -1,0 +1,61 @@
+INDEKS ARTEFAK PENELITIAN YANG DIBAGIKAN MELALUI CHAT
+SENRAN KAGURA Burst Re:Newal
+============================================================
+
+A. KUTIPAN DATA YANG DIKIRIM LANGSUNG MELALUI CHAT
+-------------------------------------------------
+1. chat_raw_bg00_hex_excerpt.txt
+   Kutipan dump hexadecimal bg00.cat sekitar offset 0x100.
+   Tidak lengkap; hanya byte yang masih tersedia yang disalin.
+
+2. chat_raw_bg00_header_values.txt
+   Nilai tabel UINT64 header yang masih tersedia:
+   +0x28 = 0xE0 (224)
+   +0x30 = 0x0 (0)
+
+3. chat_user_observations_and_terminal_notes.txt
+   Catatan eksekusi diagnostik UV, lingkungan Termux, pengamatan
+   perbukitan, dan klarifikasi bahwa obj.zip berisi model 3D.
+
+B. LAPORAN TEKS YANG DIBAGIKAN SEBAGAI TAUTAN DAN TELAH ADA
+-----------------------------------------------------------
+- senran_tmd_map.txt
+- senran_tmd_map_stage2.txt
+- senran_tmd_map_stage3.txt
+- senran_tmd_sections.txt
+- senran_blocks_validation.txt
+- senran_block3_check.txt
+- senran_block3_check_v2.txt
+- senran_vertex_attributes.txt
+- senran_block4_5_vertex_probe.txt
+- senran_block4_5_topology_v2_report.txt
+- senran_component_structure_audit.txt
+- senran_gamedata_asset_inventory_summary.txt
+
+Semua laporan pada daftar ini berada di analysis/reports/.
+
+C. ARTEFAK BINER / MODEL YANG PERNAH DISEBUT ATAU DIBAGIKAN
+----------------------------------------------------------
+- obj.zip
+- block4_5.zip
+
+Arsip teks ini tidak menggantikan file biner tersebut. Keberadaan
+tautan atau penyebutan tidak berarti isi ZIP telah dimigrasikan.
+
+D. SKRIP ANALISIS
+-----------------
+Skrip yang telah dimigrasikan berada di analysis/scripts/:
+- probe_vertex_attributes.py
+- senran_block4_5_seam_check.py
+- senran_block4_5_topology_v2.py
+- senran_component_structure_audit.py
+- senran_field_asset_inventory.py
+- senran_gamedata_asset_inventory.py
+- senran_uv_diagnostic_export.py
+
+E. KETERBATASAN
+---------------
+Indeks ini berdasarkan percakapan dan daftar repositori yang masih
+tersedia. Ini bukan bukti bahwa setiap pesan lama atau setiap
+lampiran dari semua sesi telah ditemukan. Materi yang hilang harus
+ditandai belum dipulihkan, bukan direkonstruksi sebagai data asli.
