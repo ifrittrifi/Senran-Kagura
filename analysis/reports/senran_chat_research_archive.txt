@@ -1,0 +1,368 @@
+ARSIP DATA PENELITIAN DARI CHAT
+SENRAN KAGURA Burst Re:Newal (PC)
+============================================================
+
+TUJUAN
+------
+File ini mengarsipkan materi penelitian SENRAN KAGURA yang diketahui
+pernah dikirim langsung melalui chat, termasuk dump teks, angka,
+tautan artefak, hasil perintah, pengamatan pengguna, dan hasil analisis.
+
+CATATAN PENTING
+---------------
+Arsip ini disusun dari data percakapan yang masih tersedia dalam konteks
+kerja. Ini bukan salinan verbatim seluruh riwayat chat. Bagian yang
+tidak tersedia lengkap tidak direka ulang. Angka atau interpretasi
+yang belum dikonfirmasi diberi label sebagai kandidat/hasil sementara.
+
+LABEL
+-----
+[CHAT-SOURCE]       Data atau pengamatan yang dikirim pengguna melalui chat.
+[CHAT-LINK]         File/artefak yang pernah dibagikan melalui tautan.
+[ANALYSIS-RESULT]   Hasil pemeriksaan atau perhitungan.
+[HYPOTHESIS]        Interpretasi teknis sementara.
+[GENERATED-SCRIPT]  Skrip analisis yang digunakan.
+[NOT-RECOVERED]     Materi pernah disebut/dikirim, tetapi isi aslinya belum
+                    tersedia lengkap untuk disalin ke arsip ini.
+
+============================================================
+TAHAP 1 - PEMBACAAN AWAL CAT DAN DUMP HEXADECIMAL
+============================================================
+
+[CHAT-SOURCE]
+File yang diperiksa:
+GameData/Model/Field/bg00.cat
+
+[ANALYSIS-RESULT]
+Ukuran file yang tercatat:
+69,568,256 byte (sekitar 66.3 MiB).
+
+[CHAT-SOURCE]
+Pengguna mengirim cuplikan dump hexadecimal sekitar offset 0x100.
+Bagian yang masih tampak dalam konteks percakapan:
+
+===== GameData/Model/Field/bg00.cat =====
+
+--- Offset 0x100 ---
+00000100: 00 00 00 00 05 00 00 00 00 00 00 00 00 01 00 00
+00000110: 00 00 00 00 00 01 00 00 00 00 eb 00 00 13 eb 00
+00000120: 00 94 ...
+
+CATATAN:
+Cuplikan di atas tidak lengkap. Tanda "..." menunjukkan data lanjutan
+tidak tersedia dalam konteks arsip ini. Jangan menganggapnya sebagai
+dump lengkap atau mengisi byte yang hilang dengan perkiraan.
+
+[CHAT-SOURCE]
+Dalam percakapan awal juga terdapat pembahasan tabel UINT64 header,
+termasuk nilai:
++0x28 = 0xE0 (224)
++0x30 = 0x0 (0)
+
+CATATAN:
+Konteks yang tersedia tidak memuat keseluruhan tabel header tersebut.
+Dump lengkap perlu dipertahankan dari pesan asli bila tersedia.
+
+============================================================
+TAHAP 2 - PEMETAAN TMD DAN SECTION
+============================================================
+
+[CHAT-LINK]
+Laporan/tautan yang dibagikan bertahap:
+- senran_tmd_map.txt
+- senran_tmd_map_stage2.txt
+- senran_tmd_map_stage3.txt
+- senran_tmd_sections.txt
+
+[ANALYSIS-RESULT]
+Keempat nama laporan tersebut tercatat sebagai bagian dari proses
+pemetaan struktur TMD dan section. Versi stage 2 dan stage 3 harus
+dipertahankan terpisah karena merekam perkembangan pemetaan.
+
+Status repositori:
+Laporan teks tersedia di analysis/reports/.
+
+============================================================
+TAHAP 3 - VALIDASI BLOK DAN BLOK 3
+============================================================
+
+[CHAT-LINK]
+Laporan yang diketahui:
+- senran_blocks_validation.txt
+- senran_block3_check.txt
+- senran_block3_check_v2.txt
+
+[ANALYSIS-RESULT]
+Offset awal blok 3 yang tercatat:
+0x157900
+
+Status repositori:
+Laporan validasi dan pemeriksaan blok 3 telah dimigrasikan ke
+analysis/reports/.
+
+============================================================
+TAHAP 4 - ANALISIS BLOK 4 DAN BLOK 5
+============================================================
+
+[CHAT-SOURCE]
+File utama:
+GameData/Model/Field/bg00.cat
+
+[ANALYSIS-RESULT]
+Pemetaan blok:
+- Block 4 base   : 0x24F200
+- Block 4 boundary: 0x335100
+- Block 5 base   : 0x335100
+- Block 5 boundary: 0x45C400
+
+Nilai ukuran dan geometri yang tercatat:
+- Block 4:
+  - 24,336 triangles
+  - 28,392 vertices
+  - 73,008 indices
+  - vertex start: 0x272EE0
+- Block 5:
+  - 46,032 triangles
+  - 33,291 vertices
+  - 138,096 indices
+  - vertex start: 0x3789D0
+
+[ANALYSIS-RESULT]
+Rumus offset relatif yang digunakan dalam pemeriksaan:
+- Index start  = base + u32(base + 0x70)
+- Index end    = base + u32(base + 0x78)
+- Vertex start = base + u32(base + 0x90)
+- Vertex count = u32(base + 0xDC)
+- Triangle count = u32(base + 0xCC)
+
+[HYPOTHESIS]
+- Indeks geometri dibaca sebagai uint16.
+- Kandidat vertex stride adalah 28 byte.
+- Pemeriksaan terdahulu tidak menemukan indeks di luar rentang.
+- XYZ pada +0x00 dibaca sebagai tiga float32.
+
+[CHAT-LINK]
+Artefak yang pernah dibagikan:
+- block4_5.zip
+- obj.zip
+
+[CHAT-SOURCE]
+Pengguna menjelaskan obj.zip berisi model 3D, bukan teks.
+
+[NOT-RECOVERED]
+Isi biner obj.zip dan block4_5.zip belum disalin ke repositori utama
+atau diverifikasi ulang dalam arsip ini.
+
+============================================================
+TAHAP 5 - ATRIBUT VERTEX DAN UV
+============================================================
+
+[CHAT-LINK]
+Laporan:
+- senran_vertex_attributes.txt
+- senran_block4_5_vertex_probe.txt
+
+[HYPOTHESIS]
+Kandidat layout vertex 28 byte:
+- +0x00 : XYZ, 3 x float32
+- +0x0C : kandidat normal, 3 x int8
+- +0x0F : byte belum diketahui
+- +0x10 : kandidat RGBA, 4 x uint8
+- +0x14 : kandidat UV0, 2 x int16 (belum pasti)
+- +0x18 : kandidat UV1, 2 x uint16
+
+[ANALYSIS-RESULT]
+Probe UV yang tercatat:
+- Block 4 UV1 pada +0x18 sebagai uint16:
+  28,392 pasangan unik; rentang 0 sampai 946.
+- Block 4 UV0 pada +0x14 sebagai uint16:
+  7 pasangan unik; rentang 0 sampai 1023.
+  Interpretasi unsigned dianggap kurang meyakinkan.
+- Block 5 UV0 pada +0x14:
+  214 pasangan unik; beberapa nilai mencapai 65,493.
+  Interpretasi int16 menjadi kandidat.
+- Block 5 UV1:
+  33,291 pasangan unik; rentang 0 sampai 1022.
+- Interpretasi normal masih belum dikonfirmasi.
+
+[GENERATED-SCRIPT]
+Skrip:
+- probe_vertex_attributes.py
+- senran_uv_diagnostic_export.py
+
+[ANALYSIS-RESULT]
+Skrip senran_uv_diagnostic_export.py menghasilkan empat file OBJ:
+- block4_uv1.obj
+- block4_uv0_signed.obj
+- block5_uv1.obj
+- block5_uv0_signed.obj
+
+[CHAT-SOURCE]
+Pengguna menjalankan skrip pada perangkat Android/Termux.
+Direktori output yang tercatat:
+ /storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/GameData/Model/Field/
+
+[NOT-RECOVERED]
+File OBJ hasil eksekusi lokal belum tercatat sebagai file di repositori.
+
+============================================================
+TAHAP 6 - SEAM DAN TOPOLOGI BLOK 4/5
+============================================================
+
+[CHAT-LINK]
+Laporan/skrip:
+- senran_block4_5_topology_v2_report.txt
+- senran_component_structure_audit.txt
+- senran_block4_5_seam_check.py
+- senran_block4_5_topology_v2.py
+- senran_component_structure_audit.py
+
+[ANALYSIS-RESULT]
+Hasil component audit yang tercatat:
+- Block 4: 4,056 komponen.
+  Setiap komponen tercatat memiliki 7 vertex dan 6 triangles.
+- Block 5: 1,233 komponen.
+  Distribusi yang tercatat:
+  - 959 komponen memiliki 21 vertices
+  - 137 komponen memiliki 25 vertices
+  - 137 komponen memiliki 71 vertices
+
+[ANALYSIS-RESULT]
+Pemeriksaan terdahulu tidak menemukan:
+- zero-area triangles
+- repeated-index triangles
+- unreferenced vertices
+
+[ANALYSIS-RESULT]
+Hasil seam check:
+- Block 4 boundary edges/vertices: 24,336
+- Block 5 boundary edges/vertices: 18,084
+
+Proximity boundary-to-boundary yang tercatat:
+- Block4 ke Block5:
+  - <= 0.001 : 0%
+  - <= 0.01  : 0.01%
+  - <= 0.05  : 7.01%
+- Block5 ke Block4:
+  - <= 0.001 : 0%
+  - <= 0.01  : 0.01%
+  - <= 0.05  : 9.40%
+
+BBox overlap extents yang tercatat:
+- X: 55.872879
+- Y: 20.894654
+- Z: 64.863766
+
+CATATAN INTERPRETASI:
+Uji proximity hanya bersifat diagnostik. Rendahnya persentase titik
+yang berdekatan tidak membuktikan adanya celah. Hasil tersebut juga
+tidak membuktikan bahwa kedua blok harus disambungkan.
+
+[CHAT-SOURCE]
+Pengguna menjelaskan area yang diperiksa adalah perbukitan, bukan
+permukaan tanah datar. Pengguna menyatakan geometri terlihat menyatu
+dengan baik.
+
+============================================================
+TAHAP 7 - INVENTARIS GAMEDATA
+============================================================
+
+[CHAT-LINK]
+Skrip/laporan:
+- senran_gamedata_asset_inventory.py
+- senran_gamedata_asset_inventory.txt
+- senran_gamedata_asset_inventory_summary.txt
+- senran_field_asset_inventory.py
+
+[ANALYSIS-RESULT]
+Inventaris yang tercatat:
+- CAT : 6,231 files, 16,749 MiB (sekitar 16.36 GiB)
+- AWB : 111 files, 1,219 MiB
+- ACB : 140 files, 352 MiB
+- USM : 5 files, 273 MiB
+- LDS : 7 files, 44 MiB
+- BIN : 3,211 files, 23 MiB
+
+[ANALYSIS-RESULT]
+Tidak ditemukan ekstensi GXT, DDS, atau TMD terpisah pada inventaris
+yang dibahas.
+
+CATATAN:
+Tidak ditemukannya ekstensi terpisah tidak membuktikan bahwa data
+tekstur/model tidak ada. Data tersebut dapat tertanam di dalam file
+container CAT.
+
+[NOT-RECOVERED]
+Laporan penuh senran_gamedata_asset_inventory.txt berukuran sekitar
+2.1 MB belum berhasil dipindahkan. Skrip pembuat laporan dan ringkasan
+statistiknya telah dimigrasikan.
+
+============================================================
+TAHAP 8 - PENGAMATAN DAN KONTEKS KERJA PENGGUNA
+============================================================
+
+[CHAT-SOURCE]
+- Pengguna bekerja dari Android/Termux.
+- Lokasi folder game:
+  /storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal
+- File asli game harus tetap read-only.
+- Pengguna pernah meminta agar penelitian dan data dari chat maupun
+  repositori dikumpulkan ke repositori:
+  https://github.com/ifrittrifi/Senran-Kagura
+- Repositori kerja sebelumnya:
+  https://github.com/ifrittrifi/CHDMAN
+
+============================================================
+INDEKS SKRIP YANG SUDAH DIMIGRASIKAN
+============================================================
+
+analysis/scripts/
+- probe_vertex_attributes.py
+- senran_block4_5_seam_check.py
+- senran_block4_5_topology_v2.py
+- senran_component_structure_audit.py
+- senran_field_asset_inventory.py
+- senran_gamedata_asset_inventory.py
+- senran_uv_diagnostic_export.py
+
+============================================================
+INDEKS LAPORAN YANG SUDAH DIMIGRASIKAN
+============================================================
+
+analysis/reports/
+- senran_block3_check.txt
+- senran_block3_check_v2.txt
+- senran_block4_5_topology_v2_report.txt
+- senran_block4_5_vertex_probe.txt
+- senran_blocks_validation.txt
+- senran_component_structure_audit.txt
+- senran_tmd_map.txt
+- senran_tmd_map_stage2.txt
+- senran_tmd_map_stage3.txt
+- senran_tmd_sections.txt
+- senran_vertex_attributes.txt
+- senran_gamedata_asset_inventory_summary.txt
+
+============================================================
+STATUS ARSIP
+============================================================
+
+Sudah diketahui/didokumentasikan:
+- Urutan tahapan penelitian dari dump CAT hingga inventaris GameData.
+- Angka dan hasil analisis utama yang masih tersedia dalam konteks.
+- Nama laporan dan skrip yang sudah dimigrasikan.
+- Pengamatan pengguna mengenai geometri perbukitan.
+
+Belum lengkap atau belum diverifikasi:
+- Dump hexadecimal mentah lengkap yang pernah ditempel di chat.
+- Isi asli obj.zip dan block4_5.zip.
+- Semua file OBJ hasil ekspor lokal.
+- Laporan penuh senran_gamedata_asset_inventory.txt.
+- Pesan atau lampiran lama yang tidak lagi tersedia dalam konteks aktif.
+
+ARSIP INI TIDAK MENYATAKAN BAHWA SELURUH DATA MENTAH TELAH TERPULIHKAN.
+Materi yang tidak tersedia ditandai NOT-RECOVERED dan tidak direka ulang.
+
+============================================================
+AKHIR ARSIP
+============================================================
