@@ -81,3 +81,13 @@ Dua pasangan tambahan menunjukkan kecocokan penuh: bg51/bg67 (103/103 header, pa
 
 Pemindaian lokal read-only mencakup 96/96 CAT tanpa error, menghasilkan 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap yang dilewati karena batas dukungan format/overlap/ukuran. Laporan lengkap berada di [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt). Audit hash menghasilkan 431 hash unik untuk 497 gap; 48 kelompok hash berulang, 36 di antaranya lintas file. Ini memperkuat hipotesis metadata/material yang digunakan ulang, tetapi belum memetakan nama ke DDS atau mesh. Rincian kelompok dan offset tersedia di [audit reuse metadata lintas CAT](../analysis/reports/senran_field_material_reuse_audit.md) dan [analisis keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md). Script [pembanding header/payload DDS antar-CAT](../analysis/scripts/senran_cat_pair_dds_compare.py) sudah tersedia untuk validasi lokal. Tahap selanjutnya adalah memperluas perbandingan struktur DDS pada pasangan CAT prioritas yang belum diuji, kemudian menangani 117 gap yang belum diperiksa.
 
+## Hasil perbandingan keluarga bg57
+
+Tiga pasangan bg57 telah diuji tanpa error pada empat CAT. Hasilnya: bg57/bg57_00 memiliki 48 payload identik terselaraskan (56↔55 payload valid); bg57/bg57_01 memiliki 23 (56↔36); bg57/bg58 memiliki 30 (56↔40). Jumlah kandidat dan blok urutan berbeda pada setiap pasangan, sehingga ini adalah reuse parsial, bukan duplikasi file penuh. Laporan: [senran_cat_pair_dds_compare_bg57_family.txt](../analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt).
+
+## Prioritas analisis setelah keluarga bg57
+
+1. Audit 117 gap yang dilewati scanner karena format belum didukung, overlap, atau batas ukuran.
+2. Korelasikan identifier material dengan payload DDS dan mesh/area.
+3. Perluas pemeriksaan format tekstur yang belum didukung dan validasi mipmap.
+4. Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field tidak boleh dianggap bukti reuse kostum karakter.
