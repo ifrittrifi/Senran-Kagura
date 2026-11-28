@@ -38,7 +38,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Probe byte 15 ruang tambahan DDS](analysis/reports/senran_dds_gap_probe.txt)
 - [Audit struktur gap dan frekuensi identifier material](analysis/reports/senran_dds_gap_structure_audit.md)
 - [Laporan audit DDS dan metadata material lintas 96 CAT Field](analysis/reports/senran_field_material_texture_audit.txt)
-- [Pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py) — disiapkan, belum dijalankan pada folder Field lokal.
+- [Pemindai metadata material lintas CAT Field](analysis/scripts/senran_field_material_texture_audit.py) — telah dijalankan pada 96 CAT; hasilnya 6.648 kandidat DDS tervalidasi dan 497 gap ber-identifier.
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
