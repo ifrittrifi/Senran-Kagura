@@ -272,6 +272,10 @@ Audit lokal berhasil memproses 96/96 gap tanpa kesalahan. Dari 480 subrentang di
 Skrip read-only [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) dibuat untuk membaca 96 rentang dari laporan audit RGB24 dan menghitung SHA-256 atas lima jendela berukuran sama, masing-masing sebesar estimasi payload kandidat BC1 sebelumnya. Jika ada sisa byte, sisa tersebut di-hash sebagai tail terpisah. Hash yang sama hanya membuktikan kesamaan byte pada jendela yang dibandingkan; pembagian lima bagian ini bukan batas tekstur yang sudah terbukti. Skrip belum dijalankan pada CAT milik pengguna; hasil aktual menunggu eksekusi lokal.
 
 
+## Rencana perluasan pencocokan payload 32 KiB lintas format
+
+Setelah audit BC1 256×256 satu mip tidak menemukan kecocokan persis, skrip lanjutan disiapkan untuk membandingkan slot gap 32 KiB dengan semua payload tepat 32 KiB dari BC1–BC5, DX10 BC7 Texture2D satu elemen, dan RGB24 tightly packed yang tervalidasi batasnya. Cakupan ini lebih luas pada format dan kombinasi dimensi/mipmap, tetapi tetap tidak menguji kecocokan parsial atau payload dengan ukuran lain. Model RGB24 belum memperhitungkan pitch/row padding; BC7 tetap dibatasi. Skrip belum dijalankan pada CAT lokal. [Rencana audit](../analysis/reports/senran_field_gap_32k_all_format_payload_match_plan.md) · [skrip](../scripts/senran_field_gap_32k_all_format_payload_match_audit.py).
+
 ## Hasil pencocokan gap dengan payload DDS BC1
 
 Audit lokal memproses 96 Field CAT tanpa error. Sebanyak 85 gap memenuhi syarat untuk slot 32.768 byte; 139 hash irisan gap unik dibandingkan dengan 82 hash payload DDS BC1/DXT1 256×256 satu mip. Tidak ditemukan kecocokan SHA-256 persis (0 irisan cocok). Hasil ini tidak mendukung salinan persis untuk subset payload yang diuji, tetapi tidak menyingkirkan kemungkinan fragmen, format/dimensi/mipmap lain, atau data grafis lain. Audit read-only; CAT asli tidak diubah. [Analisis temuan](../analysis/reports/senran_field_gap_bc1_payload_match_findings.md) · [laporan mentah](../analysis/reports/senran_field_gap_bc1_payload_match_audit.txt).
