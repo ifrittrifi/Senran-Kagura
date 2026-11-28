@@ -32,6 +32,7 @@ Rincian seluruh kelompok hash lintas CAT dicatat dalam [audit reuse metadata](..
 
 | 23 | Analisis keselarasan offset metadata lintas CAT | Selesai | 7 gap bg71/bg_int_C dan 4 gap bg72/bg_int_D memiliki offset kandidat DDS sebelum/sesudah yang sama persis; pasangan lain menunjukkan delta tetap/berkelompok. |
 | 24 | Perbandingan header dan payload DDS pasangan prioritas | Selesai untuk dua pasangan | bg71/bg_int_C: 128/128 header, fingerprint payload, dan gap identik pada urutan sama. bg72/bg_int_D: 130/130 untuk ketiganya. Semua payload kandidat yang diuji valid terhadap batas/format didukung; bukan bukti seluruh CAT identik. Laporan diarsipkan. |
+| 25 | Perbandingan header/payload lima pasangan CAT tambahan | Selesai tanpa error | bg51/bg67 cocok 103/103 dan bg52/bg68 cocok 90/90 pada header/payload/gap; bg11/bg73 cocok 79 payload dalam dua blok; bg69/bg_int_A cocok 55 payload; bg70/bg_int_B cocok 100 payload. Laporan diarsipkan; keluarga bg57 menjadi target berikutnya. |
 
 ## Interpretasi saat ini
 
@@ -39,7 +40,7 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 
 ## Tahap lanjutan
 
-1. Perluas perbandingan header/payload ke pasangan bg11/bg73, bg51/bg67, bg52/bg68, keluarga bg57, dan bg69/bg_int_A serta bg70/bg_int_B.
+1. Bandingkan header/payload keluarga bg57 (bg57, bg57_00, bg57_01, bg58); lima pasangan CAT prioritas lainnya telah diuji.
 2. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran.
 3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.
 4. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
