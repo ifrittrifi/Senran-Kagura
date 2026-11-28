@@ -1,0 +1,53 @@
+name: Inspect incoming OBJ archive
+
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-obj-archive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect ZIP contents without extracting game assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://raw.githubusercontent.com/ifrittrifi/Senran-Kagura/main/obj.zip -o /tmp/incoming-obj.zip
+          echo "ARCHIVE SIZE:"
+          stat -c '%s bytes' /tmp/incoming-obj.zip
+          echo "ZIP CONTENTS:"
+          unzip -Z1 /tmp/incoming-obj.zip | tee /tmp/obj-archive-list.txt
+          echo "ARCHIVE TEST:"
+          unzip -t /tmp/incoming-obj.zip
+          echo "FILE COUNT:"
+          wc -l /tmp/obj-archive-list.txt
+          echo "SHA256:"
+          sha256sum /tmp/incoming-obj.zip
+          mkdir -p analysis/reports
+          {
+            echo "# Incoming OBJ archive inspection"
+            echo
+            echo "- Source: repository-root `obj.zip`"
+            echo "- Size: $(stat -c '%s bytes' /tmp/incoming-obj.zip)"
+            echo "- SHA-256: $(sha256sum /tmp/incoming-obj.zip | awk '{print $1}')"
+            echo "- ZIP integrity: passed"
+            echo
+            echo "## Entries"
+            echo
+            echo ' ```text'
+            cat /tmp/obj-archive-list.txt
+            echo ' ```'
+          } > analysis/reports/incoming_obj_archive_inventory.md
+      - name: Commit archive inventory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/reports/incoming_obj_archive_inventory.md
+          git commit -m "Inventory incoming OBJ archive"
+          git push
