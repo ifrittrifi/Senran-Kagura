@@ -12,7 +12,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 
 ## Legenda status roadmap
 
-![SELESAI](assets/status-selesai.svg) Berhasil sesuai cakupan yang tercatat · ![GAGAL](assets/status-gagal.svg) Gagal berdasarkan hasil uji · ![BERLANGSUNG](assets/status-berlangsung-kuning.svg) Sedang dikerjakan · ![DITUNDA](assets/status-ditunda.svg) Dihentikan sementara atas keputusan/prioritas. **Belum dimulai** ditampilkan tanpa label. Semua label menggunakan teks berwarna dengan border putih tebal.
+![SELESAI](assets/status-selesai.svg) Berhasil sesuai cakupan yang tercatat · ![GAGAL](assets/status-gagal.svg) Gagal berdasarkan hasil uji · ![BERLANGSUNG](assets/status-berlangsung-kuning.svg) Sedang dikerjakan · ![DITUNDA](assets/status-ditunda.svg) Dihentikan sementara atas keputusan/prioritas. **Belum dimulai** ditampilkan tanpa label. Label status menggunakan teks berwarna tanpa border putih.
 
 ## Temuan teknis utama
 
