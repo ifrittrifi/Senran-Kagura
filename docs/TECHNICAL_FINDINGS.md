@@ -84,6 +84,14 @@ Ini bukti langsung bahwa struktur CAT menyimpan metadata referensi material/teks
 
 Ringkasan: 15 gap diperiksa; 0 overlap payload terhitung; ukuran gap 796–1.328 byte. Laporan byte lengkap: [senran_dds_gap_probe.txt](../analysis/reports/senran_dds_gap_probe.txt). CAT tetap read-only dan tidak ada payload tekstur yang diekstrak.
 
+## Audit struktur metadata pada 15 gap DDS
+
+Laporan byte lengkap kini diringkas dalam [audit struktur gap](../analysis/reports/senran_dds_gap_structure_audit.md), menggunakan parser read-only yang mengolah laporan teks probe (tanpa membaca atau mengubah CAT). Audit menemukan 70 identifier ASCII unik dalam 15 gap; setiap gap memuat 3–27 nama/flag. String berupa daftar dipisahkan koma dan CRLF. Gap pertama menempatkan daftar mulai pada offset lokal 0x240, sementara byte non-zero lain berada di bagian awal dan akhir gap. Gap 2–3 serta 12–13 mengulang daftar `bg00_treeleaf01`, `bg00_treeleaf01_mul`, dan `non_add`.
+
+Pola tersebut mendukung adanya struktur metadata berulang yang mencakup tabel string dan data biner. Namun, arti field biner belum diketahui; belum ada bukti yang cukup untuk menyebutnya indeks tekstur, offset, atau material slot. Nama pada gap juga belum dipasangkan dengan DDS sebelum atau sesudahnya. Langkah berikutnya adalah membandingkan pola biner pada gap dengan daftar string sama, lalu menguji kandidat nilai sebagai offset/ukuran terhadap batas file dan struktur CAT lain.
+
+Skrip ringkasan: [senran_dds_gap_structure_audit.py](../analysis/scripts/senran_dds_gap_structure_audit.py). Laporan probe asli tetap tersedia di [senran_dds_gap_probe.txt](../analysis/reports/senran_dds_gap_probe.txt).
+
 ## Sampel atribut Block 3
 
 Laporan [senran_block3_check_v2.txt](../analysis/reports/senran_block3_check_v2.txt) memetakan kandidat awal vertex Block 3 pada `0x17E1C0` sampai `0x24F200`, dengan 30,576 record. Uji stride menunjukkan 28 byte paling konsisten dengan XYZ dan bounds yang diukur. Laporan [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt) memeriksa record 28 byte tersebut:
