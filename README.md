@@ -35,6 +35,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Riset format tekstur CAT](analysis/reports/texture_format_research.md)
 - [Laporan signature DDS tertanam pada bg00.cat](analysis/reports/senran_cat_dds_signature_scan.txt)
 - [Validasi batas payload DDS](analysis/reports/senran_dds_payload_boundary_validation.md)
+- [Probe 15 ruang tambahan dan metadata material DDS](analysis/reports/senran_dds_gap_probe.txt)
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
