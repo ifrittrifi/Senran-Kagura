@@ -15,56 +15,69 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inspect and extract archive
+      - name: Extract and sanitize archive
         shell: bash
         run: |
           set -euo pipefail
           archive="SENRAN_TERMUX_HISTORY_ARCHIVE.zip"
           test -f "$archive"
-          mkdir -p /tmp/termux_archive/extracted
-          unzip -l "$archive" > /tmp/termux_archive/zip_listing.txt
-          unzip -oq "$archive" -d /tmp/termux_archive/extracted
-          find /tmp/termux_archive/extracted -type f -printf '%P\t%s bytes\n' | sort > /tmp/termux_archive/file_inventory.txt
-          sha256sum "$archive" > /tmp/termux_archive/archive_sha256.txt
+          mkdir -p /tmp/termux_archive/raw /tmp/termux_archive/review
+          unzip -oq "$archive" -d /tmp/termux_archive/raw
           python3 - <<'PY'
           from pathlib import Path
-          root = Path("/tmp/termux_archive/extracted")
-          out = Path("/tmp/termux_archive/archive_audit.txt")
-          files = sorted(p for p in root.rglob("*") if p.is_file())
-          lines = [
-              "SENRAN KAGURA — TERMUX HISTORY ARCHIVE AUDIT",
-              "=" * 58,
-              "",
-              f"Files extracted: {len(files)}",
-              "",
-              "FILE INVENTORY",
-              "-" * 58,
+          import re, hashlib
+          src = Path("/tmp/termux_archive/raw")
+          dst = Path("/tmp/termux_archive/review")
+          dst.mkdir(parents=True, exist_ok=True)
+          secret_name = re.compile(r"(TOKEN|SECRET|PASSWORD|PASSWD|API[_-]?KEY|PRIVATE[_-]?KEY|CREDENTIAL|AUTH)", re.I)
+          assignment = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$")
+          bearer = re.compile(r"(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+")
+          url_auth = re.compile(r"(https?://)[^/@\\s]+:[^/@\\s]+@")
+          for p in src.rglob("*"):
+              if not p.is_file():
+                  continue
+              rel = p.relative_to(src)
+              out = dst / rel
+              out.parent.mkdir(parents=True, exist_ok=True)
+              raw = p.read_bytes()
+              try:
+                  text = raw.decode("utf-8-sig")
+              except UnicodeDecodeError:
+                  # Never publish binary or undecodable payloads in the review artifact.
+                  continue
+              safe = []
+              for line in text.splitlines():
+                  m = assignment.match(line)
+                  if m and secret_name.search(m.group(1)):
+                      line = m.group(1) + "=[REDACTED]"
+                  line = bearer.sub(r"\\1[REDACTED]", line)
+                  line = url_auth.sub(r"\\1[REDACTED]@", line)
+                  safe.append(line)
+              out.write_text("\\n".join(safe) + ("\\n" if text.endswith("\\n") else ""), encoding="utf-8")
+          files = sorted(p for p in dst.rglob("*") if p.is_file())
+          audit = [
+              "SENRAN KAGURA — TERMUX HISTORY ARCHIVE AUDIT (SANITIZED)",
+              "=" * 66, "",
+              f"Review files: {len(files)}",
+              "Secret-like environment assignments and common credential patterns were redacted.",
+              "Only sanitized text files are included; original archive is not re-uploaded as an artifact.",
+              "", "FILE INVENTORY", "-" * 66
           ]
           for p in files:
               data = p.read_bytes()
-              lines.append(f"{p.relative_to(root)} | {len(data)} bytes")
-              try:
-                  text = data.decode("utf-8-sig")
-              except UnicodeDecodeError:
-                  lines.append("  [non-UTF-8 content; not rendered]")
-                  continue
-              lines.append(f"  Lines: {len(text.splitlines())}")
-              # Do not expose environment values or credentials in workflow logs.
-              if p.name.lower() in {"termux_session_info.txt"}:
-                  lines.append("  [content retained in artifact for private review; not copied into audit]")
-              else:
-                  lines.append("  Preview:")
-                  lines.extend("    " + line[:300] for line in text.splitlines()[:35])
-              lines.append("")
-          out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+              audit.append(f"{p.relative_to(dst)} | {len(data)} bytes | {len(data.decode('utf-8').splitlines())} lines")
+          (dst / "archive_audit.txt").write_text("\\n".join(audit) + "\\n", encoding="utf-8")
+          Path("/tmp/termux_archive/archive_sha256.txt").write_text(
+              hashlib.sha256(Path("SENRAN_TERMUX_HISTORY_ARCHIVE.zip").read_bytes()).hexdigest() + "  SENRAN_TERMUX_HISTORY_ARCHIVE.zip\\n",
+              encoding="utf-8")
           PY
 
-      - name: Upload extracted files and audit for review
+      - name: Upload sanitized archive for review
         uses: actions/upload-artifact@v4
         with:
           name: termux-history-archive-audit
           path: |
-            /tmp/termux_archive/
-            /tmp/termux_archive/extracted/
+            /tmp/termux_archive/review/
+            /tmp/termux_archive/archive_sha256.txt
           if-no-files-found: error
           retention-days: 14
