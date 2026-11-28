@@ -6,7 +6,7 @@ Pembaruan: 2026-11-29
 
 **Tahap 2: analisis dan validasi format aset — berlangsung.**
 
-Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, serta pengarsipan dua ZIP ekspor OBJ lama di repository utama. Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
+Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Empat OBJ UV terbaru telah diekstrak dari ZIP mentah, diuji, diberi checksum, dan disimpan terpisah dalam folder diagnostik. Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
 ## Hasil terukur
 
@@ -25,12 +25,19 @@ Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi
 
 ### Arsip OBJ yang dikonsolidasikan
 
-Dua arsip ZIP dari repo CHDMAN telah berhasil disalin ke folder `obj/` pada repository ini oleh GitHub Actions. Kedua arsip lolos pengujian integritas ZIP (`unzip -t`) dan checksum SHA-256 dicatat di `obj/SHA256SUMS.txt`.
+Dua arsip OBJ terdahulu tersimpan di `obj/` bersama checksum pada `obj/SHA256SUMS.txt`.
 
-| Arsip | Ukuran | SHA-256 |
-|---|---:|---|
-| `field_bg00_block4_5_mesh_exports.zip` | 1,174,458 byte | `d059e8144635e05470cf94055a091a0b140bd298d6281a074ee968d181a9fe11` |
-| `field_model_obj_exports.zip` | 1,935,358 byte | `502ae986bd064a7a27c9c4c923a92953e1ae4e3c1d835b553ded9fcc993285ec` |
+Arsip `obj.zip` yang dikirim kemudian berisi empat OBJ UV diagnostik dan satu laporan skrip. ZIP lolos `unzip -t`; kelima file penting diekstrak ke `obj/uv_diagnostics/`. Checksum SHA-256 masing-masing file tercatat di `obj/uv_diagnostics/SHA256SUMS.txt`. Setelah verifikasi, ZIP mentah `obj.zip` dihapus dari root repository untuk menghindari duplikasi.
+
+| File | Ukuran |
+|---|---:|
+| `block4_uv0_signed.obj` | 3,882,235 byte |
+| `block4_uv1.obj` | 3,992,311 byte |
+| `block5_uv0_signed.obj` | 5,607,966 byte |
+| `block5_uv1.obj` | 5,605,805 byte |
+| `senran_uv_diagnostic_export_report.txt` | 920 byte |
+
+SHA-256 ZIP mentah sebelum dihapus: `1ac568e03c3b9afee6044f9a6b6235c14b686669e81eefe942b4aa71b01a7115`. Daftar isi ZIP dicatat di `analysis/reports/incoming_obj_archive_inventory.md`.
 
 ### Diagnostik UV terbaru
 
@@ -48,7 +55,7 @@ Skrip `senran_uv_diagnostic_export.py` berhasil dijalankan pada `bg00.cat` dan m
 | Indeks maksimum | 28,391 | 33,290 |
 | Indeks di luar rentang | 0 | 0 |
 
-Empat OBJ diagnostik berhasil dibuat dan dikumpulkan secara lokal di `~/SENRAN_COMPLETION/UV/` bersama laporan skrip dan log terminal lengkap (sekitar 19 MB). Interpretasi UV1 uint16 di +0x18, UV0 int16 di +0x14, dan normal int8 di +0x0C masih hipotesis. Keempat OBJ diagnostik tersebut belum diunggah ke repository.
+Interpretasi UV1 uint16 di +0x18, UV0 int16 di +0x14, dan normal int8 di +0x0C masih hipotesis.
 
 ### Atribut vertex
 
@@ -75,7 +82,7 @@ Kandidat layout record 28 byte:
 
 - OBJ Block 4: 28,392 vertex dan 24,336 face.
 - OBJ Block 5: 33,291 vertex dan 46,032 face.
-- Dua arsip OBJ kini tersimpan di folder `obj/`; checksum dan validasi ZIP tersedia.
+- Arsip OBJ lama dan empat OBJ UV diagnostik tersimpan dalam struktur `obj/`.
 - Inventaris GameData: 6,231 CAT (~16.36 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN.
 - Tidak ditemukannya ekstensi GXT/DDS/TMD terpisah tidak membuktikan format tersebut tidak tertanam dalam CAT.
 
@@ -90,12 +97,6 @@ Kandidat layout record 28 byte:
 7. Tetapkan runtime/engine dan implementasikan renderer, input, audio, filesystem, serta resource management.
 8. Integrasikan aset dan sistem gameplay.
 9. Build NRO, uji boot/menu, uji pemuatan level, lalu uji gameplay.
-
-## Data tambahan yang belum tersedia di repository
-
-- Empat OBJ UV diagnostik, laporan skrip `senran_uv_diagnostic_export_report.txt`, dan `uv_diagnostic_full.txt` telah dikumpulkan di `~/SENRAN_COMPLETION/UV/` (listing lokal: total sekitar 19 MB).
-- Artefak tersebut belum diunggah; hasil ukur dicatat dalam laporan teknis.
-- Dump hex mentah lengkap untuk rentang yang pernah diperiksa belum tersedia; cuplikan yang ada tidak boleh diperluas dengan byte perkiraan.
 
 ## Batas interpretasi
 
