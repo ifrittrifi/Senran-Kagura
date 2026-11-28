@@ -109,3 +109,8 @@ Laporan fingerprint memeriksa 106 rentang tanpa read error dan menemukan 25 kelo
 
 
 Laporan rerun: [senran_field_skipped_dds_gap_audit_rgb24.txt](../analysis/reports/senran_field_skipped_dds_gap_audit_rgb24.txt).
+
+
+## Temuan pola ukuran 96 gap besar
+
+Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× estimasi payload kandidat BC1 sebelumnya (82 × 163.840 byte, 9 × 655.360 byte, dan 1 × 218.520 byte). Empat lainnya mendekati rasio tersebut. Pola ini menjadi petunjuk investigasi, bukan bukti bahwa setiap gap terdiri dari lima tekstur atau salinan payload. Prioritas aktif berikutnya adalah menguji subrentang dan fingerprint, sambil mempertahankan label BERLANGSUNG kuning cerah untuk pekerjaan yang belum selesai. Detail: [analisis pola ukuran](../analysis/reports/senran_field_gap_size_pattern_analysis.md).
