@@ -93,7 +93,7 @@ Ekstensi terpisah GXT, DDS, dan TMD tidak ditemukan pada pemindaian tersebut. Da
 
 ## Artefak geometri
 
-Arsip field_bg00_block4_5_obj_exports.zip berisi:
+Arsip `obj/archives/bg00_block4_5_mesh_exports.zip` berisi:
 - block4.obj — 1,470,709 byte; 28,392 vertex; 24,336 face.
 - block5.obj — 2,062,632 byte; 33,291 vertex; 46,032 face.
 - senran_block4_5_export_report.txt.
