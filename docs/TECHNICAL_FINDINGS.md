@@ -120,6 +120,24 @@ Rincian seluruh 36 kelompok gap identik lintas CAT, termasuk SHA-256, ukuran, of
 
 Analisis offset gap identik menunjukkan 7 kelompok bg71/bg_int_C dan 4 kelompok bg72/bg_int_D memiliki offset kandidat DDS sebelum/sesudah yang sama persis. Pasangan lain memperlihatkan delta offset tetap atau beberapa klaster delta. Detailnya: [analisis keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md). Temuan ini belum membuktikan payload DDS atau seluruh CAT identik.
 
+## Perbandingan header dan payload DDS lintas pasangan CAT
+
+Laporan lokal read-only untuk lima pasangan tambahan tersedia di [senran_cat_pair_dds_compare_secondary.txt](../analysis/reports/senran_cat_pair_dds_compare_secondary.txt). Seluruh 10 file CAT dipindai tanpa error; semua kandidat yang dihitung sebagai payload valid berada dalam batas dan format yang didukung scanner.
+
+| Pasangan | Kandidat | Payload identik yang terselaraskan | Rincian |
+|---|---:|---:|---|
+| bg11 ↔ bg73 | 79 ↔ 82 | 79 | Dua blok urutan (33 dan 46); tiga kandidat tambahan muncul di bg73 di antara blok. |
+| bg51 ↔ bg67 | 103 ↔ 103 | 103 | Header, fingerprint payload, dan gap sesudah kandidat cocok 103/103 pada ordinal yang sama. |
+| bg52 ↔ bg68 | 90 ↔ 90 | 90 | Header, fingerprint payload, dan gap sesudah kandidat cocok 90/90 pada ordinal yang sama. |
+| bg69 ↔ bg_int_A | 71 ↔ 74 | 55 | Kecocokan tersebar pada 14 blok urutan; jumlah kandidat berbeda dan banyak perbedaan ukuran/mipmap. |
+| bg70 ↔ bg_int_B | 159 ↔ 149 | 100 | Kecocokan tersebar pada 14 blok urutan; terdapat sisipan, penghapusan, dan penggantian. |
+
+Temuan paling kuat adalah bg51/bg67 dan bg52/bg68: seluruh header, payload, serta gap setelah payload identik secara ordinal. bg11/bg73 berbagi semua 79 payload dari file pertama dalam dua blok berurutan, sementara bg73 memiliki tiga kandidat tambahan di tengah urutan. bg69/bg_int_A dan bg70/bg_int_B hanya berbagi subset payload yang terselaraskan; keduanya harus diperlakukan sebagai varian dengan komposisi berbeda sampai pemetaan material menjelaskan perbedaannya. Hash payload yang sama membuktikan byte payload yang dihitung identik, bukan identitas keseluruhan CAT atau kesetaraan fungsi material.
+
+Untuk bg69/bg_int_A, beberapa kandidat dengan dimensi sama memiliki panjang mip chain berbeda (contohnya 512×512 dengan 10 mip pada bg69 dan kandidat tidak berpadanan pada bg_int_A; sejumlah 1024×1024/2048×2048 juga berbeda mip/payload). Untuk bg70/bg_int_B, laporan memperlihatkan rentang sisipan/penghapusan yang cukup besar. Ini alasan tambahan untuk tidak menyamakan kedua pasangan parsial sebagai salinan identik.
+
+Tidak ada DDS diekstrak dan file CAT sumber tidak diubah. Perbandingan hanya mencakup BC1–BC5 dan DX10 BC7 yang didukung scanner; format yang tidak didukung atau kandidat yang gagal validasi batas tidak boleh dianggap telah dibandingkan.
+
 ## Sampel atribut Block 3
 
 Laporan [senran_block3_check_v2.txt](../analysis/reports/senran_block3_check_v2.txt) memetakan kandidat awal vertex Block 3 pada `0x17E1C0` sampai `0x24F200`, dengan 30,576 record. Uji stride menunjukkan 28 byte paling konsisten dengan XYZ dan bounds yang diukur. Laporan [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt) memeriksa record 28 byte tersebut:
