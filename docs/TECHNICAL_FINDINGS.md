@@ -237,3 +237,9 @@ Perbandingan read-only tiga pasangan keluarga bg57 selesai pada empat CAT tanpa 
 | bg57 ↔ bg58 | 57 ↔ 41 | 56 ↔ 40 | 30 |
 
 Ketiga pasangan memiliki jumlah kandidat berbeda dan kecocokan payload tersebar dalam beberapa blok urutan; perbandingan ordinal penuh dilewati. Ini menunjukkan reuse subset tekstur/payload dalam keluarga, bukan duplikasi CAT secara utuh. Beberapa kandidat tambahan, hilang, atau berbeda dimensi/mipmap terlihat pada rentang mismatch. Kandidat berformat RGB/other 24 bpp ditandai tidak valid untuk perhitungan payload scanner dan tidak ikut dihitung sebagai payload identik. Hasil ini hanya membuktikan byte payload yang berhasil di-hash identik pada pasangan yang terselaraskan; belum menunjukkan fungsi material, hubungan ke objek tertentu, atau bahwa aset tersebut adalah kostum/karakter. Tidak ada payload diekstrak dan file CAT sumber tidak diubah.
+
+## Audit rinci gap DDS yang sebelumnya dilewati
+
+Skrip [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) ditambahkan untuk memeriksa ulang setiap transisi kandidat DDS berurutan di seluruh `GameData/Model/Field`. Skrip mengelompokkan kasus menjadi format/resource belum didukung, payload terhitung melintasi header kandidat berikutnya, dan gap melebihi batas ukuran pemeriksaan. Untuk format yang belum didukung, akhir payload tidak diketahui; rentang yang dicatat hanya wilayah unresolved dari akhir header sampai kandidat berikutnya dan tidak boleh disebut gap metadata.
+
+Perhitungan payload pada audit rinci mencakup BC1, BC2, BC3, BC4, BC5, serta DX10 BC7 untuk satu elemen Texture2D. Ini lebih luas daripada pemindai material awal yang menghitung BC1, BC3, dan DX10 BC7 saja, sehingga jumlah kasus yang diklasifikasikan ulang dapat berbeda dari angka 117 terdahulu. Skrip hanya melaporkan struktur dan offset; tidak mengekstrak DDS dan tidak mengubah CAT. Laporan aktual menunggu dijalankan pada direktori Field lokal.
