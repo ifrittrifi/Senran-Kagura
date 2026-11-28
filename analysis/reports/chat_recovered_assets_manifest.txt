@@ -1,157 +1,90 @@
-MANIFEST PEMULIHAN ARTEFAK CHAT - SENRAN KAGURA
+MANIFEST ARTEFAK TERPULIHKAN — SENRAN KAGURA
 ============================================================
 
-A. ARTEFAK MODEL 3D / MESH
+Tujuan: satu catatan kanonis tentang aset yang dipulihkan. Status lama
+yang sudah dikoreksi tidak diulang sebagai entri terpisah.
 
-1. field_model_obj_exports.zip
-   Status: dipulihkan di CHDMAN dan dinamai ulang berdasarkan kategori.
-   Path aktif: field_model_obj_exports.zip
-   Ukuran: 1,935,358 byte
-   Blob SHA: 5460676871312885f029875a0efe022abbc2b950
-   Asal: obj.zip pada riwayat Git CHDMAN.
-   Pemulihan commit: 62e81f3faadf140f4a6e19d805699d60af8c3b7e
-   Penataan nama commit: cb65a0d69fec807efb8247630077942f5c888a25
-   Kategori didasarkan pada klarifikasi pengguna bahwa obj.zip berisi model 3D.
-   Isi internal ZIP belum diekstrak/diverifikasi ulang pada sesi ini.
+A. ZIP / MODEL 3D
 
-2. field_bg00_block4_5_mesh_exports.zip
-   Status: tersedia di CHDMAN dan dinamai ulang berdasarkan blok yang dianalisis.
-   Path aktif: field_bg00_block4_5_mesh_exports.zip
-   Ukuran: 1,174,458 byte
-   Blob SHA: 66aa6ac3b96fa061db0e05325cb1cf33a498f199
-   Nama sebelumnya: block4_5.zip
-   Kategori didasarkan pada workflow export-block4-5 dan analisis Block 4/5.
-   Isi internal ZIP belum diekstrak/diverifikasi ulang pada sesi ini.
+1. field_bg00_block4_5_obj_exports.zip
+   Asal: Library percakapan; sebelumnya bernama senran_block4_5_extracted.zip.
+   Isi terverifikasi:
+   - block4.obj — 1,470,709 byte; 28,392 vertex; 24,336 face.
+     SHA-256: 9467c80b1c4fdadc5cce18c125b42bdfc977f2273aef0cfa96488455037d6e6b
+   - block5.obj — 2,062,632 byte; 33,291 vertex; 46,032 face.
+     SHA-256: d53cd6d58bf008777dc1cb6e34f21cb1909cf089de7e011611f32901241f21e4
+   - senran_block4_5_export_report.txt — 441 byte.
+   Catatan: ZIP tersimpan di Library sebagai /field_bg00_block4_5_obj_exports.zip.
+   OBJ terpisah tidak semuanya berhasil disimpan di Library karena batas
+   penyimpanan; jangan menyebut block5.obj hilang.
 
-3. block4.obj
-   Status: ditemukan di Library percakapan dan berhasil dimaterialisasi.
-   Ukuran: 1,470,709 byte
-   Path runtime: /mnt/data/files/block4.obj
-   Header: SENRAN KAGURA - block4
-   Vertex: 28,392; triangle/face: 24,336.
-   Statistik cocok dengan laporan Block 4.
-   Ini artefak runtime/Library; belum diklaim tersimpan di GitHub.
+2. field_model_obj_exports.zip
+   Asal: pemulihan Git CHDMAN dari obj.zip.
+   Ukuran: 1,935,358 byte.
+   Blob SHA: 5460676871312885f029875a0efe022abbc2b950.
+   Pemulihan commit: 62e81f3faadf140f4a6e19d805699d60af8c3b7e.
+   Penataan nama commit: cb65a0d69fec807efb8247630077942f5c888a25.
+   Link: https://github.com/ifrittrifi/CHDMAN/blob/main/field_model_obj_exports.zip
+   Isi internal ZIP belum diverifikasi ulang pada audit ini.
 
-B. DATA STRUKTUR CAT / TMD / HEADER
+3. field_bg00_block4_5_mesh_exports.zip
+   Asal: CHDMAN; sebelumnya block4_5.zip.
+   Ukuran: 1,174,458 byte.
+   Blob SHA: 66aa6ac3b96fa061db0e05325cb1cf33a498f199.
+   Link: https://github.com/ifrittrifi/CHDMAN/blob/main/field_bg00_block4_5_mesh_exports.zip
+   Isi internal ZIP belum diverifikasi ulang pada audit ini.
 
-1. senran_tmd_sections.txt
-   Status: tersedia di analysis/reports/ dan memuat tabel UINT64 header,
-   cuplikan isi section, serta pemetaan untuk banyak blok.
-   Pemeriksaan ulang menemukan marker blok:
-   Field bg00.cat: Block 1-16.
-   Ada juga kelompok pemetaan lain dengan marker Block 1 dan Block 2.
-   Karena itu, pernyataan lama bahwa seluruh tabel header hilang adalah SALAH.
-   Nilai +0x28 dan +0x30 hanyalah sebagian kecil yang juga pernah dikutip chat.
-   File sumber laporan: analysis/reports/senran_tmd_sections.txt
+B. LAPORAN / DATA STRUKTUR
 
-2. chat_raw_bg00_hex_excerpt.txt
-   Status: hanya kutipan mentah chat sekitar offset 0x100.
-   Cuplikan berhenti pada data 0x120 dan tidak mewakili dump lengkap CAT.
-   Dump hexadecimal lengkap per rentang/offset masih perlu dicari bila
-   memang pernah dikirim terpisah dan belum tercakup dalam laporan TMD.
+- senran_tmd_sections.txt tersedia di analysis/reports/ dan memuat tabel
+  UINT64 header serta pemetaan section. Karena itu, klaim bahwa semua data
+  header hilang tidak benar.
+- chat_raw_bg00_hex_excerpt.txt hanya berisi cuplikan sekitar offset 0x100
+  hingga 0x120. Dump hex mentah lengkap dari chat belum ditemukan.
+- senran_gamedata_asset_inventory.txt sudah dipulihkan utuh ke
+  analysis/reports/ (2,173,573 byte); jangan lagi ditandai belum termigrasi.
+- Ringkasan inventaris dan laporan analisis lainnya tercantum di
+  chat_shared_artifact_index.txt.
 
-3. Pemetaan TMD bertahap
-   Laporan tersedia:
-   - senran_tmd_map.txt
-   - senran_tmd_map_stage2.txt
-   - senran_tmd_map_stage3.txt
-   - senran_tmd_sections.txt
+C. UV / OUTPUT DIAGNOSTIK
 
-C. DATA GEOMETRI / VERTEX / UV / TOPOLOGI
-
-Laporan tersedia:
-- senran_blocks_validation.txt
-- senran_block3_check.txt
-- senran_block3_check_v2.txt
-- senran_vertex_attributes.txt
-- senran_block4_5_vertex_probe.txt
-- senran_block4_5_topology_v2_report.txt
-- senran_component_structure_audit.txt
-
-Skrip tersedia di analysis/scripts/.
-Empat nama output OBJ diagnostik yang pernah dihasilkan:
+Empat nama output yang diperiksa oleh skrip:
 - block4_uv1.obj
 - block4_uv0_signed.obj
 - block5_uv1.obj
 - block5_uv0_signed.obj
 
-Keempat OBJ diagnostik lokal tersebut belum ditemukan sebagai file tersimpan
-di repositori. block4.obj terpisah sudah ditemukan; jangan disamakan dengan
-empat output UV diagnostik di atas.
+Riwayat Termux mencatat skrip senran_uv_diagnostic_export.py dijalankan dan
+perintah ls untuk empat nama di atas dilakukan. Pengguna menegaskan file
+tersebut belum dikirim melalui chat. Karena output ls tidak terekam, status
+lokal belum dapat dipastikan. Status repositori: belum diserahkan/diarsipkan.
 
-D. INVENTARIS GAMEDATA
+Output terminal lengkap skrip UV juga belum ditemukan. Riwayat menyimpan
+perintah, bukan stdout/stderr.
 
-senran_gamedata_asset_inventory.txt telah dipulihkan utuh ke
-analysis/reports/ (2,173,573 byte). Laporan ringkasan juga tersedia.
+D. RIWAYAT TERMUX
+
+Arsip SENRAN_TERMUX_HISTORY_ARCHIVE.zip telah diproses oleh GitHub Actions.
+Ringkasan temuan: termux_history_recovery.md.
+Arsip memuat riwayat perintah, informasi sesi, dan inventaris yang sangat
+terbatas. Snapshot tersebut bukan transkrip seluruh sesi dan bukan rekaman
+output terminal.
 
 E. KEKURANGAN YANG MASIH TERBUKTI
 
-1. block5.obj terpisah: belum ditemukan.
-2. Empat OBJ diagnostik UV: belum ditemukan sebagai file tersimpan.
-3. Dump hex mentah lengkap bg00.cat yang dikirim sebagai pesan chat:
-   konteks yang tersedia hanya menyimpan cuplikan; laporan TMD sections
-   tetap tersedia dan jangan dianggap hilang.
-4. Output terminal lengkap eksekusi UV diagnostic:
-   perintah dan konteks diketahui, tetapi seluruh output asli belum ada
-   dalam arsip yang dapat diakses.
-5. Isi internal kedua ZIP belum diperiksa ulang; nama kategori sudah
-   dirapikan berdasarkan konteks analisis, bukan klaim inspeksi isi ZIP.
-6. Artefak mame-termux-chdman.zip dan a8nx64_kontrol_leak.zip tetap
-   tidak dimigrasikan karena relevansinya belum dibuktikan.
+1. Dump hex mentah lengkap yang ditempel langsung ke chat.
+2. Output terminal lengkap eksekusi diagnostik UV.
+3. Penyerahan empat OBJ diagnostik UV ke repositori utama.
+4. Inventaris file lokal Termux yang lengkap.
 
-F. ATURAN ARSIP
+F. ATURAN
 
-- ZIP diberi nama berdasarkan kategori/target analisis, bukan nama generik.
-- Gunakan prefix field_bg00 untuk data Field bg00.cat.
-- Pertahankan identitas blob dan riwayat Git ketika mengganti nama.
-- Jangan menganggap nama ZIP membuktikan isi internal sudah diperiksa.
-- Jangan membuat ulang data mentah yang tidak ditemukan.
-- Repositori lama CHDMAN tidak dihapus.
-
+- Jangan mengarang byte, output, ukuran, atau status file.
+- Bedakan file yang belum dikirim dari file yang terbukti hilang.
+- Jangan menganggap perintah menjalankan skrip sebagai bukti output tersimpan.
+- Jangan menganggap ZIP yang namanya mirip sebagai arsip yang sama.
+- Jangan menghapus CHDMAN sebelum audit migrasi selesai.
+- File game asli tetap read-only; hindari publikasi aset proprietary.
 ============================================================
 AKHIR MANIFEST
 ============================================================
-
-
-G. PEMULIHAN TAMBAHAN DARI RIWAYAT FILE / LIBRARY CHAT (29 NOV 2026)
-====================================================================
-
-Ditemukan arsip Library percakapan bernama senran_block4_5_extracted.zip.
-File ini sebelumnya tidak masuk audit repositori GitHub, sehingga block5.obj
-salah dicatat sebagai belum ditemukan. ZIP berisi tiga file:
-- block4.obj (1,470,709 byte)
-- block5.obj (2,062,632 byte)
-- senran_block4_5_export_report.txt (441 byte)
-
-Isi ZIP telah diekstrak dan diverifikasi:
-block4.obj:
-- 28,392 vertex; 24,336 face; 1,470,709 byte.
-- SHA-256 9467c80b1c4fdadc5cce18c125b42bdfc977f2273aef0cfa96488455037d6e6b
-
-block5.obj:
-- 33,291 vertex; 46,032 face; 2,062,632 byte.
-- SHA-256 d53cd6d58bf008777dc1cb6e34f21cb1909cf089de7e011611f32901241f21e4
-- Vertex start 0x3789D0; vertex end 0x45C304; trailing bytes 252.
-
-Report menyebut Block 4 dan Block 5 sama-sama mempunyai jumlah indeks
-sesuai 3 x jumlah triangle, index_min 0, dan index_max sesuai vertex terakhir.
-
-ZIP Library telah diganti nama menjadi field_bg00_block4_5_obj_exports.zip.
-File report terpisah berhasil disimpan di Library:
-/SENRAN_KAGURA/field_bg00_block4_5_export_report.txt
-
-block5.obj telah berhasil diekstrak ke runtime /mnt/data/files/block5.obj,
-namun upload salinan OBJ terpisah ke Library gagal karena batas penyimpanan.
-File tetap tersedia di dalam ZIP Library yang telah dinamai ulang dan sebagai
-file hasil ekstraksi pada sesi kerja ini.
-
-Kekurangan yang masih perlu dicari di history chat:
-- empat file OBJ diagnostik UV (block4_uv1.obj, block4_uv0_signed.obj,
-  block5_uv1.obj, block5_uv0_signed.obj).
-- output terminal lengkap senran_uv_diagnostic_export.py.
-- dump hex mentah lengkap yang pernah ditempel melalui chat di luar
-  cuplikan/laporan TMD yang telah diarsipkan.
-
-Catatan: hasil pencarian Library ini membuktikan bahwa file Block 5 pernah
-tersimpan. Jangan lagi menandai block5.obj sebagai belum pernah ditemukan.
-====================================================================
