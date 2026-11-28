@@ -1,0 +1,105 @@
+# Temuan Teknis — SENRAN KAGURA Burst Re:Newal
+
+## Target dan cakupan
+
+Analisis berfokus pada aset versi PC, terutama GameData/Model/Field/bg00.cat. Sumber asli diperlakukan read-only.
+
+## Pemetaan bg00.cat
+
+- Ukuran file: 69,568,256 byte.
+- Block 3 base: 0x157900.
+- Block 4 base: 0x24F200; batas: 0x335100.
+- Block 5 base: 0x335100; batas: 0x45C400.
+
+Field relatif yang digunakan dalam parser awal:
+- Index start: base + u32(base + 0x70).
+- Index end: base + u32(base + 0x78).
+- Vertex start: base + u32(base + 0x90).
+- Vertex count: u32(base + 0xDC).
+- Triangle count tercatat pada u32(base + 0xCC).
+
+Field tersebut adalah hasil pemetaan awal untuk container yang diuji dan tetap perlu validasi lintas aset.
+
+## Geometri Block 4–5
+
+| Properti | Block 4 | Block 5 |
+|---|---:|---:|
+| Vertex | 28,392 | 33,291 |
+| Segitiga | 24,336 | 46,032 |
+| Indeks | 73,008 | 138,096 |
+| Vertex start | 0x272EE0 | 0x3789D0 |
+| Kandidat stride | 28 byte | 28 byte |
+
+Indeks dibaca sebagai uint16 pada pemeriksaan yang tercatat; tidak ditemukan indeks di luar rentang.
+
+## Kandidat layout vertex
+
+| Offset | Kandidat data | Keyakinan |
+|---|---|---|
+| +0x00 | XYZ float32 × 3 | Tinggi untuk ekspor geometri yang diuji |
+| +0x0C | Normal int8 × 3 | Belum dikonfirmasi |
+| +0x0F | Byte tambahan | Tidak diketahui |
+| +0x10 | RGBA uint8 × 4 | Belum dikonfirmasi |
+| +0x14 | UV0 int16 × 2 | Kandidat; perlu validasi |
+| +0x18 | UV1 uint16 × 2 | Kandidat; perlu validasi |
+
+### Hasil probe UV
+
+- Block 4: pasangan uint16 pada +0x18 menghasilkan 28,392 pasangan unik dengan rentang 0–946.
+- Block 4: pasangan uint16 pada +0x14 hanya menghasilkan 7 pasangan unik dengan rentang 0–1023.
+- Block 5: pasangan pada +0x14 menghasilkan 214 pasangan unik dan beberapa nilai mencapai 65,493; signed int16 perlu diuji.
+- Block 5: pasangan pada +0x18 menghasilkan 33,291 pasangan unik dengan rentang 0–1022.
+
+Angka unik dan rentang nilai bukan bukti final semantik UV. Visualisasi tekstur dan validasi lintas aset diperlukan.
+
+## Topologi dan komponen
+
+- Block 4: 4,056 komponen; tiap komponen terukur berisi 7 vertex dan 6 segitiga.
+- Block 5: 1,233 komponen; distribusi 959 × 21 vertex, 137 × 25 vertex, 137 × 71 vertex.
+- Tidak ditemukan zero-area triangle, repeated index dalam segitiga, atau vertex tak terpakai pada audit terdahulu.
+- Boundary edge/vertex: Block 4 24,336; Block 5 18,084.
+- Proximity Block 4 ke Block 5: 0% pada ambang <=0.001; 0.01% pada <=0.01; 7.01% pada <=0.05.
+- Proximity Block 5 ke Block 4: 0% pada <=0.001; 0.01% pada <=0.01; 9.40% pada <=0.05.
+- Kedekatan vertex bukan bukti bahwa dua blok harus digabung atau memiliki seam terbuka.
+
+## Inventaris GameData
+
+| Ekstensi | Jumlah | Ukuran tercatat |
+|---|---:|---:|
+| CAT | 6,231 | ~16.36 GiB |
+| AWB | 111 | ~1,218.624 MiB |
+| ACB | 140 | ~352.015 MiB |
+| USM | 5 | ~273.458 MiB |
+| LDS | 7 | ~44.077 MiB |
+| BIN | 3,211 | ~23.390 MiB |
+
+Ekstensi terpisah GXT, DDS, dan TMD tidak ditemukan pada pemindaian tersebut. Data tekstur atau struktur model masih mungkin tertanam di container CAT.
+
+## Artefak geometri
+
+Arsip field_bg00_block4_5_obj_exports.zip berisi:
+- block4.obj — 1,470,709 byte; 28,392 vertex; 24,336 face.
+- block5.obj — 2,062,632 byte; 33,291 vertex; 46,032 face.
+- senran_block4_5_export_report.txt.
+
+SHA-256:
+- block4.obj: 9467c80b1c4fdadc5cce18c125b42bdfc977f2273aef0cfa96488455037d6e6b
+- block5.obj: d53cd6d58bf008777dc1cb6e34f21cb1909cf089de7e011611f32901241f21e4
+
+## Hal yang belum diketahui
+
+1. Layout atribut vertex universal untuk seluruh tipe aset.
+2. Skala, orientasi, dan channel UV yang benar.
+3. Struktur material dan relasi tekstur.
+4. Format model karakter, skeleton, animasi, collision, dan level.
+5. Kompresi dan dependency antar-container.
+6. Format perantara dan runtime terbaik untuk target Switch.
+
+## Referensi laporan rinci
+
+Rincian angka dan pemeriksaan tetap disimpan pada laporan:
+- senran_tmd_map.txt, senran_tmd_map_stage2.txt, senran_tmd_map_stage3.txt, senran_tmd_sections.txt
+- senran_blocks_validation.txt, senran_block3_check.txt, senran_block3_check_v2.txt
+- senran_vertex_attributes.txt, senran_block4_5_vertex_probe.txt
+- senran_block4_5_topology_v2_report.txt, senran_component_structure_audit.txt
+- senran_gamedata_asset_inventory.txt, senran_gamedata_asset_inventory_summary.txt
