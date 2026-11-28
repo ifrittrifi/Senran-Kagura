@@ -31,11 +31,8 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 
 ## Tahap lanjutan
 
-1. Bandingkan struktur biner pada gap yang memuat daftar string sama.
-2. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.
-3. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
-4. Validasi atribut vertex dan UV lintas aset.
-5. Pemetaan model, skeleton, animasi, dan level.
+1. Jalankan audit read-only lintas CAT Field untuk mencari pola material/tekstur yang sama (skrip telah disiapkan, belum dijalankan pada folder lokal).\n2. Bandingkan struktur biner pada gap yang memuat daftar string sama.
+3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.\n4. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.\n5. Validasi atribut vertex dan UV lintas aset.\n6. Pemetaan model, skeleton, animasi, dan level.
 4. Spesifikasi format dan parser container.
 5. Ekstraksi serta konversi aset ke format runtime.
 6. Penentuan runtime/engine dan implementasi sistem dasar Switch.
