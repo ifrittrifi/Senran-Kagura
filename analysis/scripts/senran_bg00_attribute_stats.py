@@ -76,15 +76,17 @@ def main():
     ]
 
     for name, base, expected_triangles, expected_vertices in BLOCKS:
+        if base + 0xE0 > len(data):
+            raise SystemExit(f"{name}: header outside source file")
         index_start = base + u32(data, base + 0x70)
         index_end = base + u32(data, base + 0x78)
         vertex_start = base + u32(data, base + 0x90)
         vertex_count = u32(data, base + 0xDC)
         if vertex_count != expected_vertices:
             raise SystemExit(f"{name}: vertex count mismatch {vertex_count}")
-        if index_end < index_start or index_end > len(data):
+        if index_start < base or index_end < index_start or index_end > len(data):
             raise SystemExit(f"{name}: invalid index span")
-        if vertex_start + vertex_count * STRIDE > len(data):
+        if vertex_start < base or vertex_start + vertex_count * STRIDE > len(data):
             raise SystemExit(f"{name}: invalid vertex span")
         index_count = (index_end - index_start) // 2
         if (index_end - index_start) % 2 or index_count != expected_triangles * 3:
