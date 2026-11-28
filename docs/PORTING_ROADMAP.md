@@ -17,7 +17,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 | 3 | Validasi blok dan geometri awal | Selesai untuk pemeriksaan yang tercatat | Validasi Block 3; geometri Block 4–5 diekspor ke OBJ. |
 | 4 | Pemeriksaan vertex dan topologi | Selesai sebagai diagnostik awal | Kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
 | 5 | Inventaris GameData | Selesai untuk pemindaian yang tercatat | Inventaris ekstensi dan ukuran file tersedia. |
-| 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat; indeks di luar rentang 0. Interpretasi UV/normal belum final dan artefak belum disalin ke repository. |
+| 6 | Ekspor UV diagnostik Block 4–5 | Ekspor lokal berhasil; validasi format belum selesai | Empat OBJ dibuat dan telah dikumpulkan bersama laporan serta log di folder lokal pengguna (sekitar 19 MB); indeks di luar rentang 0. Aset tidak diunggah ke repository publik. Interpretasi UV/normal belum final. |
 
 ## Tahap berikutnya sampai gameplay
 
@@ -37,7 +37,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-1. Ambil dan inspeksi empat OBJ UV diagnostik yang baru dibuat; bandingkan dengan tekstur yang cocok.
+1. Hitung checksum SHA-256 dan inspeksi visual empat OBJ UV diagnostik; bandingkan dengan tekstur yang cocok.
 2. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
 3. Petakan material dan relasi tekstur pada container CAT.
 4. Identifikasi format model, skeleton, animasi, dan data level lain.
@@ -58,7 +58,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 - Format proprietary belum seluruhnya dipahami; jangan mengasumsikan layout dari satu aset berlaku universal.
 - Aset PC mungkin membutuhkan konversi endian, format tekstur, kompresi, shader, skeleton, dan animasi.
-- Aset OBJ UV lokal belum diperiksa visual dan belum diarsipkan di repository.
+- Aset OBJ UV lokal belum diperiksa visual; disimpan privat di perangkat pengguna dan tidak dimasukkan ke repository publik.
 - Ketersediaan source/runtime game yang dapat dipakai ulang belum dipastikan.
 - Build NRO saja tidak membuktikan game sudah terport; integrasi sistem dan gameplay tetap diperlukan.
 - Pengujian akhir membutuhkan perangkat Nintendo Switch yang sesuai dan lingkungan homebrew yang sah.
