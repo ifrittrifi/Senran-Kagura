@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import re
+import struct
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -186,5 +187,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import struct
     raise SystemExit(main())
