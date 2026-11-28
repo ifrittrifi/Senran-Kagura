@@ -61,6 +61,12 @@ Perintah sebelum kelompok SENRAN mencakup pekerjaan lain (misalnya pemeriksaan b
 - Jangan memasukkan environment, token, path pribadi yang tidak diperlukan, atau data game asli ke artefak publik.
 - File game asli tetap read-only.
 
+## 6. Hash arsip asal
+
+SHA-256 arsip asal dicatat dalam artefak workflow `archive_sha256.txt`.
+Artefak pemeriksaan memiliki masa simpan terbatas di GitHub Actions; laporan
+ini menjadi catatan hasil audit yang menetap di repositori.
+
 ## 7. Dua laporan inspeksi awal yang ditemukan di Library
 
 Pencarian Library tambahan menemukan dua file teks yang belum dimigrasikan
