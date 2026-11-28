@@ -69,3 +69,16 @@ F. PEMULIHAN TAMBAHAN
 - Laporan memuat ringkasan ekstensi dan daftar kandidat aset beserta
   path, ukuran, identifikasi, serta sampel 32 byte sebagaimana dibuat
   oleh skrip inventaris. Header laporan menyatakan pemeriksaan read-only.
+
+
+F. PEMULIHAN TAMBAHAN
+--------------------
+- senran_gamedata_asset_inventory.txt telah dipulihkan utuh dari blob
+  laporan yang masih tersedia di repositori CHDMAN lama.
+- Ukuran file pada Git tree: 2,173,573 byte.
+- Laporan memuat ringkasan ekstensi dan daftar kandidat aset beserta
+  path, ukuran, identifikasi, serta sampel 32 byte sebagaimana dibuat
+  oleh skrip inventaris. Header laporan menyatakan pemeriksaan read-only.
+- File besar ini tercatat di GitHub, tetapi endpoint pembaca teks
+  memberikan konten kosong karena ukuran; SHA/blob pada Git tree cocok
+  dengan blob sumber lama.
