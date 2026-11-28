@@ -6,7 +6,7 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 
 **TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Seluruh hasil OBJ disimpan bersama di `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompoknya. Ketiga ZIP dibangun dengan profil seragam `zip -X -9`, anggota ZIP berada di root tanpa folder pembungkus, dan checksum dikelola dalam satu manifest.
 
-Statistik atribut read-only telah dijalankan dan diarsipkan. Offset +0x18 merupakan kandidat UV paling konsisten pada Block 4–5 (seluruh pasangan berada dalam [0,1]); offset +0x14 dan field normal/warna masih belum terkonfirmasi. Semua interpretasi tetap memerlukan validasi visual dengan tekstur serta sampel aset lain.
+Statistik atribut read-only telah dijalankan dan diarsipkan. Pemindaian DDS pada `bg00.cat` menemukan 102 kandidat header; audit ukuran payload menunjukkan 86 dari 101 batas antarkandidat cocok persis dengan ukuran payload BC terhitung. Offset +0x18 merupakan kandidat UV paling konsisten pada Block 4–5 (seluruh pasangan berada dalam [0,1]); offset +0x14 dan field normal/warna masih belum terkonfirmasi. Semua interpretasi tetap memerlukan pemetaan material dan validasi visual dengan tekstur.
 
 Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
@@ -32,7 +32,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
 - [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic.md)
 - [Laporan statistik atribut bg00.cat](analysis/reports/bg00_attribute_stats.txt)
-- [Riset format tekstur CAT](analysis/reports/texture_format_research.md)
+- [Riset format tekstur CAT](analysis/reports/texture_format_research.md)\n- [Laporan signature DDS tertanam pada bg00.cat](analysis/reports/senran_cat_dds_signature_scan.txt)\n- [Validasi batas payload DDS](analysis/reports/senran_dds_payload_boundary_validation.md)
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
