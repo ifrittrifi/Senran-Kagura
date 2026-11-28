@@ -40,37 +40,65 @@ Hasil yang tersedia masih berupa analisis dan diagnostik aset. Parser format len
 
 ## Tahap yang telah dilalui
 
-| No. | Tahap | Label status | Deskripsi status | Hasil / bukti |
-| --- | --- | --- | --- | --- |
-| 1 | Identifikasi instalasi PC dan struktur GameData | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg)<br><hr><sub>Inventaris instalasi dan struktur GameData telah dibuat; pemeriksaan lanjutan masih berjalan.</sub> | Selesai sebagian: laporan inspeksi struktur dan inventaris GameData tersedia. |
-| 2 | Pembacaan container CAT dan pemetaan TMD | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg)<br><hr><sub>Pemetaan CAT/TMD tahap 1–3 tersedia; cakupan format belum menyeluruh.</sub> | Selesai sebagian: peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia. |
-| 3 | Validasi blok dan geometri awal | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg)<br><hr><sub>Block 3–5 telah diperiksa sebagian; validasi geometri lintas sampel masih berjalan.</sub> | Sebagian validasi berhasil: Block 3 divalidasi; geometri Block 4–5 diekspor ke OBJ. |
-| 4 | Pemeriksaan vertex dan topologi | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Pemeriksaan stride, indeks, komponen, dan topologi awal sudah terdokumentasi.</sub> | Diagnostik awal berhasil: kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia. |
-| 5 | Inventaris GameData | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Inventaris ekstensi dan ukuran GameData telah selesai dipindai.</sub> | Pemindaian berhasil; inventaris ekstensi dan ukuran file tersedia. |
-| 6 | Ekspor UV diagnostik Block 4–5 | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg)<br><hr><sub>Empat OBJ UV diagnostik sudah diekspor; interpretasi UV dan validasi format belum final.</sub> | Ekspor berhasil: empat OBJ dibuat dan indeks di luar rentang berjumlah 0; validasi format masih berlangsung. |
-| 7 | Konsolidasi arsip OBJ lama | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Arsip OBJ lama telah dikonsolidasikan, diuji, dan diberi checksum.</sub> | Selesai: dua ZIP ekspor OBJ tersimpan di `obj/archives/`, lolos uji ZIP, dan memiliki checksum SHA-256. |
-| 8 | Pengarsipan empat OBJ UV diagnostik | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Empat OBJ UV diagnostik telah diarsipkan dan diverifikasi; file lepas dibersihkan.</sub> | Selesai: empat OBJ dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus. |
-| 9 | Statistik atribut Block 4–5 | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Statistik atribut Block 4–5 tersedia; interpretasi UV masih berupa kandidat.</sub> | Diagnostik selesai: skrip read-only dijalankan; laporan `analysis/reports/bg00_attribute_stats.txt` diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final. |
-| 10 | Probe metadata pada 15 ruang tambahan DDS | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Audit 15 gap DDS selesai; identifier dan flag blend telah dicatat.</sub> | Inspeksi selesai: laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung. |
-| 11 | Audit struktur string dan byte gap DDS | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Identifier, posisi string, dan rentang byte gap telah dipetakan; semantik biner belum diketahui.</sub> | Analisis selesai: 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui. |
-
-| 12 | Pemindaian metadata material lintas CAT Field | ![SELESAI](../assets/status-selesai-teks.svg)<br><hr><sub>Pemindaian 96 CAT Field selesai tanpa error; audit metadata dan hash telah diarsipkan.</sub> | Pemindaian selesai untuk cakupan scanner: 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik. Audit lanjutan merinci 106 transisi: 96 gap besar dan 10 format/resource belum didukung. Laporan dan analisis hash diarsipkan. |
+<table>
+<thead><tr><th>No.</th><th>Tahap</th><th>Status</th><th>Hasil / bukti</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">1</td><td rowspan="2">Identifikasi instalasi PC dan struktur GameData</td><td>!<a href="../assets/status-berlangsung-kuning.svg">BERLANGSUNG</a></td><td rowspan="2">Selesai sebagian: laporan inspeksi struktur dan inventaris GameData tersedia.</td></tr>
+<tr><td>Inventaris instalasi dan struktur GameData telah dibuat; pemeriksaan lanjutan masih berjalan.</td></tr>
+<tr><td rowspan="2">2</td><td rowspan="2">Pembacaan container CAT dan pemetaan TMD</td><td>!<a href="../assets/status-berlangsung-kuning.svg">BERLANGSUNG</a></td><td rowspan="2">Selesai sebagian: peta TMD tahap 1–3, tabel section, offset dan batas blok tersedia.</td></tr>
+<tr><td>Pemetaan CAT/TMD tahap 1–3 tersedia; cakupan format belum menyeluruh.</td></tr>
+<tr><td rowspan="2">3</td><td rowspan="2">Validasi blok dan geometri awal</td><td>!<a href="../assets/status-berlangsung-kuning.svg">BERLANGSUNG</a></td><td rowspan="2">Sebagian validasi berhasil: Block 3 divalidasi; geometri Block 4–5 diekspor ke OBJ.</td></tr>
+<tr><td>Block 3–5 telah diperiksa sebagian; validasi geometri lintas sampel masih berjalan.</td></tr>
+<tr><td rowspan="2">4</td><td rowspan="2">Pemeriksaan vertex dan topologi</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Diagnostik awal berhasil: kandidat stride 28 byte, pemeriksaan indeks, seam, komponen, dan topologi tersedia.</td></tr>
+<tr><td>Pemeriksaan stride, indeks, komponen, dan topologi awal sudah terdokumentasi.</td></tr>
+<tr><td rowspan="2">5</td><td rowspan="2">Inventaris GameData</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Pemindaian berhasil; inventaris ekstensi dan ukuran file tersedia.</td></tr>
+<tr><td>Inventaris ekstensi dan ukuran GameData telah selesai dipindai.</td></tr>
+<tr><td rowspan="2">6</td><td rowspan="2">Ekspor UV diagnostik Block 4–5</td><td>!<a href="../assets/status-berlangsung-kuning.svg">BERLANGSUNG</a></td><td rowspan="2">Ekspor berhasil: empat OBJ dibuat dan indeks di luar rentang berjumlah 0; validasi format masih berlangsung.</td></tr>
+<tr><td>Empat OBJ UV diagnostik sudah diekspor; interpretasi UV dan validasi format belum final.</td></tr>
+<tr><td rowspan="2">7</td><td rowspan="2">Konsolidasi arsip OBJ lama</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Selesai: dua ZIP ekspor OBJ tersimpan di <code>obj/archives/</code>, lolos uji ZIP, dan memiliki checksum SHA-256.</td></tr>
+<tr><td>Arsip OBJ lama telah dikonsolidasikan, diuji, dan diberi checksum.</td></tr>
+<tr><td rowspan="2">8</td><td rowspan="2">Pengarsipan empat OBJ UV diagnostik</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Selesai: empat OBJ dan laporan skrip dikemas dalam <code>obj/archives/bg00_block4_5_uv_diagnostics.zip</code>; ZIP diuji, daftar isi diverifikasi, ekstraksi dibandingkan byte demi byte, SHA-256 tercatat, lalu file lepas dihapus.</td></tr>
+<tr><td>Empat OBJ UV diagnostik telah diarsipkan dan diverifikasi; file lepas dibersihkan.</td></tr>
+<tr><td rowspan="2">9</td><td rowspan="2">Statistik atribut Block 4–5</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Diagnostik selesai: skrip read-only dijalankan; laporan <code>analysis/reports/bg00_attribute_stats.txt</code> diarsipkan; offset +0x18 menjadi kandidat UV paling konsisten, sedangkan field lain belum final.</td></tr>
+<tr><td>Statistik atribut Block 4–5 tersedia; interpretasi UV masih berupa kandidat.</td></tr>
+<tr><td rowspan="2">10</td><td rowspan="2">Probe metadata pada 15 ruang tambahan DDS</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Inspeksi selesai: laporan lengkap diarsipkan; ditemukan nama material/tekstur dan flag blend ASCII di dalam gap, tanpa overlap payload terhitung.</td></tr>
+<tr><td>Audit 15 gap DDS selesai; identifier dan flag blend telah dicatat.</td></tr>
+<tr><td rowspan="2">11</td><td rowspan="2">Audit struktur string dan byte gap DDS</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Analisis selesai: 70 identifier unik dihitung; posisi string dan rentang byte non-zero dipetakan. Semantik field biner belum diketahui.</td></tr>
+<tr><td>Identifier, posisi string, dan rentang byte gap telah dipetakan; semantik biner belum diketahui.</td></tr>
+<tr><td rowspan="2">12</td><td rowspan="2">Pemindaian metadata material lintas CAT Field</td><td>!<a href="../assets/status-selesai-teks.svg">SELESAI</a></td><td rowspan="2">Pemindaian selesai untuk cakupan scanner: 96 CAT tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik. Audit lanjutan merinci 106 transisi: 96 gap besar dan 10 format/resource belum didukung. Laporan dan analisis hash diarsipkan.</td></tr>
+<tr><td>Pemindaian 96 CAT Field selesai tanpa error; audit metadata dan hash telah diarsipkan.</td></tr>
+</tbody>
+</table>
 
 ## Tahap berikutnya sampai gameplay
 
-| No. | Tahap | Label status | Deskripsi status | Kriteria selesai |
-| --- | --- | --- | --- | --- |
-| 13 | Validasi format aset lintas sampel | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg)<br><hr><sub>Analisis geometri, UV, dan DDS telah berjalan; validasi material, skeleton, animasi, dan relasi ant aset masih diperlukan.</sub> | Struktur CAT/TMD, geometri, UV, tekstur, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset. |
-| 14 | Pemetaan dan ekstraksi aset lengkap | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: siapkan pipeline ekstraksi setelah struktur format utama tervalidasi.</sub> | Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber. |
-| 15 | Konverter aset ke format runtime Switch | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: tentukan format perantara dan konversi aset untuk runtime Switch.</sub> | Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target. |
-| 16 | Pemilihan dan implementasi runtime/engine | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: pilih engine/runtime dan implementasikan subsistem inti Switch.</sub> | Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch. |
-| 17 | Integrasi aset dan sistem game | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: integrasikan aset, scene, karakter, kamera, UI, animasi, dan audio.</sub> | Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay. |
-| 18 | Build awal Nintendo Switch (.nro) | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: target build NRO yang dapat diluncurkan dan direproduksi.</sub> | Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani. |
-| 19 | Pengujian boot dan menu | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: uji startup, pemuatan data, menu, input, dan stabilitas awal.</sub> | Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal. |
-| 20 | Pengujian pemuatan level dan karakter | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: uji pemuatan level, karakter, model, tekstur, animasi, dan audio.</sub> | Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar. |
-| 21 | Pengujian gameplay | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: uji alur stage dan mekanika gameplay dari awal sampai akhir.</sub> | Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash. |
-| 22 | Optimasi dan stabilisasi | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: ukur dan optimalkan performa, memori, loading, dan stabilitas.</sub> | Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch. |
-| 23 | Uji regresi dan rilis kandidat | ![BELUM](../assets/status-belum-abuputih.svg)<br><hr><sub>Belum dimulai: jalankan regresi menyeluruh dan siapkan kandidat rilis.</sub> | Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi. |
+<table>
+<thead><tr><th>No.</th><th>Tahap</th><th>Status</th><th>Kriteria selesai</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">13</td><td rowspan="2">Validasi format aset lintas sampel</td><td>!<a href="../assets/status-berlangsung-kuning.svg">BERLANGSUNG</a></td><td rowspan="2">Struktur CAT/TMD, geometri, UV, tekstur, material, skeleton, animasi, dan referensi tekstur dipahami serta tervalidasi pada beberapa aset.</td></tr>
+<tr><td>Analisis geometri, UV, dan DDS telah berjalan; validasi material, skeleton, animasi, dan relasi ant aset masih diperlukan.</td></tr>
+<tr><td rowspan="2">14</td><td rowspan="2">Pemetaan dan ekstraksi aset lengkap</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Pipeline dapat mengekstrak model, tekstur, material, audio, UI, animasi, dan data level yang diperlukan tanpa merusak sumber.</td></tr>
+<tr><td>Belum dimulai: siapkan pipeline ekstraksi setelah struktur format utama tervalidasi.</td></tr>
+<tr><td rowspan="2">15</td><td rowspan="2">Konverter aset ke format runtime Switch</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Model, tekstur, material, skeleton, animasi, dan level dikonversi; hasil dapat dibuka dan diperiksa di tool target.</td></tr>
+<tr><td>Belum dimulai: tentukan format perantara dan konversi aset untuk runtime Switch.</td></tr>
+<tr><td rowspan="2">16</td><td rowspan="2">Pemilihan dan implementasi runtime/engine</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Arsitektur runtime ditetapkan; renderer, filesystem, input, audio, threading, dan resource lifecycle berjalan di Switch.</td></tr>
+<tr><td>Belum dimulai: pilih engine/runtime dan implementasikan subsistem inti Switch.</td></tr>
+<tr><td rowspan="2">17</td><td rowspan="2">Integrasi aset dan sistem game</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Aset hasil konversi terhubung dengan scene, karakter, kamera, UI, animasi, audio, dan sistem gameplay.</td></tr>
+<tr><td>Belum dimulai: integrasikan aset, scene, karakter, kamera, UI, animasi, dan audio.</td></tr>
+<tr><td rowspan="2">18</td><td rowspan="2">Build awal Nintendo Switch (.nro)</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Build reproducible berhasil, aplikasi dapat diluncurkan, log dan crash ditangani.</td></tr>
+<tr><td>Belum dimulai: target build NRO yang dapat diluncurkan dan direproduksi.</td></tr>
+<tr><td rowspan="2">19</td><td rowspan="2">Pengujian boot dan menu</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Game melewati startup, memuat data, menampilkan menu, menerima input, dan tidak crash pada alur awal.</td></tr>
+<tr><td>Belum dimulai: uji startup, pemuatan data, menu, input, dan stabilitas awal.</td></tr>
+<tr><td rowspan="2">20</td><td rowspan="2">Pengujian pemuatan level dan karakter</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Level target, karakter, model, tekstur, animasi, kamera, dan audio tampil serta bekerja benar.</td></tr>
+<tr><td>Belum dimulai: uji pemuatan level, karakter, model, tekstur, animasi, dan audio.</td></tr>
+<tr><td rowspan="2">21</td><td rowspan="2">Pengujian gameplay</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Pemain dapat memulai stage, bergerak, menyerang, menerima damage, menggunakan UI, menyelesaikan atau gagal stage, dan kembali ke menu tanpa crash.</td></tr>
+<tr><td>Belum dimulai: uji alur stage dan mekanika gameplay dari awal sampai akhir.</td></tr>
+<tr><td rowspan="2">22</td><td rowspan="2">Optimasi dan stabilisasi</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Frame pacing, memori, loading, shader, audio, dan stabilitas memenuhi target yang ditetapkan pada perangkat Switch.</td></tr>
+<tr><td>Belum dimulai: ukur dan optimalkan performa, memori, loading, dan stabilitas.</td></tr>
+<tr><td rowspan="2">23</td><td rowspan="2">Uji regresi dan rilis kandidat</td><td>!<a href="../assets/status-belum-abuputih.svg">BELUM</a></td><td rowspan="2">Area utama diuji ulang; bug blocker ditutup; build dan catatan kompatibilitas terdokumentasi.</td></tr>
+<tr><td>Belum dimulai: jalankan regresi menyeluruh dan siapkan kandidat rilis.</td></tr>
+</tbody>
+</table>
 
 ## Prioritas pekerjaan langsung
 
