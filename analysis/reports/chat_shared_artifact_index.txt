@@ -82,3 +82,43 @@ F. PEMULIHAN TAMBAHAN
 - File besar ini tercatat di GitHub, tetapi endpoint pembaca teks
   memberikan konten kosong karena ukuran; SHA/blob pada Git tree cocok
   dengan blob sumber lama.
+
+
+G. HASIL PEMERIKSAAN ULANG REPOSITORI
+------------------------------------
+Pemeriksaan Git tree repositori CHDMAN lama terhadap repositori
+Senran-Kagura menunjukkan seluruh 12 laporan .txt penelitian yang
+terdaftar di CHDMAN kini memiliki pasangan di analysis/reports/ pada
+repositori utama. Laporan inventaris penuh 2,173,573 byte juga sudah
+ada di repositori utama.
+
+Jumlah file laporan TXT di analysis/reports/ setelah pemulihan:
+18 file.
+
+H. MATERI YANG MASIH BELUM DAPAT DILENGKAPI
+-------------------------------------------
+1. Dump hexadecimal bg00.cat yang lengkap:
+   Hanya cuplikan yang terlihat pada konteks chat yang dapat disalin.
+2. Seluruh tabel UINT64/header:
+   Hanya nilai +0x28 dan +0x30 yang dapat dipastikan dari konteks.
+3. Output terminal lengkap saat menjalankan UV diagnostic:
+   Judul dan konteks perintah diketahui, tetapi seluruh output tidak ada.
+4. obj.zip:
+   Pernah dibagikan sebagai model 3D, tetapi tidak ada di daftar file
+   repositori CHDMAN yang diperiksa. Belum dipulihkan.
+5. block4_5.zip:
+   Ditemukan di repositori CHDMAN lama (1,174,458 byte), tetapi tidak
+   disalin ke repositori utama. Ini artefak biner/model, bukan TXT;
+   perlu pemeriksaan isi dan hak redistribusi sebelum dipublikasikan.
+6. File OBJ hasil ekspor lokal:
+   Nama output diketahui, tetapi file lokal tidak ada dalam repositori.
+7. mame-termux-chdman.zip dan a8nx64_kontrol_leak.zip:
+   Ditemukan di repositori lama, tetapi relevansinya dengan penelitian
+   SENRAN belum dibuktikan; sengaja tidak dimigrasikan.
+
+KESIMPULAN PEMERIKSAAN
+---------------------
+Seluruh laporan teks penelitian yang ditemukan di repositori lama
+sudah dipindahkan. Materi yang masih kurang terutama merupakan dump
+chat lengkap yang tidak tersedia di konteks, output terminal lokal,
+dan artefak biner/model yang memerlukan pemeriksaan terpisah.
