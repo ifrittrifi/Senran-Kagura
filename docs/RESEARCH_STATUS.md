@@ -6,7 +6,7 @@ Pembaruan: 2026-11-29
 
 **Tahap 2: analisis dan validasi format aset — berlangsung.**
 
-Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Empat OBJ UV terbaru telah diekstrak dari ZIP mentah, diuji, diberi checksum, dan disimpan terpisah dalam folder diagnostik. Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
+Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Seluruh hasil OBJ kini dikonsolidasikan menjadi tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas di folder repository. Arsip UV lolos uji integritas, daftar isi tepat, dan hasil ekstraksi dibandingkan byte demi byte sebelum file lepas dihapus. Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
 ## Hasil terukur
 
@@ -27,7 +27,7 @@ Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi
 
 Dua arsip OBJ terdahulu tersimpan di `obj/` bersama checksum pada `obj/SHA256SUMS.txt`.
 
-Arsip `obj.zip` yang dikirim kemudian berisi empat OBJ UV diagnostik dan satu laporan skrip. ZIP lolos `unzip -t`; kelima file penting diekstrak ke `obj/uv_diagnostics/`. Checksum SHA-256 masing-masing file tercatat di `obj/uv_diagnostics/SHA256SUMS.txt`. Setelah verifikasi, ZIP mentah `obj.zip` dihapus dari root repository untuk menghindari duplikasi.
+Arsip sumber `obj.zip` berisi empat OBJ UV diagnostik dan satu laporan skrip. Kelimanya kini dikemas kembali sebagai satu arsip khusus `obj/uv_diagnostics/bg00_block4_5_uv_diagnostics.zip`. Workflow memverifikasi `unzip -t`, memastikan daftar isi tepat lima file, mengekstrak ulang, membandingkan setiap file byte demi byte, dan memverifikasi SHA-256 ZIP. Setelah itu empat file `.obj` lepas dan laporan lepas dihapus dari repository. Folder hanya menyimpan ZIP, checksum, dan README penjelas.
 
 | File | Ukuran |
 |---|---:|
@@ -82,7 +82,7 @@ Kandidat layout record 28 byte:
 
 - OBJ Block 4: 28,392 vertex dan 24,336 face.
 - OBJ Block 5: 33,291 vertex dan 46,032 face.
-- Arsip OBJ lama dan empat OBJ UV diagnostik tersimpan dalam struktur `obj/`.
+- Dua arsip OBJ lama berada langsung di `obj/`; empat varian UV berada di dalam ZIP khusus pada `obj/uv_diagnostics/`. Tidak ada file `.obj` lepas di pohon repository.
 - Inventaris GameData: 6,231 CAT (~16.36 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN.
 - Tidak ditemukannya ekstensi GXT/DDS/TMD terpisah tidak membuktikan format tersebut tidak tertanam dalam CAT.
 
