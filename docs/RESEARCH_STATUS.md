@@ -156,3 +156,8 @@ Pekerjaan berikutnya adalah audit 117 gap yang belum dicakup scanner, lalu korel
 Alat baru [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) telah ditambahkan. Alat ini merinci pasangan kandidat yang tidak dapat diperiksa penuh, menyertakan alasan, offset, ukuran rentang, format, dimensi, dan mip count. Kategori utama: format/resource belum didukung, payload terhitung overlap kandidat berikutnya, dan gap melampaui batas ukuran. Rentang untuk format yang belum didukung ditandai sebagai unresolved; bukan gap metadata yang sudah terbukti.
 
 Audit baru memperluas kalkulasi payload ke BC1–BC5 dan DX10 BC7 Texture2D satu elemen. Karena cakupan format lebih luas daripada scanner material awal, total hasil klasifikasi dapat berbeda dari 117 skip sebelumnya. Hasil nyata belum tersedia sampai skrip dijalankan terhadap direktori Field lokal.
+
+
+## Hasil audit gap DDS Field
+
+Status berubah dari menunggu eksekusi menjadi **selesai dan diarsipkan**. Pemindaian mencakup 96 CAT tanpa error, 6.648 kandidat DDS tervalidasi, dan 106 transisi kandidat yang dirinci: 96 gap di atas batas inspeksi 65.536 byte, 10 format/resource belum didukung, dan 0 overlap payload. Kasus unsupported tetap unresolved karena akhir payload tidak diketahui. Laporan: [senran_field_skipped_dds_gap_audit.txt](../analysis/reports/senran_field_skipped_dds_gap_audit.txt).
