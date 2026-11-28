@@ -6,7 +6,7 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 
 **TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Seluruh hasil OBJ disimpan bersama di `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompoknya. Ketiga ZIP dibangun dengan profil seragam `zip -X -9`, anggota ZIP berada di root tanpa folder pembungkus, dan checksum dikelola dalam satu manifest.
 
-Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain. Skrip statistik atribut read-only telah ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi sebelum pemilihan format.
+Statistik atribut read-only telah dijalankan dan diarsipkan. Offset +0x18 merupakan kandidat UV paling konsisten pada Block 4–5 (seluruh pasangan berada dalam [0,1]); offset +0x14 dan field normal/warna masih belum terkonfirmasi. Semua interpretasi tetap memerlukan validasi visual dengan tekstur serta sampel aset lain.
 
 Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
@@ -31,6 +31,7 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Linimasa analisis aset](docs/RESEARCH_TIMELINE.md)
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
 - [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic_2026-11-29.md)
+- [Laporan statistik atribut bg00.cat](analysis/reports/bg00_attribute_stats_2026-11-29.txt)
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
