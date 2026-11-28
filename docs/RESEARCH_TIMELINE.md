@@ -18,6 +18,7 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal di
 | 12 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
 | 13 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
 | 14 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
+| 15 | Persiapan statistik atribut (2026-11-29) | Skrip read-only ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi Block 4–5; belum dijalankan pada CAT pengguna. |
 
 ## Interpretasi saat ini
 
