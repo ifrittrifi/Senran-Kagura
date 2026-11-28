@@ -126,6 +126,6 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Skrip [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) siap dijalankan untuk menguji lima jendela berukuran sama pada setiap gap. Sisa byte pada empat pengecualian diperiksa sebagai tail terpisah. Pembagian ini hanya alat analisis, bukan asumsi batas tekstur. Status tetap berlangsung sampai hasil aktual diperiksa.
 
 
-## Tahap aktif berikutnya: cocokkan slot gap dengan payload DDS yang tervalidasi
+## Audit pencocokan slot gap dengan payload DDS BC1 — selesai
 
-![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Skrip [senran_field_gap_bc1_payload_match_audit.py](../analysis/scripts/senran_field_gap_bc1_payload_match_audit.py) telah disiapkan. Skrip membandingkan hash slot gap 32.768 byte dengan payload DDS BC1/DXT1 256×256 satu mip yang tervalidasi batasnya di seluruh Field CAT. Belum dijalankan pada CAT lokal; hasil belum boleh disimpulkan. [Rencana dan batas interpretasi](../analysis/reports/senran_field_gap_bc1_payload_match_audit_plan.md).
+![SELESAI](../assets/status-selesai-hijau.svg) Audit lokal selesai pada 96 Field CAT tanpa error. Sebanyak 85 gap memenuhi syarat; 139 hash irisan dibandingkan dengan 82 hash payload BC1/DXT1 256×256 satu mip. Tidak ditemukan kecocokan persis. Ini menutup pengujian subset tersebut, bukan menyelesaikan identifikasi 96 gap; interpretasi gap secara keseluruhan tetap berlangsung. [Analisis hasil](../analysis/reports/senran_field_gap_bc1_payload_match_findings.md) · [laporan mentah](../analysis/reports/senran_field_gap_bc1_payload_match_audit.txt).
