@@ -12,7 +12,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 - ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) **Sedang dikerjakan** — analisis payload dan struktur 96 gap besar; menyiapkan pencocokan slot 32 KiB dengan payload DDS lintas format.
 - ![SELESAI](../assets/status-selesai-teks.svg) **Sudah diselesaikan** — inventaris GameData, ekspor geometri Block 4–5, pemeriksaan topologi awal, pengarsipan tiga ZIP OBJ, pemindaian 96 CAT Field, audit fingerprint, analisis pola ukuran, dan uji pencocokan slot dengan payload BC1 terbatas.
-- ![BELUM](../assets/status-belum-dikerjakan.svg) — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
+- ![BELUM DIKERJAKAN](../assets/status-belum-dikerjakan.svg) — konversi aset untuk runtime Switch, implementasi runtime/engine, build NRO, pengujian boot, dan gameplay.
 - ![DITUNDA](../assets/status-ditunda-putih.svg) **Ditunda** — digunakan hanya untuk pekerjaan yang secara eksplisit dihentikan sementara; saat ini belum ada tahap utama yang diberi status ini.
 - ![GAGAL](../assets/status-gagal.svg) **Gagal** — belum ada kegagalan teknis yang terkonfirmasi pada tahap utama.
 
@@ -24,7 +24,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 | ![GAGAL](../assets/status-gagal.svg) | Pengujian gagal dan hasilnya telah diverifikasi. |
 | ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) | Sedang dikerjakan atau baru selesai sebagian. |
 | ![DITUNDA](../assets/status-ditunda-putih.svg) | Pernah direncanakan/dimulai, tetapi dihentikan sementara. |
-| ![BELUM](../assets/status-belum-dikerjakan.svg) | Belum dikerjakan; tidak memakai label warna. |
+| ![BELUM DIKERJAKAN](../assets/status-belum-dikerjakan.svg) | Belum dikerjakan; tidak memakai label warna. |
 
 ### Capaian penting
 
