@@ -100,6 +100,10 @@ Analisis: [senran_field_gap_fiveway_subrange_hash_findings.md](../analysis/repor
 
 Skrip: [senran_field_gap_bc1_payload_match_audit.py](../analysis/scripts/senran_field_gap_bc1_payload_match_audit.py). Rencana: [dokumen audit](../analysis/reports/senran_field_gap_bc1_payload_match_audit_plan.md).
 
+| 35 | Persiapan pencocokan payload 32 KiB lintas format | Skrip tersedia; menunggu self-test dan pemindaian lokal | Cakupan diperluas ke BC1–BC5, DX10 BC7 Texture2D satu elemen, dan RGB24 tightly packed untuk payload tepat 32 KiB. Hanya payload dengan batas valid yang akan di-hash. Belum ada hasil aktual. |
+
+Skrip: [senran_field_gap_32k_all_format_payload_match_audit.py](../analysis/scripts/senran_field_gap_32k_all_format_payload_match_audit.py). Rencana: [senran_field_gap_32k_all_format_payload_match_plan.md](../analysis/reports/senran_field_gap_32k_all_format_payload_match_plan.md).
+
 | 34 | Eksekusi pencocokan slot gap dengan payload DDS BC1 | Selesai; laporan diarsipkan | 96 CAT dipindai tanpa error; 85 gap memenuhi syarat; 139 hash irisan dibandingkan dengan 82 hash payload BC1/DXT1 256×256 satu mip. Tidak ada kecocokan SHA-256 persis. Batas pengujian tidak mencakup format, dimensi, atau mipmap lain. |
 
 Analisis: [senran_field_gap_bc1_payload_match_findings.md](../analysis/reports/senran_field_gap_bc1_payload_match_findings.md). Laporan mentah: [senran_field_gap_bc1_payload_match_audit.txt](../analysis/reports/senran_field_gap_bc1_payload_match_audit.txt).
