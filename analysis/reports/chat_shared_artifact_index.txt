@@ -75,6 +75,8 @@ C. ARTEFAK MODEL / ZIP
    block5.obj: 33,291 vertex, 46,032 face.
    Kedua file OBJ telah diperiksa; SHA-256 dicatat di
    chat_recovered_assets_manifest.txt.
+   Salinan Library tambahan block4(1).obj dibandingkan byte-per-byte
+   dengan block4.obj dan terbukti identik; duplikat dipindahkan ke trash.
 
 Nama dan status di atas merujuk artefak yang berbeda. Jangan
 menganggap dua ZIP CHDMAN identik dengan ZIP OBJ yang ditemukan
