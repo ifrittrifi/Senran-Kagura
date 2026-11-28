@@ -40,7 +40,7 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-1. Audit 15 ruang tambahan di antara payload DDS; klasifikasikan padding, metadata, atau record CAT.
+1. Jalankan `analysis/scripts/senran_dds_gap_probe.py` untuk memeriksa byte pada 15 ruang tambahan di antara payload DDS; klasifikasikan padding, metadata, atau record CAT.
 2. Petakan metadata/material dan relasi 102 kandidat DDS ke mesh/area.
 3. Validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
