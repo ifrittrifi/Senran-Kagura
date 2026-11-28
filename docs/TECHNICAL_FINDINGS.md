@@ -264,4 +264,9 @@ Analisis laporan menemukan 82/96 gap berukuran 163.840 byte, 9/96 berukuran 655.
 
 ## Rencana hash lima subrentang untuk 96 gap
 
+## Hasil audit hash lima subrentang pada 96 gap
+
+Audit lokal berhasil memproses 96/96 gap tanpa kesalahan. Dari 480 subrentang ditemukan 169 hash unik; 119 hash tercatat berulang lintas posisi slot. Setiap posisi slot memiliki 24 kelompok hash berulang. Temuan paling menonjol: pada 12 gap di `bg70.cat`, `bg_int_B.cat`, dan `bg_int_B00.cat`, slot 4 dan 5 identik byte demi byte (SHA-256 `630e1633b57aaa77d8e45c8e266207035ecc8f22d95c0257b9760bd24499373b`). Empat tail memiliki hash unik. Ini bukti reuse byte pada irisan yang dibandingkan, bukan bukti batas tekstur/resource. Detail: [analisis fingerprint lima subrentang](../analysis/reports/senran_field_gap_fiveway_subrange_hash_findings.md) dan [laporan mentah](../analysis/reports/senran_field_gap_fiveway_subrange_hash_audit.txt).
+
+
 Skrip read-only [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) dibuat untuk membaca 96 rentang dari laporan audit RGB24 dan menghitung SHA-256 atas lima jendela berukuran sama, masing-masing sebesar estimasi payload kandidat BC1 sebelumnya. Jika ada sisa byte, sisa tersebut di-hash sebagai tail terpisah. Hash yang sama hanya membuktikan kesamaan byte pada jendela yang dibandingkan; pembagian lima bagian ini bukan batas tekstur yang sudah terbukti. Skrip belum dijalankan pada CAT milik pengguna; hasil aktual menunggu eksekusi lokal.
