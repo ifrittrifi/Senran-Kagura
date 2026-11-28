@@ -1,56 +1,60 @@
-# Catatan status penelitian
+# Catatan Status Penelitian
 
-Tanggal pembaruan dokumentasi: 2026-11-29
+Tanggal pembaruan: 2026-11-29
 
-Repositori ini menjadi lokasi utama pekerjaan penelitian dan persiapan porting SENRAN KAGURA Burst Re:Newal (PC). Skrip dan laporan teks penelitian yang berhasil dimigrasikan ditempatkan di direktori `analysis/`.
+Repositori ini menjadi lokasi utama penelitian dan persiapan porting SENRAN KAGURA Burst Re:Newal (PC). Skrip dan laporan teks yang berhasil dimigrasikan berada di `analysis/`.
 
-## Arsip dan kronologi
+## Capaian terverifikasi
 
-- `docs/CHAT_RESEARCH_ARCHIVE.md` menginventarisasi data yang pernah dikirim/dibahas melalui chat, termasuk materi yang belum berhasil dipulihkan sebagai file.
-- `docs/RESEARCH_TIMELINE.md` menyusun tahapan penelitian dari pembacaan CAT awal sampai inventaris GameData.
-- `README.md` berisi ringkasan proyek dan tautan struktur dokumentasi.
+- `GameData/Model/Field/bg00.cat` telah dianalisis sebagian; ukuran tercatat 69,568,256 byte.
+- Blok 3 mulai di `0x157900`, blok 4 di `0x24F200`, dan blok 5 di `0x335100`.
+- Blok 4: 24,336 segitiga, 28,392 vertex, dan 73,008 indeks.
+- Blok 5: 46,032 segitiga, 33,291 vertex, dan 138,096 indeks.
+- Kandidat stride vertex 28 byte; tiga float32 pertama digunakan sebagai XYZ pada ekspor OBJ.
+- Pemeriksaan indeks sebelumnya tidak menemukan indeks di luar rentang.
+- Audit komponen/topologi dan pengamatan visual telah dicatat; hasil diagnostik tidak otomatis membuktikan mesh rusak atau harus disambung.
+- Inventaris GameData penuh `senran_gamedata_asset_inventory.txt` sudah dipulihkan ke `analysis/reports/` (2,173,573 byte), bersama ringkasannya.
+- ZIP Library `field_bg00_block4_5_obj_exports.zip` berisi block4.obj, block5.obj, dan laporan ekspor. Kedua OBJ telah diverifikasi.
+- Riwayat Termux berhasil diperiksa melalui GitHub Actions. Ringkasan pemulihan ada di `analysis/reports/termux_history_recovery.md`.
 
-## Capaian teknis yang tercatat
+## Status UV dan materi mentah
 
-- `GameData/Model/Field/bg00.cat` dianalisis sebagian.
-- Ukuran file tercatat 69,568,256 byte.
-- Blok 3 dimulai pada `0x157900`; blok 4 pada `0x24F200`; blok 5 pada `0x335100`.
-- Blok 4: 24,336 segitiga dan 28,392 vertex.
-- Blok 5: 46,032 segitiga dan 33,291 vertex.
-- Kandidat stride vertex 28 byte; XYZ pada offset +0x00 terbaca sebagai tiga float32.
-- Indeks blok 4 dan 5 diperiksa sebagai kandidat uint16 dan tidak ditemukan indeks di luar rentang pada pemeriksaan terdahulu.
-- Audit komponen menunjukkan banyak komponen geometri terpisah; ini tidak otomatis berarti mesh rusak.
-- Inventaris GameData mencatat 6,231 CAT, 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN.
+- Skrip `senran_uv_diagnostic_export.py` diunduh dan dijalankan menurut riwayat Termux.
+- Empat nama output yang diperiksa: `block4_uv1.obj`, `block4_uv0_signed.obj`, `block5_uv1.obj`, dan `block5_uv0_signed.obj`. Pengguna menegaskan file tersebut belum dikirim melalui chat. Output perintah `ls` tidak terekam, sehingga keberadaan lokalnya belum dapat dipastikan. Status: belum diserahkan/diarsipkan di repo.
+- Output terminal lengkap UV belum ditemukan; history menyimpan perintah, bukan stdout/stderr.
+- Dump hex mentah lengkap yang ditempel melalui chat belum tersedia utuh. Cuplikan yang tersedia tetap disimpan di `chat_raw_bg00_hex_excerpt.txt`.
+- `senran_tmd_sections.txt` tetap tersedia dan memuat tabel header serta pemetaan section. Jangan menyatakan seluruh data header hilang hanya karena dump mentah chat tidak lengkap.
 
 ## Batasan interpretasi
 
-- Kandidat layout vertex 28 byte belum sepenuhnya dikonfirmasi.
-- Penamaan field seperti normal, warna, UV0, dan UV1 masih perlu validasi lintas aset.
-- Hasil proximity dan component audit tidak boleh dianggap bukti pasti adanya sambungan atau kerusakan mesh.
-- Tidak ditemukannya ekstensi GXT/DDS/TMD terpisah tidak membuktikan data tersebut tidak tertanam dalam container.
-- Belum ada klaim bahwa hasil penelitian ini sudah menjadi port yang dapat dijalankan di Nintendo Switch.
+- Layout vertex 28 byte masih kandidat yang perlu validasi lintas aset.
+- Penamaan field normal, warna, UV0, dan UV1 belum seluruhnya dikonfirmasi.
+- Proximity dan component audit bersifat diagnostik, bukan bukti otomatis adanya seam/celah.
+- Tidak ditemukannya ekstensi GXT/DDS/TMD terpisah tidak membuktikan data tersebut tidak tertanam di CAT.
+- Belum ada klaim bahwa hasil penelitian sudah menjadi port yang dapat dijalankan di Nintendo Switch.
 
-## Materi yang belum lengkap di repositori
+## Dokumentasi kanonis
 
-- Dump hexadecimal mentah lengkap dari chat.
-- `obj.zip` dan `block4_5.zip` yang pernah dibagikan.
-- Output OBJ hasil ekspor lokal.
-- Laporan penuh `senran_gamedata_asset_inventory.txt` sekitar 2.1 MB; skrip pembuatnya dan ringkasan telah dimigrasikan.
-- Isi lampiran atau pesan lama yang tidak lagi tersedia untuk diverifikasi.
+- `docs/CHAT_RESEARCH_ARCHIVE.md`: materi yang dibagikan/dibahas dalam chat.
+- `docs/RESEARCH_TIMELINE.md`: urutan tahapan penelitian.
+- `analysis/reports/chat_shared_artifact_index.txt`: indeks artefak tanpa entri duplikat.
+- `analysis/reports/chat_recovered_assets_manifest.txt`: manifest pemulihan aset.
+- `analysis/reports/termux_history_recovery.md`: temuan baru dari riwayat Termux.
+- `README.md`: pengantar proyek dan tautan dokumentasi.
+
+## Tahap berikutnya
+
+1. Bila empat OBJ UV masih ada di perangkat, salin ke lokasi arsip dan sertakan daftar ukuran serta SHA-256.
+2. Bila output terminal UV masih dapat direproduksi, simpan ulang stdout/stderr dengan `tee`.
+3. Ekspor ulang dump hex yang diperlukan dari file sumber read-only dengan rentang offset yang eksplisit; bedakan hasil ekspor baru dari kutipan chat lama.
+4. Lanjutkan validasi UV/material/tekstur lintas beberapa aset sebelum membuat konverter.
+5. Audit migrasi ZIP CHDMAN secara terpisah; jangan hapus repositori lama sebelum verifikasi selesai.
 
 ## Kebijakan data
 
 1. File game asli tetap read-only.
-2. Jangan commit file game asli, dump CAT lengkap, tekstur proprietary, atau arsip aset yang tidak memiliki izin redistribusi.
-3. Simpan skrip, laporan teks, dokumentasi, dan output diagnostik yang dibuat sendiri.
-4. Labeli interpretasi format yang belum pasti sebagai hipotesis.
-5. Catat input, perintah, dan hasil agar pemeriksaan dapat diulang.
-6. Jangan menghapus repositori lama sampai audit dan verifikasi migrasi selesai.
-
-## Tahap teknis berikutnya
-
-1. Jalankan inventaris khusus `GameData/Model/Field/`.
-2. Pilih CAT lingkungan yang paling relevan untuk dianalisis.
-3. Petakan struktur container, tabel model, material, dan referensi tekstur.
-4. Validasi interpretasi vertex/UV melalui beberapa aset dan visualisasi.
-5. Setelah format aset lebih jelas, rancang jalur konversi untuk porting.
+2. Jangan commit file game asli, dump CAT penuh, tekstur proprietary, atau arsip aset tanpa izin redistribusi.
+3. Simpan skrip dan laporan diagnostik buatan sendiri.
+4. Tandai interpretasi format yang belum pasti sebagai hipotesis.
+5. Catat input, perintah, dan output secara terpisah.
+6. Jangan memasukkan environment, token, atau kredensial ke repositori maupun artefak Actions publik.
