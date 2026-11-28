@@ -30,7 +30,9 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 
 Rincian seluruh kelompok hash lintas CAT dicatat dalam [audit reuse metadata](../analysis/reports/senran_field_material_reuse_audit.md).
 
-| 23 | Analisis keselarasan offset metadata lintas CAT | Selesai | 7 gap bg71/bg_int_C dan 4 gap bg72/bg_int_D memiliki offset kandidat DDS sebelum/sesudah yang sama persis; pasangan lain menunjukkan delta tetap/berkelompok. Script pembanding header/payload ditambahkan; eksekusi lokal belum dilakukan. |\n\n## Interpretasi saat ini
+| 23 | Analisis keselarasan offset metadata lintas CAT | Selesai | 7 gap bg71/bg_int_C dan 4 gap bg72/bg_int_D memiliki offset kandidat DDS sebelum/sesudah yang sama persis; pasangan lain menunjukkan delta tetap/berkelompok. Script pembanding header/payload ditambahkan; eksekusi lokal belum dilakukan. |
+
+## Interpretasi saat ini
 
 Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. Pemindaian `bg00.cat` menemukan 102 kandidat DDS; 86 dari 101 batas antarkandidat cocok persis dengan ukuran payload terhitung. Pemindaian 96 CAT Field berikutnya menemukan 6.648 kandidat DDS dan 497 gap ber-identifier. Lima belas ruang tambahan kini terbukti memuat metadata nama material/tekstur dan flag blend; struktur field serta relasi material/mesh ke kandidat DDS masih perlu dipetakan. Audit struktur menemukan 70 identifier unik dan pola string berulang pada beberapa gap. Interpretasi UV dan normal masih hipotesis; pencocokan tekstur dan inspeksi visual belum dilakukan.
 
