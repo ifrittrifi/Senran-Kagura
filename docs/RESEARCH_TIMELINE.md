@@ -12,15 +12,16 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Tanggal di
 | 6 | Ekspor geometri Block 4–5 | block4.obj dan block5.obj berhasil dibuat; vertex dan face dihitung. |
 | 7 | Probe atribut vertex | Kandidat stride 28 byte dan kandidat field XYZ, normal, warna, UV. |
 | 8 | Diagnostik UV awal | Probe nilai UV pada offset +0x14 dan +0x18 dilakukan. |
-| 9 | Ekspor empat varian UV OBJ (2026-11-29) | Skrip berhasil membuat empat OBJ; indeks di luar rentang: 0 pada kedua blok. Pengguna mengumpulkan empat OBJ, laporan skrip, dan log terminal lengkap ke folder lokal. |
-| 10 | Pengarsipan arsip OBJ (2026-11-29) | Dua ZIP ekspor OBJ dipindahkan dari CHDMAN ke folder `obj/` pada repo utama; ZIP lolos uji integritas dan SHA-256 tercatat. |
-| 11 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
-| 12 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
-| 13 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
+| 9 | Ekspor empat varian UV OBJ (2026-11-29) | Skrip berhasil membuat empat OBJ; indeks di luar rentang: 0 pada kedua blok. |
+| 10 | Pengarsipan arsip OBJ lama | Dua ZIP ekspor OBJ dipindahkan dari CHDMAN ke folder `obj/`; ZIP lolos uji integritas dan SHA-256 tercatat. |
+| 11 | Pengarsipan diagnostik UV (2026-11-29) | Empat OBJ dan laporan skrip diekstrak dari `obj.zip` ke `obj/uv_diagnostics/`; checksum dibuat; ZIP mentah dihapus setelah verifikasi. |
+| 12 | Pemeriksaan seam dan topologi | Boundary, komponen, indeks, dan proximity diperiksa. |
+| 13 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
+| 14 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
 
 ## Interpretasi saat ini
 
-Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan dua arsip OBJ lama pada repository utama. Skrip diagnostik menyatakan sumber CAT tidak dimodifikasi. Interpretasi UV dan normal masih hipotesis; inspeksi visual dengan tekstur dan validasi lintas aset belum dilakukan. Tahap ini belum cukup untuk membuat konverter aset final karena material, tekstur, skeleton, animasi, dan variasi format antar-container belum dipetakan menyeluruh.
+Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan arsip OBJ terpilih. File ZIP mentah tidak dipertahankan setelah isi penting diekstrak dan diverifikasi. Interpretasi UV dan normal masih hipotesis; inspeksi visual dengan tekstur dan validasi lintas aset belum dilakukan.
 
 ## Tahap lanjutan
 
