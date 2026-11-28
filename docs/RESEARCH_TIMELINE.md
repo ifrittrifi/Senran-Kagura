@@ -28,6 +28,8 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 
 | 22 | Pemindaian metadata material lintas CAT Field | Selesai untuk cakupan scanner saat ini | 96 CAT dipindai tanpa error; 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap dilewati karena batas dukungan/overlap/ukuran. 48 kelompok hash gap berulang, 36 lintas file. Laporan lengkap diarsipkan. |
 
+Rincian seluruh kelompok hash lintas CAT dicatat dalam [audit reuse metadata](../analysis/reports/senran_field_material_reuse_audit.md).
+
 ## Interpretasi saat ini
 
 Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. Pemindaian `bg00.cat` menemukan 102 kandidat DDS; 86 dari 101 batas antarkandidat cocok persis dengan ukuran payload terhitung. Pemindaian 96 CAT Field berikutnya menemukan 6.648 kandidat DDS dan 497 gap ber-identifier. Lima belas ruang tambahan kini terbukti memuat metadata nama material/tekstur dan flag blend; struktur field serta relasi material/mesh ke kandidat DDS masih perlu dipetakan. Audit struktur menemukan 70 identifier unik dan pola string berulang pada beberapa gap. Interpretasi UV dan normal masih hipotesis; pencocokan tekstur dan inspeksi visual belum dilakukan.
