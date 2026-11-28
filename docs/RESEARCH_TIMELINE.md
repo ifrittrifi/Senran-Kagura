@@ -34,6 +34,8 @@ Rincian seluruh kelompok hash lintas CAT dicatat dalam [audit reuse metadata](..
 | 24 | Perbandingan header dan payload DDS pasangan prioritas | Selesai untuk dua pasangan | bg71/bg_int_C: 128/128 header, fingerprint payload, dan gap identik pada urutan sama. bg72/bg_int_D: 130/130 untuk ketiganya. Semua payload kandidat yang diuji valid terhadap batas/format didukung; bukan bukti seluruh CAT identik. Laporan diarsipkan. |
 | 25 | Perbandingan header/payload lima pasangan CAT tambahan | Selesai tanpa error | bg51/bg67 cocok 103/103 dan bg52/bg68 cocok 90/90 pada header/payload/gap; bg11/bg73 cocok 79 payload dalam dua blok; bg69/bg_int_A cocok 55 payload; bg70/bg_int_B cocok 100 payload. Laporan diarsipkan; keluarga bg57 menjadi target berikutnya. |
 
+Laporan lengkap perbandingan lima pasangan tambahan: [senran_cat_pair_dds_compare_secondary.txt](../analysis/reports/senran_cat_pair_dds_compare_secondary.txt).
+
 ## Interpretasi saat ini
 
 Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeriksaan awal atribut/topologi, pembuatan empat varian UV diagnostik, dan pengarsipan seluruh keluaran OBJ sebagai ZIP terpisah per kelompok. Pemindaian `bg00.cat` menemukan 102 kandidat DDS; 86 dari 101 batas antarkandidat cocok persis dengan ukuran payload terhitung. Pemindaian 96 CAT Field berikutnya menemukan 6.648 kandidat DDS dan 497 gap ber-identifier. Lima belas ruang tambahan kini terbukti memuat metadata nama material/tekstur dan flag blend; struktur field serta relasi material/mesh ke kandidat DDS masih perlu dipetakan. Audit struktur menemukan 70 identifier unik dan pola string berulang pada beberapa gap. Interpretasi UV dan normal masih hipotesis; pencocokan tekstur dan inspeksi visual belum dilakukan.
