@@ -171,3 +171,8 @@ Laporan fingerprint aktual memproses 106 rentang tanpa read error dan menemukan 
 ## Hasil rerun audit RGB24
 
 Rerun terhadap 96 CAT Field selesai tanpa error. Dari 6.648 kandidat DDS tervalidasi, tersisa 96 transisi yang semuanya memiliki payload end terhitung dan gap di atas batas inspeksi 65.536 byte. Kategori unsupported turun dari 10 menjadi 0 setelah dukungan RGB24; overlap tetap 0. Laporan: [senran_field_skipped_dds_gap_audit_rgb24.txt](../analysis/reports/senran_field_skipped_dds_gap_audit_rgb24.txt). Laporan lama tetap disimpan sebagai jejak audit historis. 96 gap belum boleh dianggap metadata atau tekstur tanpa analisis lanjutan.
+
+
+## Pola ukuran gap besar
+
+Analisis lanjutan atas 96 gap menemukan 92/96 berukuran tepat 5× estimasi payload kandidat BC1 sebelumnya: 82 gap 163.840 byte, 9 gap 655.360 byte, dan 1 gap 218.520 byte. Empat gap lainnya sedikit lebih besar dari rasio 5×. Ini mempersempit prioritas pemeriksaan, tetapi belum membuktikan struktur atau jenis data di dalam gap. Tahap aktif: pecah rentang berukuran dominan menjadi lima subrentang untuk uji hash, lalu periksa empat pengecualian. [Laporan pola ukuran](../analysis/reports/senran_field_gap_size_pattern_analysis.md).
