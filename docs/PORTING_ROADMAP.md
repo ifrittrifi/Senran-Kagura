@@ -87,7 +87,11 @@ Tiga pasangan bg57 telah diuji tanpa error pada empat CAT. Hasilnya: bg57/bg57_0
 
 ## Prioritas analisis setelah keluarga bg57
 
-1. Audit 117 gap yang dilewati scanner karena format belum didukung, overlap, atau batas ukuran.
+1. Jalankan [audit rinci gap DDS yang dilewati](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) pada seluruh folder Field; klasifikasikan ulang 117 kasus lama dengan dukungan payload BC1–BC5 dan DX10 BC7 Texture2D satu elemen.
 2. Korelasikan identifier material dengan payload DDS dan mesh/area.
 3. Perluas pemeriksaan format tekstur yang belum didukung dan validasi mipmap.
 4. Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field tidak boleh dianggap bukti reuse kostum karakter.
+
+## Alat audit gap DDS yang dilewati
+
+Skrip [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_skipped_dds_gap_audit.py) kini tersedia untuk menghasilkan daftar rinci kasus yang sebelumnya dilewati scanner Field. Skrip mengelompokkan format/resource yang belum didukung, overlap hasil hitung terhadap kandidat berikutnya, dan gap di atas batas ukuran. Pada format tak didukung, batas akhir payload tidak diketahui sehingga laporan hanya menyebut rentang unresolved. Pemindaian lokal belum dijalankan; angka dan klasifikasi baru harus diambil dari report hasil eksekusi, bukan diasumsikan sama dengan 117.
