@@ -1,0 +1,32 @@
+ARSIP KUTIPAN DUMP HEXADECIMAL DARI CHAT
+SENRAN KAGURA Burst Re:Newal
+============================================================
+
+SUMBER
+------
+Pesan chat pengguna pada sesi awal analisis CAT.
+
+FILE YANG DIBAHAS
+-----------------
+GameData/Model/Field/bg00.cat
+
+KUTIPAN YANG MASIH TERSEDIA DALAM KONTEKS
+-----------------------------------------
+===== GameData/Model/Field/bg00.cat =====
+
+--- Offset 0x100 ---
+00000100: 00 00 00 00 05 00 00 00 00 00 00 00 00 01 00 00
+00000110: 00 00 00 00 00 01 00 00 00 00 eb 00 00 13 eb 00
+00000120: 00 94
+
+BATASAN
+-------
+Kutipan berhenti pada byte yang terlihat di atas. Dalam konteks yang
+tersedia, pesan berlanjut dengan data yang tidak seluruhnya tersimpan.
+Tidak ada byte lanjutan yang ditambahkan atau ditebak.
+
+STATUS
+------
+Ini adalah arsip kutipan yang tersedia, bukan dump lengkap bg00.cat.
+Untuk memulihkan dump lengkap diperlukan pesan asli atau file teks
+hasil ekspor dari perangkat pengguna.
