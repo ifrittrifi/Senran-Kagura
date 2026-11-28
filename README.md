@@ -4,7 +4,7 @@ Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:N
 
 ## Status saat ini
 
-**TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Seluruh hasil OBJ di repository disimpan sebagai arsip ZIP terpisah sesuai kelompoknya; tidak ada file `.obj` lepas di folder `obj/`. Setiap arsip memiliki checksum SHA-256.
+**TAHAP ANALISIS DAN VALIDASI FORMAT ASET.** Struktur awal container `GameData/Model/Field/bg00.cat`, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Seluruh hasil OBJ di repository disimpan sebagai arsip ZIP terpisah sesuai kelompoknya; tidak ada file `.obj` lepas di folder `obj/archives/`. Setiap arsip memiliki checksum SHA-256.
 
 Interpretasi UV dan normal masih hipotesis dan memerlukan validasi visual dengan tekstur serta sampel aset lain. Skrip statistik atribut read-only telah ditambahkan untuk mengukur distribusi kandidat UV, normal, warna, dan posisi sebelum pemilihan format.
 
@@ -18,8 +18,8 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - Block 5: 33,291 vertex, 46,032 segitiga, 138,096 indeks.
 - Kandidat stride vertex: 28 byte; tiga nilai float32 pertama digunakan sebagai posisi XYZ.
 - Pemeriksaan indeks uint16 tidak menemukan indeks di luar rentang pada Block 4–5.
-- Arsip ekspor OBJ lama berada di `obj/field_bg00_block4_5_mesh_exports.zip` dan `obj/field_model_obj_exports.zip`.
-- Empat OBJ diagnostik UV dan laporan skrip dikemas dalam `obj/uv_diagnostics/bg00_block4_5_uv_diagnostics.zip`; checksum ZIP tersedia di folder yang sama.
+- Arsip ekspor OBJ lama berada di `obj/archives/bg00_block4_5_mesh_exports.zip` dan `obj/archives/field_model_obj_exports.zip`.
+- Empat OBJ diagnostik UV dan laporan skrip dikemas dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip`; checksum ZIP tersedia di folder yang sama.
 - File ZIP mentah `obj.zip` telah dihapus setelah lima file penting berhasil diekstrak, diverifikasi, dan diarsipkan.
 - Offset +0x18 sebagai UV1 uint16, +0x14 sebagai UV0 int16, dan +0x0C sebagai normal int8 masih interpretasi uji, bukan spesifikasi final.
 - Layout material, tekstur, skeleton, dan animasi belum seluruhnya tervalidasi.
