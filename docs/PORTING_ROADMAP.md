@@ -89,7 +89,7 @@ Tiga pasangan bg57 telah diuji tanpa error pada empat CAT. Hasilnya: bg57/bg57_0
 ## Prioritas analisis setelah keluarga bg57
 
 1. ![SELESAI](../assets/status-selesai.svg) Audit rinci sudah dijalankan dan diarsipkan; hasil aktualnya 106 transisi: 96 gap di atas batas 65.536 byte, 10 format/resource belum didukung, dan 0 overlap.
-2. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Teliti gap besar dan format/resource yang belum didukung; jangan menganggap rentang unresolved sebagai metadata.
+2. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Validasi ulang hitungan RGB24 pada 10 kasus yang sebelumnya unsupported, lalu teliti 96 gap besar; jangan menganggap gap besar sebagai metadata.
 3. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Korelasikan identifier material dengan payload DDS dan mesh/area serta perluas validasi format/mipmap.
 4. ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Lanjutkan ke direktori model karakter/kostum setelah inventaris path dan format tersedia. Hasil Field bukan bukti reuse kostum karakter.
 
@@ -100,4 +100,9 @@ Skrip [senran_field_skipped_dds_gap_audit.py](../analysis/scripts/senran_field_s
 
 ## Status audit gap DDS Field
 
-Tahap audit rinci kini selesai dijalankan dan hasilnya diarsipkan: 96 CAT, 6.648 kandidat DDS tervalidasi, 106 transisi dirinci (96 gap melebihi batas 65.536 byte; 10 format/resource belum didukung; 0 overlap). Jangan menganggap gap besar sebagai metadata atau rentang unsupported sebagai gap karena akhir payload belum diketahui. Laporan: [senran_field_skipped_dds_gap_audit.txt](../analysis/reports/senran_field_skipped_dds_gap_audit.txt). Langkah berikutnya adalah menelaah gap besar dengan batas/aturan payload yang lebih sesuai dan mengidentifikasi format yang belum didukung tanpa mengekstrak atau mengubah CAT asli.
+Audit fingerprint menemukan bahwa 10 kasus unsupported memiliki ukuran yang cocok persis dengan payload RGB24 packed. Skrip audit telah diperbarui untuk menghitung format ini; hasil rerun belum diverifikasi. 96 gap besar tetap menjadi pekerjaan aktif. Laporan fingerprint: [senran_field_gap_byte_fingerprint_audit.txt](../analysis/reports/senran_field_gap_byte_fingerprint_audit.txt).
+
+
+## Temuan fingerprint dan fokus audit berikutnya
+
+Laporan fingerprint memeriksa 106 rentang tanpa read error dan menemukan 25 kelompok hash berulang. Sepuluh kasus unsupported sebelumnya cocok persis dengan payload RGB24 packed berdasarkan dimensi/mip: empat × 768 byte, empat × 196.608 byte, dan dua × 1.044.480 byte. Skrip audit diperbarui untuk mendukung RGB24; klasifikasi final menunggu rerun. Fokus aktif berikutnya adalah 96 gap besar yang tersisa. Detail: [laporan fingerprint](../analysis/reports/senran_field_gap_byte_fingerprint_audit.txt) dan [analisis](../analysis/reports/senran_field_gap_byte_fingerprint_findings.md).
