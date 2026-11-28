@@ -143,3 +143,16 @@ I. PEMULIHAN ARTEFAK TAMBAHAN
 
 File ZIP belum disalin secara biner ke repositori Senran-Kagura.
 Manifest rinci ada di chat_recovered_assets_manifest.txt.
+
+
+J. STATUS TERBARU PEMULIHAN OBJ.ZIP
+-----------------------------------
+obj.zip berhasil direstore ke branch main repositori CHDMAN dari blob
+Git yang masih tersedia dalam riwayat. Commit pemulihan:
+62e81f3faadf140f4a6e19d805699d60af8c3b7e
+
+Tautan aktif:
+https://github.com/ifrittrifi/CHDMAN/blob/main/obj.zip
+
+Ukuran: 1,935,358 byte. Blob SHA tetap sama:
+5460676871312885f029875a0efe022abbc2b950.
