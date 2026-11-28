@@ -74,3 +74,8 @@ Laporan: [senran_field_skipped_dds_gap_audit.txt](../analysis/reports/senran_fie
 | 28 | Fingerprint rentang unresolved DDS Field | Selesai; laporan diarsipkan | 106 rentang diproses tanpa read error; ditemukan 25 kelompok hash berulang. Sepuluh kasus unsupported cocok persis dengan panjang payload RGB24 packed (4×768, 4×196.608, 2×1.044.480 byte). Skrip audit diperbarui; rerun klasifikasi menunggu. 96 gap besar masih perlu identifikasi. |
 
 Laporan: [senran_field_gap_byte_fingerprint_audit.txt](../analysis/reports/senran_field_gap_byte_fingerprint_audit.txt). Analisis: [senran_field_gap_byte_fingerprint_findings.md](../analysis/reports/senran_field_gap_byte_fingerprint_findings.md).
+
+
+| 29 | Rerun audit gap DDS dengan dukungan RGB24 | Selesai; laporan diarsipkan | Pemindaian 96 CAT tanpa error, 6.648 kandidat DDS tervalidasi. Hasil: 96 gap di atas 65.536 byte, 0 unsupported, 0 overlap. Sepuluh kasus sebelumnya unsupported berhasil diklasifikasikan melalui kalkulasi RGB24; 96 gap besar tetap perlu diteliti. |
+
+Laporan: [senran_field_skipped_dds_gap_audit_rgb24.txt](../analysis/reports/senran_field_skipped_dds_gap_audit_rgb24.txt).
