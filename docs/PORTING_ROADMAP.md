@@ -6,7 +6,7 @@ Dokumen ini menjadi urutan kerja utama dari analisis aset sampai pengujian gamep
 
 **Posisi sekarang: Tahap 2 — analisis dan validasi format aset, masih berlangsung.**
 
-Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, dan pengarsipan telah dilakukan. Seluruh hasil OBJ disimpan dalam satu folder `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpisah. Ketiga ZIP dibangun ulang dengan profil seragam `zip -X -9`, seluruh anggota berada di root ZIP, dan hasil ekstraksi dibandingkan byte demi byte. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
+Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan topologi, inventaris GameData, pembuatan empat varian OBJ UV diagnostik, pengarsipan, audit gap DDS bg00, dan pemindaian metadata material lintas 96 CAT Field telah dilakukan. Seluruh hasil OBJ disimpan dalam satu folder `obj/archives/` sebagai tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpisah. Ketiga ZIP dibangun ulang dengan profil seragam `zip -X -9`, seluruh anggota berada di root ZIP, dan hasil ekstraksi dibandingkan byte demi byte. Parser format lengkap, konversi aset siap-runtime, implementasi runtime Switch, build NRO, dan gameplay belum dibuktikan.
 
 ## Tahap yang telah dilalui
 
@@ -42,10 +42,10 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 ## Prioritas pekerjaan langsung
 
 1. Jalankan pemindaian read-only lintas CAT pada `GameData/Model/Field` untuk menemukan pola metadata material serupa.
-2. Bandingkan struktur biner gap yang memiliki daftar string sama dan validasi kandidat offset/ukuran.
-3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan DDS serta mesh terkait.
-3. Validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
-4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
+2. Korelasikan gap identik lintas CAT dengan kandidat DDS sebelum/sesudahnya; prioritaskan pasangan bg11/bg73, bg51/bg67, bg52/bg68, keluarga bg57, dan pasangan bg_int_*.
+3. Audit 117 gap yang dilewati scanner karena format tidak didukung, overlap, atau batas ukuran; perluas dukungan hanya setelah validasi payload.
+4. Cari tabel material/model dan korelasikan identifier dengan DDS serta mesh terkait; validasi kandidat DX10 (`dxgi_format=98`) dan format/mipmap yang belum pasti.
+5. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
 5. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
 6. Identifikasi format model, skeleton, animasi, dan data level lain.
 7. Buat spesifikasi container dan parser yang dapat diuji ulang.
@@ -69,3 +69,8 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 - Ketersediaan source/runtime game yang dapat dipakai ulang belum dipastikan.
 - Build NRO saja tidak membuktikan game sudah terport; integrasi sistem dan gameplay tetap diperlukan.
 - Pengujian akhir membutuhkan perangkat Nintendo Switch yang sesuai dan lingkungan homebrew yang sah.
+
+
+## Hasil lintas CAT Field terbaru
+
+Pemindaian lokal read-only mencakup 96/96 CAT tanpa error, menghasilkan 6.648 kandidat DDS tervalidasi, 497 gap ber-identifier, 3.078 identifier unik, dan 117 gap yang dilewati karena batas dukungan format/overlap/ukuran. Laporan lengkap berada di [senran_field_material_texture_audit.txt](../analysis/reports/senran_field_material_texture_audit.txt). Audit hash menghasilkan 431 hash unik untuk 497 gap; 48 kelompok hash berulang, 36 di antaranya lintas file. Ini memperkuat hipotesis metadata/material yang digunakan ulang, tetapi belum memetakan nama ke DDS atau mesh. Tahap selanjutnya adalah perbandingan struktur DDS dan CAT pada kelompok identik, kemudian penanganan 117 gap yang belum diperiksa.
