@@ -1,56 +1,43 @@
-# SENRAN KAGURA Burst Re:Newal — Porting Research
+# SENRAN KAGURA Burst Re:Newal — Nintendo Switch Port
 
-Repositori utama untuk mengumpulkan skrip, laporan, dan hasil reverse-engineering aset SENRAN KAGURA Burst Re:Newal (PC) sebagai dasar pekerjaan porting.
+Proyek reverse-engineering aset dan pengembangan port **SENRAN KAGURA Burst Re:Newal versi PC** untuk Nintendo Switch.
 
-## Struktur
+## Status saat ini
 
-- `analysis/scripts/` — skrip diagnostik, inventaris, dan ekspor. Skrip analisis membaca aset sumber secara read-only, termasuk `senran_bg00_known_hex_export.py` untuk mengekspor ulang rentang hex yang pernah diperiksa.
-- `analysis/reports/` — laporan inventaris, pemetaan blok/TMD, pemeriksaan vertex, UV, topologi, dan struktur komponen.
-- `docs/` — status penelitian, linimasa, dan arsip data yang pernah dibagikan melalui chat.
+**TAHAP ANALISIS ASET.** Struktur awal container GameData/Model/Field/bg00.cat, geometri Block 3–5, kandidat atribut vertex, topologi, dan inventaris GameData telah diperiksa. Hasilnya menjadi dasar untuk membangun parser dan pipeline konversi aset. **Belum ada build Nintendo Switch atau pengujian gameplay yang terverifikasi.**
 
-## Dokumentasi utama
+## Temuan teknis utama
 
-- [Arsip penelitian dari percakapan](docs/CHAT_RESEARCH_ARCHIVE.md) — data, tautan, hasil pengujian, dan materi chat yang belum lengkap.
-- [Linimasa penelitian](docs/RESEARCH_TIMELINE.md) — urutan tahapan penelitian dari pembacaan CAT hingga inventaris GameData.
-- [Status penelitian](docs/RESEARCH_STATUS.md) — capaian, batasan interpretasi, dan pekerjaan berikutnya.
-- [Indeks artefak chat](analysis/reports/chat_shared_artifact_index.txt) — daftar kanonis artefak dan status pemulihan.
-- [Pemulihan riwayat Termux](analysis/reports/termux_history_recovery.md) — temuan audit riwayat perintah melalui GitHub Actions.
+- bg00.cat: 69,568,256 byte.
+- Block 3 mulai pada 0x157900; Block 4 pada 0x24F200; Block 5 pada 0x335100.
+- Block 4: 28,392 vertex, 24,336 face, 73,008 indeks.
+- Block 5: 33,291 vertex, 46,032 face, 138,096 indeks.
+- Kandidat stride vertex: 28 byte; tiga nilai float32 pertama digunakan sebagai posisi XYZ.
+- Indeks Block 4–5 telah diperiksa sebagai uint16 dan tidak ditemukan indeks di luar rentang pada pemeriksaan yang tercatat.
+- Layout normal, warna, UV, material, dan tekstur belum seluruhnya tervalidasi.
+- OBJ Block 4 dan Block 5 tersedia di arsip field_bg00_block4_5_obj_exports.zip; SHA-256 tercatat dalam laporan teknis.
 
-## Ringkasan teknis saat ini
+## Dokumentasi inti
 
-### Container dan geometri
+- [Status teknis](docs/RESEARCH_STATUS.md)
+- [Urutan progress dan roadmap sampai gameplay](docs/PORTING_ROADMAP.md)
+- [Linimasa analisis aset](docs/RESEARCH_TIMELINE.md)
+- [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
 
-- `GameData/Model/Field/bg00.cat` telah dianalisis sebagian.
-- Ukuran file tercatat: 69,568,256 byte.
-- Blok 3 dimulai pada offset `0x157900`; blok 4 pada `0x24F200`; blok 5 pada `0x335100`.
-- Blok 4: 24,336 segitiga dan 28,392 vertex.
-- Blok 5: 46,032 segitiga dan 33,291 vertex.
-- Kandidat stride vertex: 28 byte. XYZ pada offset +0x00 terbaca sebagai float32.
-- Interpretasi atribut setelah XYZ (normal, warna, UV) masih berupa hipotesis dan belum menjadi spesifikasi final.
+## Struktur repositori
 
-### Atribut dan topologi
+- analysis/scripts/ — parser, pemeriksaan struktur, inventaris, dan ekspor diagnostik.
+- analysis/reports/ — hasil pengukuran, pemetaan container, geometri, atribut vertex, topologi, dan inventaris.
+- docs/ — status, temuan teknis, linimasa, dan roadmap porting.
 
-- Indeks geometri blok 4 dan 5 telah diperiksa sebagai uint16; jumlah indeks sesuai jumlah segitiga dan tidak ditemukan indeks di luar rentang pada pemeriksaan sebelumnya.
-- Skrip ekspor OBJ diagnostik UV telah dijalankan menurut riwayat Termux; empat output UV belum diserahkan ke repositori utama dan keberadaan lokalnya belum dapat dipastikan dari output riwayat.
-- Audit topologi menunjukkan banyak komponen geometri terpisah; hal ini tidak otomatis berarti aset rusak.
-- Uji kedekatan antarblok hanya bersifat diagnostik. Jarak titik saja tidak cukup untuk menyimpulkan bahwa dua blok harus tersambung.
+## Prinsip teknis
 
-### Inventaris GameData
+1. File game sumber diperlakukan read-only.
+2. Jangan mengunggah executable, container game penuh, tekstur, audio, atau aset proprietary tanpa hak redistribusi.
+3. Pisahkan hasil terukur dari hipotesis format.
+4. Setiap konverter harus memiliki validasi input-output dan pengujian terhadap aset nyata.
+5. Status tahap hanya dinaikkan setelah hasilnya dapat diuji dan direproduksi.
 
-Inventaris sebelumnya mencatat sekitar 6.231 file CAT (sekitar 16.7 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN. Ekstensi file saja tidak membuktikan bahwa data tekstur atau model tidak ada; data dapat tertanam di dalam container CAT.
+## Batas status
 
-## Prinsip kerja
-
-1. File game asli tetap read-only.
-2. Jangan commit file game asli, dump CAT lengkap, tekstur proprietary, atau arsip aset yang tidak memiliki izin redistribusi.
-3. Simpan skrip, laporan teks, dokumentasi, dan hasil diagnostik yang dibuat sendiri.
-4. Labeli interpretasi format yang belum pasti sebagai hipotesis.
-5. Catat input, perintah, dan hasil agar pemeriksaan dapat diulang.
-
-## Status porting
-
-Pekerjaan yang terdokumentasi saat ini masih pada tahap analisis dan pemetaan aset. Belum ada klaim bahwa game sudah berhasil berjalan sebagai port Nintendo Switch.
-
-## Migrasi dari CHDMAN
-
-Skrip dan laporan teks penelitian SENRAN dari repositori kerja CHDMAN dipindahkan ke direktori `analysis/`. Arsip ZIP dan file biner tidak disalin otomatis karena perlu ditinjau relevansi, isi, dan hak redistribusinya.
+Repositori saat ini berisi hasil analisis dan alat pemeriksaan aset. Belum tersedia implementasi runtime port, build NRO, atau hasil uji game berjalan di Nintendo Switch.
