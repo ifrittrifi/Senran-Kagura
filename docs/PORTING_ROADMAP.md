@@ -39,9 +39,8 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-1. Jalankan `analysis/scripts/senran_bg00_attribute_stats.py` pada `bg00.cat`; arsipkan output statistik yang dihasilkan.
-2. Inspeksi visual empat OBJ UV diagnostik; bandingkan dengan tekstur yang cocok.
-3. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
+1. Inspeksi visual empat OBJ UV diagnostik dan bandingkan dengan tekstur yang cocok.
+2. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
 3. Petakan material dan relasi tekstur pada container CAT.
 4. Identifikasi format model, skeleton, animasi, dan data level lain.
 5. Buat spesifikasi container dan parser yang dapat diuji ulang.
