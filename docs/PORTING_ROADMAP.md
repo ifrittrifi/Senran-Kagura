@@ -41,8 +41,9 @@ Analisis awal container, pemetaan blok, ekspor geometri Block 4–5, pemeriksaan
 
 ## Prioritas pekerjaan langsung
 
-1. Bandingkan struktur biner gap yang memiliki daftar string sama dan validasi kandidat offset/ukuran.
-2. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan DDS serta mesh terkait.
+1. Jalankan pemindaian read-only lintas CAT pada `GameData/Model/Field` untuk menemukan pola metadata material serupa.
+2. Bandingkan struktur biner gap yang memiliki daftar string sama dan validasi kandidat offset/ukuran.
+3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan DDS serta mesh terkait.
 3. Validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
 4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
 5. Validasi atribut vertex dan UV lintas aset, bukan hanya Block 4–5.
