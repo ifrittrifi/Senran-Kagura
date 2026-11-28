@@ -1,0 +1,5 @@
+# Field Terrain — Pengamatan Visual
+
+Area geometri yang diperiksa merupakan medan perbukitan, bukan bidang datar. Pengamatan visual menyatakan bagian geometri yang dibandingkan tampak menyatu dengan baik.
+
+Catatan ini merupakan pengamatan visual, bukan hasil pengukuran otomatis dan bukan bukti bahwa semua seam pada seluruh mesh telah tervalidasi.
