@@ -186,3 +186,8 @@ Hasil aktual sudah diterima: 96/96 gap diproses tanpa error, 480 subrentang di-h
 
 
 Skrip [senran_field_gap_fiveway_subrange_hash_audit.py](../analysis/scripts/senran_field_gap_fiveway_subrange_hash_audit.py) telah disiapkan. Skrip membaca offset dari laporan audit RGB24, memvalidasi panjang dan batas file, lalu menghitung SHA-256 lima jendela per gap serta tail bila ada. Belum ada klaim hasil karena skrip belum dijalankan pada data CAT lokal. Setelah laporan hasil diterima, bandingkan hash berdasarkan posisi slot, lintas gap, dan dalam gap yang sama.
+
+
+### Audit pencocokan subrentang dengan payload DDS BC1 — menunggu eksekusi
+
+Skrip read-only telah disiapkan untuk mencocokkan setiap slot 32.768 byte pada gap lima bagian dengan payload DDS BC1/DXT1 256×256 satu mip yang tervalidasi pada semua Field CAT. Belum ada hasil pencocokan aktual. Status tetap berlangsung sampai self-test dan pemindaian lokal selesai. [Skrip](../analysis/scripts/senran_field_gap_bc1_payload_match_audit.py) · [rencana audit](../analysis/reports/senran_field_gap_bc1_payload_match_audit_plan.md).
