@@ -59,3 +59,7 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 
 Lihat [roadmap lengkap sampai gameplay](PORTING_ROADMAP.md).
 
+| 26 | Perbandingan header/payload DDS keluarga bg57 | Selesai tanpa error | Tiga pasangan pada empat CAT: bg57/bg57_00 memiliki 48 payload identik terselaraskan; bg57/bg57_01 memiliki 23; bg57/bg58 memiliki 30. Semua hasil menunjukkan reuse parsial dengan kandidat/urutan berbeda, bukan duplikasi CAT penuh. Laporan diarsipkan. |
+
+Laporan lengkap: [senran_cat_pair_dds_compare_bg57_family.txt](../analysis/reports/senran_cat_pair_dds_compare_bg57_family.txt).
+
