@@ -19,7 +19,7 @@ Mencari sumber tekstur yang dapat dipasangkan dengan ekspor geometri Block 4–5
 
 ## Alat diagnostik yang ditambahkan
 
-`analysis/scripts/senran_cat_dds_signature_scan.py` adalah pemindai read-only untuk satu file CAT. Pemindai mencari signature `DDS `, memvalidasi ukuran header DDS dan dimensi, lalu melaporkan offset, FourCC, dimensi, mip count, dan metadata DX10 bila tersedia. Sumber CAT tidak diubah dan tidak ada tekstur yang diekstrak.
+`analysis/scripts/senran_cat_dds_signature_scan.py` adalah pemindai read-only untuk satu file CAT. Pemindai mencari signature `DDS `, memvalidasi ukuran header DDS dan dimensi, lalu melaporkan offset, FourCC, dimensi, mip count, dan metadata DX10 bila tersedia. Sumber CAT tidak diubah dan tidak ada tekstur yang diekstrak. Skrip lolos pemeriksaan sintaks Python dan uji sintetis yang menempatkan signature tepat melintasi batas chunk 4 MiB; pengujian ini memvalidasi mekanisme pemindaian, bukan isi CAT game.
 
 Jalankan pada `bg00.cat` terlebih dahulu. Jika tidak ditemukan header DDS valid, langkah berikutnya adalah menjalankan inventaris khusus folder `GameData/Model/Field` untuk memilih CAT tekstur yang relevan, lalu mengulangi pemindaian pada sampel yang tepat.
 
