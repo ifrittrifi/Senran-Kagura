@@ -32,7 +32,9 @@ Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang 
 - [Temuan teknis dan batasan format](docs/TECHNICAL_FINDINGS.md)
 - [Laporan diagnostik UV bg00.cat](analysis/reports/bg00_uv_diagnostic.md)
 - [Laporan statistik atribut bg00.cat](analysis/reports/bg00_attribute_stats.txt)
-- [Riset format tekstur CAT](analysis/reports/texture_format_research.md)\n- [Laporan signature DDS tertanam pada bg00.cat](analysis/reports/senran_cat_dds_signature_scan.txt)\n- [Validasi batas payload DDS](analysis/reports/senran_dds_payload_boundary_validation.md)
+- [Riset format tekstur CAT](analysis/reports/texture_format_research.md)
+- [Laporan signature DDS tertanam pada bg00.cat](analysis/reports/senran_cat_dds_signature_scan.txt)
+- [Validasi batas payload DDS](analysis/reports/senran_dds_payload_boundary_validation.md)
 - [Inventaris arsip OBJ yang diterima](analysis/reports/incoming_obj_archive_inventory.md)
 - [Arsip OBJ](obj/archives/)
 
