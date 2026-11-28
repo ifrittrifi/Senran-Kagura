@@ -118,6 +118,8 @@ Implikasi analisis: kelompok CAT dengan gap identik menjadi prioritas untuk diba
 
 Rincian seluruh 36 kelompok gap identik lintas CAT, termasuk SHA-256, ukuran, offset kandidat DDS sebelum/sesudah, dan identifier: [audit reuse metadata lintas CAT](../analysis/reports/senran_field_material_reuse_audit.md).
 
+Analisis offset gap identik menunjukkan 7 kelompok bg71/bg_int_C dan 4 kelompok bg72/bg_int_D memiliki offset kandidat DDS sebelum/sesudah yang sama persis. Pasangan lain memperlihatkan delta offset tetap atau beberapa klaster delta. Detailnya: [analisis keselarasan offset](../analysis/reports/senran_cat_pair_offset_alignment.md). Temuan ini belum membuktikan payload DDS atau seluruh CAT identik.
+
 ## Sampel atribut Block 3
 
 Laporan [senran_block3_check_v2.txt](../analysis/reports/senran_block3_check_v2.txt) memetakan kandidat awal vertex Block 3 pada `0x17E1C0` sampai `0x24F200`, dengan 30,576 record. Uji stride menunjukkan 28 byte paling konsisten dengan XYZ dan bounds yang diukur. Laporan [senran_vertex_attributes.txt](../analysis/reports/senran_vertex_attributes.txt) memeriksa record 28 byte tersebut:
