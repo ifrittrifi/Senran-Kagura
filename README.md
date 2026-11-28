@@ -10,6 +10,10 @@ Statistik atribut read-only telah dijalankan dan diarsipkan. Pemindaian DDS pada
 
 Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
+## Legenda status roadmap
+
+![SELESAI](assets/status-selesai.svg) Berhasil sesuai cakupan yang tercatat · ![GAGAL](assets/status-gagal.svg) Gagal berdasarkan hasil uji · ![BERLANGSUNG](assets/status-berlangsung-kuning.svg) Sedang dikerjakan · ![DITUNDA](assets/status-ditunda.svg) Dihentikan sementara atas keputusan/prioritas. **Belum dimulai** ditampilkan tanpa label. Semua label menggunakan teks berwarna dengan border putih tebal.
+
 ## Temuan teknis utama
 
 - `bg00.cat`: 69,568,256 byte.
