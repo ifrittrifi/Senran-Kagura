@@ -596,7 +596,11 @@ static int loadCatInto(const std::string& path, Scene& sc) {
     auto getTex = [&](size_t gi, int ti) -> GLuint {
         if (gi >= groups.size() || ti < 0) return 0;
         auto& g = groups[gi];
-        if ((size_t)ti < g.names.size()) {
+        // Field models bind their own pack's texture: tmd0 texture table entry i (+0x78, 12 B:
+        // u32 name CRC (table 0x14060FCC0, init = strlen), u16 index) = own texture group entry i
+        // for every field model checked; the exe only swaps textures for characters (explicit
+        // name lists, 0x140130A60). So the larger-copy substitution below is characters only.
+        if ((size_t)ti < g.names.size() && path.find("/Field/") == std::string::npos) {
             auto it = sc.bestByName.find(g.names[ti]);
             uint64_t own = sc.pixelsAt[texKey(path, (int)gi, ti)];
             if (it != sc.bestByName.end() && it->second.pixels > own &&
@@ -1707,7 +1711,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("Senran-Switch 0.8.6 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.7 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
