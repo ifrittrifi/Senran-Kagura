@@ -1767,7 +1767,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("Senran-Switch 0.8.8 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.9 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);

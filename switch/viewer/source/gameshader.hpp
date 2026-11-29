@@ -7,7 +7,7 @@
 //  - material tag normalisation 0x1402BB540: 4th char '2'->'0', '3'->'1'; BDS->BGS, FRD->FRR
 //  - runtime vertex mask 0x1402BAAB0 from the tmd0 file mask
 //  - input layout bits 0..11 (table 0x140747400) -> fixed attribute locations below
-//  - cbuffer slots: b0 Constants, b1 Bones, b2 Shadow, b4 Param, b5 Color (16-byte registers)
+//  - cbuffer slots: b0 Constants, b1 Bones, b2 Shadow, b3 Outline, b4 Param, b5 Color (16-byte registers)
 //  - material texture slot j -> register tj (0x1402B2D80); samplers: MIN_MAG_MIP_LINEAR,
 //    WRAP, MinLOD = MaxLOD = 0 (only mip 0 is sampled; init 0x140284220)
 #pragma once
@@ -42,6 +42,18 @@ inline uint32_t runtimeMask(uint32_t fm, bool skinned) {
     return m & ~(1u << 12);
 }
 
+// cbuffer b3 "Outline" (160 B, RDEF of the character/face/water shaders): CPU copy 0x140DA5980,
+// uploaded on dirty bit 0x8 (0x1402A2200), initial values written by 0x1402A1840:
+//  +0x00 m_UVOffset 0, +0x10 m_UVOffset2 0, +0x20 m_UVScale (1,1,1,0) and +0x30 m_UVScale2 (1,1,1,0)
+//  [0x1406AA090], +0x40 m_OutlineColor (0.2,0.2,0.2,0.15) [0x1406AB820], +0x50 m_OutlineParam
+//  (0.4,0.015,0.005,50000) [0x1406AC210], +0x60 m_RendOffset 0, +0x70 m_BendPower (0,7,3.5,0)
+//  [0x1406AA190], +0x80 m_MaskParam 0, +0x90 m_ToonLightDir (0.264,0.075,0.962,1) [0x1406ABC70].
+// Per-draw rewrites (OutlineParam 0x14013AB18.., ToonLightDir 0x140006C1F, 0x14003FCD0, ...) not read yet.
+static const float kOutlineInit[40] = {
+    0, 0, 0, 0,  0, 0, 0, 0,  1, 1, 1, 0,  1, 1, 1, 0,
+    0.2f, 0.2f, 0.2f, 0.15f,  0.4f, 0.015f, 0.005f, 50000.0f,  0, 0, 0, 0,  0, 7.0f, 3.5f, 0,
+    0, 0, 0, 0,  0.264f, 0.075f, 0.962f, 1.0f};
+
 struct Entry { char tag[5]; uint32_t vmask; int vs, ps, flag; };
 
 struct Lib {
@@ -68,12 +80,13 @@ struct Lib {
             table.push_back(e);
         }
         fclose(f);
-        static const int sizes[6] = {240, 16384, 592, 0, 208, 208};
+        static const int sizes[6] = {240, 16384, 592, 160, 208, 208};
         glGenBuffers(6, ubo);
         for (int i = 0; i < 6; i++) {
             if (!sizes[i]) continue;
             glBindBuffer(GL_UNIFORM_BUFFER, ubo[i]);
             std::vector<uint8_t> z(sizes[i], 0);
+            if (i == 3) memcpy(z.data(), kOutlineInit, sizeof kOutlineInit);
             glBufferData(GL_UNIFORM_BUFFER, sizes[i], z.data(), GL_DYNAMIC_DRAW);
         }
         glGenSamplers(1, &sampler);
@@ -185,7 +198,7 @@ struct Lib {
         glBufferSubData(GL_UNIFORM_BUFFER, 0, (GLsizeiptr)n, data);
     }
     void bindAll() {
-        for (int s : {0, 1, 2, 4, 5}) glBindBufferBase(GL_UNIFORM_BUFFER, s, ubo[s]);
+        for (int s : {0, 1, 2, 3, 4, 5}) glBindBufferBase(GL_UNIFORM_BUFFER, s, ubo[s]);
     }
 };
 

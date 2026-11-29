@@ -263,3 +263,23 @@ Viewer 0.8.2 memakai komposisi ini (wajah, rambut, kulit, seragam, motion sendir
   Paruh kedua fungsi = model L (SetTextureOverride 0x14013F950 model 1–8), tidak dipakai viewer. Varian kulit V = tabel karakter +0x5C: tidak diisi saat init (0x1400A25A0), hanya ditulis dari pilihan pemain (0x14021A197) → 0 tanpa data simpanan.
 - Data: skin00_EE di pack kostum 00_00_H = placeholder 4×4; pack wajah pl00 dan skn00_c0 masing-masing 1024² (isi beda); pl00_face00_EE di skn00_c0 ≠ di pack wajah.
 - Viewer 0.8.8: semua model memakai tekstur pack sendiri; karakter hanya diganti sesuai daftar exe di atas (langkah 1, 2, 4, 5). Substitusi "salinan terbesar" dan hack Bura/00_00 dihapus; sknNN tidak dimuat sebagai model (hanya sumber tekstur).
+
+## Cbuffer b3 `Outline` [V]
+
+Celah yang terlewat sampai 0.8.8: viewer tidak mengisi b3, padahal 23 shader memakainya. Contohnya kulit wajah SKF0 non-outline (VS #250, #241, #53 membaca `m_ToonLightDir` = cb3[9]), semua varian outline mask 0x4xxx (VS #202, #97, #262, #264, #157), air WTRR (PS #227 membaca cb3[7] `m_BendPower`), serta efek EFST/EMRA/EMST/EFMR/EMMR/EFRA (`m_UVOffset`/`m_UVScale`).
+- Layout dari RDEF (160 B): +0x00 m_UVOffset, +0x10 m_UVOffset2, +0x20 m_UVScale, +0x30 m_UVScale2, +0x40 m_OutlineColor, +0x50 m_OutlineParam, +0x60 m_RendOffset, +0x70 m_BendPower, +0x80 m_MaskParam, +0x90 m_ToonLightDir.
+- Salinan CPU ada di 0x140DA5980 dan diunggah lewat bit dirty 0x8 (0x1402A2200).
+- Nilai awal ditulis oleh 0x1402A1840:
+  - UVOffset dan UVOffset2 = 0;
+  - UVScale dan UVScale2 = (1, 1, 1, 0) [0x1406AA090];
+  - OutlineColor = (0.2, 0.2, 0.2, 0.15) [0x1406AB820];
+  - OutlineParam = (0.4, 0.015, 0.005, 50000) [0x1406AC210];
+  - RendOffset = 0;
+  - BendPower = (0, 7, 3.5, 0) [0x1406AA190];
+  - MaskParam = 0;
+  - ToonLightDir = (0.264, 0.075, 0.962, 1) [0x1406ABC70].
+- Penulisan ulang per objek [?]:
+  - OutlineParam di 0x14013AB18. Mode [obj+0x24]: 1–2 memakai nilai dari [obj+0x160]; 8 memakai (1.2, 0, 0, 0) [0x1406A99F0]; lainnya kembali ke nilai awal. Kalau berubah, bit dirty 0x8 dinyalakan. Rinciannya belum dibaca.
+  - ToonLightDir ditulis di 0x140006C1F, 0x14003FCD0, 0x14004422F, 0x140090FA0, 0x1400B939C, 0x14019B997, 0x1401C2297, 0x1401C9D22, 0x1401CAC1D, 0x1401CBEC0, 0x1401CDF89 dan 0x140291332. Belum dibaca.
+- Entri tabel shader dengan mask |0x4000 (contoh `CSB0 467f 202 369`) adalah varian outline. VS #202 mendorong posisi sejauh normal × OutlineParam.x. Mask 0x4000 muncul di 0x1402B02B9, 0x1402C558C, 0x1402C659E, 0x1402C6DA5 (mask → 0xD) dan 0x1402C70DA. Jalur pass outline (kapan dipanggil, state cull) belum dibaca.
+- Viewer 0.8.9: b3 dibuat 160 B, diisi nilai awal di atas, dan di-bind di slot 3.

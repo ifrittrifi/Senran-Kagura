@@ -212,6 +212,7 @@ Langkah melanjutkan:
 | 8 | 2026-11-30 02:20 | Pembacaan berurutan 0x140001000 – 0x1400014c2 | 40 fungsi [baca], bagian 6 |
 | 9 | 2026-11-30 02:40 | [luar-urutan] Telusuri kedipan tulang: 0x1402A7700, 0x1402A7FB0, CTmoInstance 0x1402AB0xx/0x1402AB5D0, loader 0x1402A75F0. Simulasi pose pl09 (step sampling) atas semua motion dasar | Lompatan besar antar-frame ada di data kunci sendiri (contoh guard_air f199–201). Jalur tulang berpasangan (+0x34) belum ada di viewer; pengisi daftar pasangan belum ditemukan |
 | 10 | 2026-11-30 03:10 | [luar-urutan] Kedipan pl34: `analysis/scripts/senran_pose_sim.py` (matematika viewer 0.8.8) atas 123 motion dasar pl34 + plcmn, model 28_00_H, pl34_00_H, hr86_H. log.txt pengguna: viewer yang berjalan 0.8.4 (sebelum step sampling 0.8.6) | Tubuh dan wajah: tidak ada lonjakan A→B→A dari data. Rambut atk_arts_01/02: osilasi 8 frame yang tertulis di kunci pl34_atk_arts_0x_hr (rotasi x f258–322: -3365, -1938, 1201, 4340, 5767, …), exe memutarnya sama. Release viewer-latest berisi 0.8.8, unduhan 0 |
+| 11 | 2026-11-30 03:20 | [luar-urutan] Celah data: cbuffer b3 `Outline` tidak diisi viewer. RDEF blob DXBC (16 blob berisi string `Outline`, 23 GLSL memakai binding 3), penulis 0x140DA5980: init 0x1402A1840 (dibaca utuh), penulis per objek 0x14013AB18 (sebagian) | Layout + nilai awal tercatat di KNOWLEDGE_BASE. Diterapkan di viewer 0.8.9. Belum: penulis ulang ToonLightDir (12 lokasi), jalur pass outline (mask 0x4000 di 0x1402B02B9, 0x1402C558C, 0x1402C659E, 0x1402C6DA5, 0x1402C70DA) |
 
 ---
 
