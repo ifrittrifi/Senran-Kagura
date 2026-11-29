@@ -3,10 +3,8 @@
 // camera. Assets are read from the user's own game files; nothing is bundled.
 //
 // SD layout:  sdmc:/switch/senran-viewer/senran-viewer.nro
-//             *.cat next to the NRO, in sdmc:/switch/senran-viewer or sdmc:/senran (3 sub-levels)
-//             sdmc:/switch/senran-viewer/chara/<name>/*.cat   one character per folder
-//                 (face Playable/plXX_00/plXX_00_H.cat + hair Playable/hrXX/hrXX_H.cat
-//                  + costume Costume/<type>/NN_NN_H.cat, drawn together in bind pose)
+//             sdmc:/switch/senran-viewer/GameData/...   same layout as the PC game GameData
+//             sdmc:/switch/senran-viewer/GameData/...   same layout as the PC game
 // Log:        sdmc:/switch/senran-viewer/log.txt
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
@@ -434,74 +432,70 @@ static bool isCat(const std::string& n) {
     return n.size() > 4 && strcasecmp(n.c_str() + n.size() - 4, ".cat") == 0;
 }
 
-static void scanDir(const std::string& dir, int depth, std::vector<std::string>& out,
-                    bool skipChara) {
+static bool fileExists(const std::string& p) {
+    struct stat st;
+    return stat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode);
+}
+
+static std::vector<std::string> listDir(const std::string& dir, bool wantDirs) {
+    std::vector<std::string> out;
     DIR* d = opendir(dir.c_str());
-    if (!d) { logf("scan: cannot open %s", dir.c_str()); return; }
-    logf("scan: %s", dir.c_str());
+    if (!d) return out;
     while (dirent* e = readdir(d)) {
         std::string n = e->d_name;
         if (n == "." || n == "..") continue;
-        std::string full = dir + "/" + n;
         struct stat st;
-        bool isDir = stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
-        logf("  %s%s", n.c_str(), isDir ? "/" : "");
-        if (isDir) {
-            if (skipChara && strcasecmp(n.c_str(), "chara") == 0) continue;
-            if (depth > 0) scanDir(full, depth - 1, out, skipChara);
-        } else if (isCat(n)) out.push_back(full);
+        bool isDir = stat((dir + "/" + n).c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+        if (isDir == wantDirs) out.push_back(n);
     }
     closedir(d);
+    std::sort(out.begin(), out.end());
+    return out;
 }
 
+// Data uses the game's own layout: copy GameData (or the parts you need) as-is to
+// sdmc:/switch/senran-viewer/GameData (or sdmc:/senran/GameData, or next to the NRO).
 // Scenes:
-//  * every CAT found next to the NRO, in sdmc:/switch/senran-viewer or sdmc:/senran
-//    (3 sub-folder levels) is one stage scene;
-//  * every sub-folder of <dir>/chara is one character scene: all CATs inside it are drawn
-//    together (e.g. Playable/pl00_00/pl00_00_H.cat + Playable/hr00/hr00_H.cat +
-//    Costume/Ninja/00_00_H.cat).
+//  * GameData/Model/Field/*.cat              one stage each
+//  * GameData/Model/Playable/plNN_00/plNN_00_H.cat  one character each, drawn together with
+//    hair GameData/Model/Playable/hrNN/hrNN_H.cat and costume
+//    GameData/Model/Costume/Ninja/NN_00_H.cat when present (bind pose)
 static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
-    std::vector<std::string> dirs = {kDir, "sdmc:/senran"};
+    std::vector<std::string> roots = {std::string(kDir) + "/GameData", "sdmc:/senran/GameData"};
     if (argv0 && *argv0) {
         std::string a = argv0;
         size_t cut = a.find_last_of('/');
         if (cut != std::string::npos) {
             std::string d = a.substr(0, cut);
             if (d.rfind("sdmc:", 0) != 0 && d.rfind("/", 0) == 0) d = "sdmc:" + d;
-            if (d != kDir) dirs.insert(dirs.begin(), d);
+            if (d != kDir) roots.insert(roots.begin(), d + "/GameData");
         }
     }
     std::vector<std::vector<std::string>> scenes;
-    std::vector<std::string> charaDirs;
-    for (auto& d : dirs) {
-        std::string cd = d + "/chara";
-        DIR* dd = opendir(cd.c_str());
-        if (!dd) continue;
-        while (dirent* e = readdir(dd)) {
-            std::string n = e->d_name;
-            if (n == "." || n == "..") continue;
-            struct stat st;
-            std::string full = cd + "/" + n;
-            if (stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) charaDirs.push_back(full);
+    for (auto& root : roots) {
+        std::string model = root + "/Model";
+        auto fieldCats = listDir(model + "/Field", false);
+        auto playable = listDir(model + "/Playable", true);
+        if (fieldCats.empty() && playable.empty()) { logf("GameData not found at %s", root.c_str()); continue; }
+        logf("GameData: %s", root.c_str());
+        for (auto& n : playable) {
+            if (n.size() < 7 || n.compare(0, 2, "pl") != 0 || n.compare(4, 3, "_00") != 0) continue;
+            std::string id = n.substr(2, 2);
+            std::string face = model + "/Playable/" + n + "/" + n + "_H.cat";
+            if (!fileExists(face)) continue;
+            std::vector<std::string> sc = {face};
+            std::string hair = model + "/Playable/hr" + id + "/hr" + id + "_H.cat";
+            std::string body = model + "/Costume/Ninja/" + id + "_00_H.cat";
+            if (fileExists(hair)) sc.push_back(hair);
+            if (fileExists(body)) sc.push_back(body);
+            logf("CHARA pl%s: face%s%s", id.c_str(), sc.size() > 1 && fileExists(hair) ? " + hair" : "",
+                 fileExists(body) ? " + costume Ninja" : "");
+            scenes.push_back(sc);
         }
-        closedir(dd);
+        for (auto& n : fieldCats)
+            if (isCat(n)) { scenes.push_back({model + "/Field/" + n}); logf("STAGE %s", n.c_str()); }
+        break;  // first GameData found wins
     }
-    std::sort(charaDirs.begin(), charaDirs.end());
-    charaDirs.erase(std::unique(charaDirs.begin(), charaDirs.end()), charaDirs.end());
-    for (auto& cd : charaDirs) {
-        std::vector<std::string> files;
-        scanDir(cd, 3, files, false);
-        std::sort(files.begin(), files.end());
-        if (!files.empty()) {
-            logf("CHARA scene %s: %zu CAT", cd.c_str(), files.size());
-            scenes.push_back(files);
-        }
-    }
-    std::vector<std::string> out;
-    for (auto& d : dirs) scanDir(d, 3, out, true);
-    std::sort(out.begin(), out.end());
-    out.erase(std::unique(out.begin(), out.end()), out.end());
-    for (auto& c : out) { logf("CAT: %s", c.c_str()); scenes.push_back({c}); }
     return scenes;
 }
 
@@ -550,7 +544,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.3.0 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.3.1 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
