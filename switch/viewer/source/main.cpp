@@ -247,13 +247,32 @@ struct Scene {
         meshes.clear();
         if (!textures.empty()) glDeleteTextures((GLsizei)textures.size(), textures.data());
         textures.clear();
+        g_texBytes = 0;
         tris = verts = 0;
         texLoaded = texFailed = 0;
     }
 };
 
+// Texture memory budget: large stages (bg03 ~160 MB of textures) exhausted memory when
+// launched as an applet. Mip levels above kMaxTexDim are skipped; once a scene passes
+// kTexBudget the cap drops to 512.
+static const uint32_t kMaxTexDim = 1024;
+static const uint64_t kTexBudget = 160ull << 20;
+static uint64_t g_texBytes = 0;
+
+static void logMemory(const char* tag) {
+    u64 total = 0, used = 0;
+    svcGetInfo(&total, InfoType_TotalMemorySize, CUR_PROCESS_HANDLE, 0);
+    svcGetInfo(&used, InfoType_UsedMemorySize, CUR_PROCESS_HANDLE, 0);
+    logf("memory %s: used %llu MB / %llu MB, textures %llu MB", tag, (unsigned long long)(used >> 20),
+         (unsigned long long)(total >> 20), (unsigned long long)(g_texBytes >> 20));
+}
+
 static GLuint uploadTex(const sk::TexImage& t) {
     GLenum cf = 0, fmt = 0, type = GL_UNSIGNED_BYTE;
+    uint32_t cap = g_texBytes > kTexBudget ? 512 : kMaxTexDim;
+    size_t base = 0;
+    while (base + 1 < t.mips.size() && std::max(t.w >> base, t.h >> base) > cap) base++;
     switch (t.fmt) {
         case sk::TexFmt::BC1: cf = GL_COMPRESSED_RGBA_S3TC_DXT1_EXT; break;
         case sk::TexFmt::BC2: cf = GL_COMPRESSED_RGBA_S3TC_DXT3_EXT; break;
@@ -269,18 +288,19 @@ static GLuint uploadTex(const sk::TexImage& t) {
     glGenTextures(1, &id);
     glBindTexture(GL_TEXTURE_2D, id);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    for (size_t l = 0; l < t.mips.size(); l++) {
+    for (size_t l = base; l < t.mips.size(); l++) {
         uint32_t w = std::max(1u, t.w >> l), h = std::max(1u, t.h >> l);
         if (cf)
-            glCompressedTexImage2D(GL_TEXTURE_2D, (GLint)l, cf, w, h, 0,
+            glCompressedTexImage2D(GL_TEXTURE_2D, (GLint)(l - base), cf, w, h, 0,
                                    (GLsizei)t.mips[l].size(), t.mips[l].data());
         else
-            glTexImage2D(GL_TEXTURE_2D, (GLint)l, fmt == GL_BGR ? GL_RGB8 : GL_RGBA8, w, h, 0,
+            glTexImage2D(GL_TEXTURE_2D, (GLint)(l - base), fmt == GL_BGR ? GL_RGB8 : GL_RGBA8, w, h, 0,
                          fmt, type, t.mips[l].data());
+        g_texBytes += t.mips[l].size();
     }
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)t.mips.size() - 1);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)(t.mips.size() - 1 - base));
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-                    t.mips.size() > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+                    t.mips.size() - base > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -694,6 +714,7 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
          paths.size(), n, (unsigned long long)sc.verts, (unsigned long long)sc.tris, sc.texLoaded,
          sc.texFailed, sc.bmin[0], sc.bmin[1], sc.bmin[2], sc.bmax[0], sc.bmax[1], sc.bmax[2]);
     if (n == 0) { for (int k = 0; k < 3; k++) { sc.bmin[k] = -1; sc.bmax[k] = 1; } }
+    logMemory("after load");
     return n > 0;
 }
 
@@ -821,13 +842,17 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.2 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.3 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
     if (!initEgl(win)) { logf("EGL init failed"); if (g_log) fclose(g_log); return 1; }
     gladLoadGL();
     logf("GL %s | %s", glGetString(GL_VERSION), glGetString(GL_RENDERER));
+    AppletType at = appletGetAppletType();
+    logf("applet type %d (%s)", (int)at, at == AppletType_Application || at == AppletType_SystemApplication
+         ? "full memory" : "applet mode: limited memory, launch via a game title (hold R) for more");
+    logMemory("start");
 
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     PadState pad;
