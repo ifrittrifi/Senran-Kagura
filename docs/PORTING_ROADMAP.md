@@ -219,3 +219,14 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 ## Spesifikasi container CAT (no. 7)
 
 ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Tabel offset/size bersarang teridentifikasi dari header (lihat RESEARCH_STATUS). Alat [senran_cat_container_tree.py](../analysis/scripts/senran_cat_container_tree.py) siap dijalankan pada GameData/Model.
+
+## Kebutuhan build final: cheat terpisah
+
+Build final wajib punya cheat yang **masing-masing bisa dinyalakan sendiri** (bukan satu cheat gabungan), diatur dari file konfigurasi di SD. Minimal:
+- buka semua stage/misi;
+- buka semua karakter;
+- buka semua kostum;
+- buka fitur lain yang terkunci (aksesori, galeri/ilustrasi, musik, dan sejenisnya), masing-masing terpisah;
+- ultimate skill tanpa batas (gauge tidak berkurang).
+
+Cheat diterapkan oleh game sendiri saat berjalan, tidak dengan mengedit file save.
