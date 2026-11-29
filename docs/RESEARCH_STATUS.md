@@ -268,3 +268,9 @@ File GNF bg26 (13,4 MB, 72 tekstur BC1/BC3 hingga 2048×2048, sebagian 8 mip) di
 ## Konversi tmd0 → OBJ pada data asli
 
 bg26 (`bg06_00`: 176.126 vertex, 137.566 segitiga, 19 submesh; `bg06_00_a`, `bg06_00_o`) dan hr20 (rambut, 5.590 vertex) terkonversi tanpa error indeks. Stride 28 (statis) dan 40 (skinned) konsisten dengan ukuran buffer. Koreksi: +0xD8 bukan id format vertex (nilai 2/4/8/76 teramati); stride diturunkan dari ukuran buffer.
+
+## Runtime milestone 1 — viewer stage berjalan di Switch
+
+`senran-viewer` 0.1.1 (EGL + OpenGL 4.3 core, Mesa 20.1 / NV120) berjalan di Switch dan memuat CAT langsung dari SD: 13 CAT Field (bg00–bg10, bg00_divide, bg01_01) — seluruh tmd0 termuat, **0 gagal** (contoh bg00: 16 mesh, 407.895 vertex, 380.505 segitiga; bg03: 33 mesh, 579.102 vertex). Belum bertekstur; pewarnaan dari normal geometri. [Log](../analysis/reports/switch_viewer_v0.1.1_log.txt).
+
+Langkah berikut: binding submesh → material → tekstur. Petunjuk dari header tmd0: +0x40 berisi 3 referensi u16 per submesh (`0x6xxx`, `0x3xxx`, `0x1xxx`; 12 bit indeks + 4 bit tipe), +0x48 record material 20 byte (hash, tag shader `BGS0`/`HRH0`/`CSB0`, dua pasang start/count, 0xFFFFFFFF), +0x50 parameter float. Hash material belum cocok dengan CRC32/FNV/DJB2/SDBM/Murmur3 dari nama tekstur/material.

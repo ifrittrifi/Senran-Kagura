@@ -4,7 +4,7 @@ Proyek reverse-engineering format aset dan pengembangan port **SENRAN KAGURA Bur
 
 ## Status proyek
 
-<badge color="warning">TAHAP ANALISIS DAN VALIDASI FORMAT ASET — BERLANGSUNG</badge>
+<badge color="warning">EKSTRAKSI ASET BERFUNGSI · VIEWER STAGE BERJALAN DI SWITCH (TANPA TEKSTUR)</badge>
 
 Fokus aktif adalah memahami struktur data pada file CAT, terutama 96 rentang besar di antara kandidat payload DDS pada direktori `GameData/Model/Field`. Analisis geometri awal, inventaris GameData, pemindaian DDS lintas CAT, perbandingan aset antar-CAT, dan beberapa eksperimen fingerprint telah dilakukan.
 

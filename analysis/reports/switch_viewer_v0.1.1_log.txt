@@ -1,0 +1,347 @@
+senran-viewer 0.1.1 argv0=sdmc:/switch/senran-viewer/senran-viewer.nro
+GL 4.3 (Core Profile) Mesa 20.1.0-rc3 | NV120
+scan: sdmc:/switch/senran-viewer
+  senran-viewer.nro
+  GameData/
+scan: sdmc:/switch/senran-viewer/GameData
+  Model/
+scan: sdmc:/switch/senran-viewer/GameData/Model
+  Field/
+scan: sdmc:/switch/senran-viewer/GameData/Model/Field
+  bg00.cat
+  bg00_divide.cat
+  bg01.cat
+  bg01_01.cat
+  bg02.cat
+  bg03.cat
+  bg04.cat
+  bg05.cat
+  bg06.cat
+  bg07.cat
+  bg08.cat
+  bg09.cat
+  bg10.cat
+  log.txt
+scan: cannot open sdmc:/senran
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg00.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg00_divide.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg01.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg01_01.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg02.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg03.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg04.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg05.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg06.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg07.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg08.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg09.cat
+CAT: sdmc:/switch/senran-viewer/GameData/Model/Field/bg10.cat
+CAT files found: 13
+  tmd0 @0x500 verts=4234 tris=5392 
+  tmd0 @0x25800 verts=30366 tris=46089 
+  tmd0 @0x157900 verts=30576 tris=26208 
+  tmd0 @0x24F200 verts=28392 tris=24336 
+  tmd0 @0x335100 verts=33291 tris=46032 
+  tmd0 @0x45C400 verts=1039 tris=1856 
+  tmd0 @0x468400 verts=26082 tris=30802 
+  tmd0 @0x561700 verts=29760 tris=22320 
+  tmd0 @0x64DC00 verts=26368 tris=19776 
+  tmd0 @0x71F200 verts=28785 tris=18361 
+  tmd0 @0x7FF800 verts=43335 tris=32070 
+  tmd0 @0x956E00 verts=33582 tris=27409 
+  tmd0 @0xA64D00 verts=44772 tris=38376 
+  tmd0 @0xBCF400 verts=45864 tris=39312 
+  tmd0 @0xD42900 verts=369 tris=513 
+  tmd0 @0xD46700 verts=1080 tris=1653 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg00.cat: meshes=16 failed=0 verts=407895 tris=380505 bbox=(-930.9 -54.2 -930.9)-(930.9 601.4 930.9)
+  tmd0 @0x70 verts=49858 tris=64646 
+  tmd0 @0x1B80F0 verts=64924 tris=60300 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg00_divide.cat: meshes=2 failed=0 verts=114782 tris=124946 bbox=(-15695.1 -3905.4 -9881.3)-(11734.8 7943.3 17548.6)
+  tmd0 @0x500 verts=22280 tris=21519 
+  tmd0 @0xCEF00 verts=52998 tris=24060 
+  tmd0 @0x25D400 verts=19460 tris=10990 
+  tmd0 @0x2F2B00 verts=24989 tris=26230 
+  tmd0 @0x3C4200 verts=20371 tris=21350 
+  tmd0 @0x46EE00 verts=17463 tris=18300 
+  tmd0 @0x501400 verts=36411 tris=23897 
+  tmd0 @0x61D700 verts=36812 tris=22307 
+  tmd0 @0x739F00 verts=2079 tris=3904 
+  tmd0 @0x754200 verts=1204 tris=1744 
+  tmd0 @0x760400 verts=36194 tris=19746 
+  tmd0 @0x875000 verts=32148 tris=18428 
+  tmd0 @0x96C400 verts=31123 tris=18946 
+  tmd0 @0xA5D200 verts=19012 tris=15396 
+  tmd0 @0xAF6100 verts=40772 tris=36192 
+  tmd0 @0xC41F00 verts=21424 tris=17368 
+  tmd0 @0xCEE000 verts=35116 tris=22146 
+  tmd0 @0xDFEB00 verts=27708 tris=23008 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg01.cat: meshes=18 failed=0 verts=477564 tris=345531 bbox=(-1024.1 -42.2 -1379.1)-(1507.9 814.7 1152.9)
+  tmd0 @0x500 verts=22294 tris=21519 
+  tmd0 @0xCF100 verts=52998 tris=24060 
+  tmd0 @0x25D600 verts=19460 tris=10990 
+  tmd0 @0x2F2D00 verts=24989 tris=26230 
+  tmd0 @0x3C4400 verts=20371 tris=21350 
+  tmd0 @0x46F000 verts=17463 tris=18300 
+  tmd0 @0x501600 verts=36411 tris=23897 
+  tmd0 @0x61D900 verts=36812 tris=22307 
+  tmd0 @0x73A100 verts=2144 tris=3904 
+  tmd0 @0x754E00 verts=1205 tris=1744 
+  tmd0 @0x761000 verts=36194 tris=19746 
+  tmd0 @0x875C00 verts=32148 tris=18428 
+  tmd0 @0x96D000 verts=31123 tris=18946 
+  tmd0 @0xA5DE00 verts=19012 tris=15396 
+  tmd0 @0xAF6D00 verts=40772 tris=36192 
+  tmd0 @0xC42B00 verts=21424 tris=17368 
+  tmd0 @0xCEEC00 verts=35116 tris=22146 
+  tmd0 @0xDFF700 verts=27708 tris=23008 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg01_01.cat: meshes=18 failed=0 verts=477644 tris=345531 bbox=(-1024.1 -42.2 -1379.1)-(1507.9 492.4 1152.9)
+  tmd0 @0x500 verts=25519 tris=16815 
+  tmd0 @0xC8100 verts=41744 tris=25576 
+  tmd0 @0x20B100 verts=18618 tris=13556 
+  tmd0 @0x29EC00 verts=28331 tris=22871 
+  tmd0 @0x382300 verts=17730 tris=9612 
+  tmd0 @0x409A00 verts=29193 tris=20729 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg02.cat: meshes=6 failed=0 verts=161135 tris=109159 bbox=(-41.1 -4.2 -69.4)-(41.1 34.1 45.4)
+  tmd0 @0x700 verts=30506 tris=18511 
+  tmd0 @0xEC600 verts=31313 tris=15688 
+  tmd0 @0x1D9900 verts=13656 tris=11892 
+  tmd0 @0x248900 verts=26861 tris=18744 
+  tmd0 @0x336700 verts=21060 tris=12960 
+  tmd0 @0x3EE300 verts=13772 tris=13618 
+  tmd0 @0x460700 verts=16276 tris=16094 
+  tmd0 @0x4E7700 verts=8855 tris=13777 
+  tmd0 @0x538500 verts=9625 tris=14975 
+  tmd0 @0x590300 verts=6900 tris=7255 
+  tmd0 @0x5CAB00 verts=11793 tris=19367 
+  tmd0 @0x644000 verts=39140 tris=19608 
+  tmd0 @0x76C700 verts=1376 tris=2320 
+  tmd0 @0x77D700 verts=19852 tris=15293 
+  tmd0 @0x81BB00 verts=21896 tris=12503 
+  tmd0 @0x8C3E00 verts=22592 tris=18828 
+  tmd0 @0x97A300 verts=10481 tris=6871 
+  tmd0 @0x9CC200 verts=26496 tris=13248 
+  tmd0 @0xA94D00 verts=38036 tris=19018 
+  tmd0 @0xBB4D00 verts=32518 tris=18684 
+  tmd0 @0xCAEA00 verts=28116 tris=21377 
+  tmd0 @0xD8E700 verts=11147 tris=7999 
+  tmd0 @0xDE6800 verts=25771 tris=19983 
+  tmd0 @0xECE200 verts=3486 tris=3704 
+  tmd0 @0xEEBA00 verts=21167 tris=11161 
+  tmd0 @0xF8D000 verts=1881 tris=1600 
+  tmd0 @0xF9C600 verts=308 tris=154 
+  tmd0 @0xF9FC00 verts=14352 tris=6774 
+  tmd0 @0x100C100 verts=25116 tris=21528 
+  tmd0 @0x10D7800 verts=25161 tris=21528 
+  tmd0 @0x11A3400 verts=11178 tris=15456 
+  tmd0 @0x1206700 verts=5610 tris=8560 
+  tmd0 @0x1239800 verts=2805 tris=4280 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg03.cat: meshes=33 failed=0 verts=579102 tris=433358 bbox=(-3210.4 -198.0 -3210.4)-(3210.4 1721.7 3210.4)
+  tmd0 @0x500 verts=6426 tris=11154 
+  tmd0 @0x3CE00 verts=2033 tris=3926 
+  tmd0 @0x52C00 verts=1240 tris=1210 
+  tmd0 @0x5D300 verts=21215 tris=17337 
+  tmd0 @0x107D00 verts=23514 tris=18520 
+  tmd0 @0x1C4100 verts=14500 tris=18072 
+  tmd0 @0x241E00 verts=26666 tris=21425 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg04.cat: meshes=7 failed=0 verts=95594 tris=91644 bbox=(-3200.0 -150.3 -3200.0)-(3200.0 1700.0 3200.0)
+  tmd0 @0x500 verts=26513 tris=19172 
+  tmd0 @0xD2A00 verts=28470 tris=18960 
+  tmd0 @0x1B1500 verts=9617 tris=10136 
+  tmd0 @0x202500 verts=30653 tris=18526 
+  tmd0 @0x2EF300 verts=19461 tris=17672 
+  tmd0 @0x3A1700 verts=31131 tris=19961 
+  tmd0 @0x4B2400 verts=18216 tris=20448 
+  tmd0 @0x54CE00 verts=4015 tris=7680 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg05.cat: meshes=8 failed=0 verts=168076 tris=132555 bbox=(-35.2 -2.0 -47.7)-(35.2 33.9 43.1)
+  tmd0 @0x500 verts=26247 tris=17212 
+  tmd0 @0xCD500 verts=2079 tris=3904 
+  tmd0 @0xE7800 verts=27500 tris=15988 
+  tmd0 @0x1D6700 verts=18096 tris=19920 
+  tmd0 @0x26F800 verts=22782 tris=19580 
+  tmd0 @0x328300 verts=21631 tris=20906 
+  tmd0 @0x3F0200 verts=19026 tris=16234 
+  tmd0 @0x48A900 verts=28748 tris=19060 
+  tmd0 @0x56B300 verts=17758 tris=19040 
+  tmd0 @0x600A00 verts=43352 tris=27696 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg06.cat: meshes=10 failed=0 verts=227219 tris=179540 bbox=(-887.0 -261.3 -887.0)-(887.0 583.3 887.0)
+  tmd0 @0x500 verts=2542 tris=4494 
+  tmd0 @0x5EC00 verts=5767 tris=10452 
+  tmd0 @0x9B700 verts=8944 tris=16272 
+  tmd0 @0xF9700 verts=11367 tris=20756 
+  tmd0 @0x171200 verts=8729 tris=15004 
+  tmd0 @0x1CBC00 verts=9504 tris=16048 
+  tmd0 @0x22DC00 verts=22123 tris=19242 
+  tmd0 @0x2E1800 verts=20503 tris=9724 
+  tmd0 @0x37C400 verts=13963 tris=18265 
+  tmd0 @0x3F6A00 verts=30471 tris=20998 
+  tmd0 @0x4E5E00 verts=2846 tris=3645 
+  tmd0 @0x501B00 verts=26687 tris=18352 
+  tmd0 @0x5D3300 verts=25546 tris=18550 
+  tmd0 @0x69D300 verts=36304 tris=19160 
+  tmd0 @0x7B1A00 verts=19651 tris=18454 
+  tmd0 @0x853900 verts=11753 tris=20407 
+  tmd0 @0x8CD900 verts=17602 tris=13843 
+  tmd0 @0x96BE00 verts=1039 tris=1856 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg07.cat: meshes=18 failed=0 verts=275341 tris=265522 bbox=(-3101.0 -114.1 -3101.0)-(3101.0 2071.2 3101.0)
+  tmd0 @0x500 verts=4881 tris=6991 
+  tmd0 @0x31A00 verts=12937 tris=8376 
+  tmd0 @0x96900 verts=40357 tris=32372 
+  tmd0 @0x1DA500 verts=10828 tris=9924 
+  tmd0 @0x233900 verts=34343 tris=20283 
+  tmd0 @0x33C900 verts=501 tris=878 
+  tmd0 @0x358E00 verts=1039 tris=1856 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg08.cat: meshes=7 failed=0 verts=104886 tris=80680 bbox=(-3103.1 -114.1 -3103.1)-(3103.1 2071.2 3103.1)
+  tmd0 @0x500 verts=19487 tris=18004 
+  tmd0 @0xA0400 verts=18395 tris=15596 
+  tmd0 @0x135300 verts=26649 tris=22394 
+  tmd0 @0x20C500 verts=17711 tris=15818 
+  tmd0 @0x29CC00 verts=27598 tris=18145 
+  tmd0 @0x374300 verts=25464 tris=20330 
+  tmd0 @0x440900 verts=29707 tris=17747 
+  tmd0 @0x525F00 verts=976 tris=1856 
+  tmd0 @0x532500 verts=22727 tris=12721 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg09.cat: meshes=9 failed=0 verts=188714 tris=142611 bbox=(-1594.5 -90.0 -1594.5)-(1594.5 576.6 1594.5)
+  tmd0 @0x500 verts=36450 tris=22584 
+  tmd0 @0x11AF00 verts=23222 tris=20646 
+  tmd0 @0x1D8E00 verts=32557 tris=25276 
+  tmd0 @0x2DCA00 verts=32635 tris=25336 
+  tmd0 @0x3E1000 verts=26448 tris=20372 
+  tmd0 @0x4B3D00 verts=32491 tris=25216 
+  tmd0 @0x5B7000 verts=976 tris=1856 
+  tmd0 @0x5C3600 verts=31261 tris=20250 
+  tmd0 @0x6B7400 verts=34034 tris=21320 
+  tmd0 @0x7BF900 verts=44274 tris=26772 
+  tmd0 @0x916300 verts=30852 tris=18541 
+  tmd0 @0xA04700 verts=22969 tris=21454 
+  tmd0 @0xAC1600 verts=26646 tris=22394 
+  tmd0 @0xB98800 verts=21206 tris=19574 
+  tmd0 @0xC46900 verts=15729 tris=12768 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg10.cat: meshes=15 failed=0 verts=411750 tris=304359 bbox=(-1594.5 -90.0 -1594.5)-(1594.5 576.6 1594.5)
+  tmd0 @0x500 verts=4234 tris=5392 
+  tmd0 @0x25800 verts=30366 tris=46089 
+  tmd0 @0x157900 verts=30576 tris=26208 
+  tmd0 @0x24F200 verts=28392 tris=24336 
+  tmd0 @0x335100 verts=33291 tris=46032 
+  tmd0 @0x45C400 verts=1039 tris=1856 
+  tmd0 @0x468400 verts=26082 tris=30802 
+  tmd0 @0x561700 verts=29760 tris=22320 
+  tmd0 @0x64DC00 verts=26368 tris=19776 
+  tmd0 @0x71F200 verts=28785 tris=18361 
+  tmd0 @0x7FF800 verts=43335 tris=32070 
+  tmd0 @0x956E00 verts=33582 tris=27409 
+  tmd0 @0xA64D00 verts=44772 tris=38376 
+  tmd0 @0xBCF400 verts=45864 tris=39312 
+  tmd0 @0xD42900 verts=369 tris=513 
+  tmd0 @0xD46700 verts=1080 tris=1653 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg00.cat: meshes=16 failed=0 verts=407895 tris=380505 bbox=(-930.9 -54.2 -930.9)-(930.9 601.4 930.9)
+  tmd0 @0x70 verts=49858 tris=64646 
+  tmd0 @0x1B80F0 verts=64924 tris=60300 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg00_divide.cat: meshes=2 failed=0 verts=114782 tris=124946 bbox=(-15695.1 -3905.4 -9881.3)-(11734.8 7943.3 17548.6)
+  tmd0 @0x500 verts=22280 tris=21519 
+  tmd0 @0xCEF00 verts=52998 tris=24060 
+  tmd0 @0x25D400 verts=19460 tris=10990 
+  tmd0 @0x2F2B00 verts=24989 tris=26230 
+  tmd0 @0x3C4200 verts=20371 tris=21350 
+  tmd0 @0x46EE00 verts=17463 tris=18300 
+  tmd0 @0x501400 verts=36411 tris=23897 
+  tmd0 @0x61D700 verts=36812 tris=22307 
+  tmd0 @0x739F00 verts=2079 tris=3904 
+  tmd0 @0x754200 verts=1204 tris=1744 
+  tmd0 @0x760400 verts=36194 tris=19746 
+  tmd0 @0x875000 verts=32148 tris=18428 
+  tmd0 @0x96C400 verts=31123 tris=18946 
+  tmd0 @0xA5D200 verts=19012 tris=15396 
+  tmd0 @0xAF6100 verts=40772 tris=36192 
+  tmd0 @0xC41F00 verts=21424 tris=17368 
+  tmd0 @0xCEE000 verts=35116 tris=22146 
+  tmd0 @0xDFEB00 verts=27708 tris=23008 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg01.cat: meshes=18 failed=0 verts=477564 tris=345531 bbox=(-1024.1 -42.2 -1379.1)-(1507.9 814.7 1152.9)
+  tmd0 @0x500 verts=22294 tris=21519 
+  tmd0 @0xCF100 verts=52998 tris=24060 
+  tmd0 @0x25D600 verts=19460 tris=10990 
+  tmd0 @0x2F2D00 verts=24989 tris=26230 
+  tmd0 @0x3C4400 verts=20371 tris=21350 
+  tmd0 @0x46F000 verts=17463 tris=18300 
+  tmd0 @0x501600 verts=36411 tris=23897 
+  tmd0 @0x61D900 verts=36812 tris=22307 
+  tmd0 @0x73A100 verts=2144 tris=3904 
+  tmd0 @0x754E00 verts=1205 tris=1744 
+  tmd0 @0x761000 verts=36194 tris=19746 
+  tmd0 @0x875C00 verts=32148 tris=18428 
+  tmd0 @0x96D000 verts=31123 tris=18946 
+  tmd0 @0xA5DE00 verts=19012 tris=15396 
+  tmd0 @0xAF6D00 verts=40772 tris=36192 
+  tmd0 @0xC42B00 verts=21424 tris=17368 
+  tmd0 @0xCEEC00 verts=35116 tris=22146 
+  tmd0 @0xDFF700 verts=27708 tris=23008 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg01_01.cat: meshes=18 failed=0 verts=477644 tris=345531 bbox=(-1024.1 -42.2 -1379.1)-(1507.9 492.4 1152.9)
+  tmd0 @0x500 verts=25519 tris=16815 
+  tmd0 @0xC8100 verts=41744 tris=25576 
+  tmd0 @0x20B100 verts=18618 tris=13556 
+  tmd0 @0x29EC00 verts=28331 tris=22871 
+  tmd0 @0x382300 verts=17730 tris=9612 
+  tmd0 @0x409A00 verts=29193 tris=20729 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg02.cat: meshes=6 failed=0 verts=161135 tris=109159 bbox=(-41.1 -4.2 -69.4)-(41.1 34.1 45.4)
+  tmd0 @0x700 verts=30506 tris=18511 
+  tmd0 @0xEC600 verts=31313 tris=15688 
+  tmd0 @0x1D9900 verts=13656 tris=11892 
+  tmd0 @0x248900 verts=26861 tris=18744 
+  tmd0 @0x336700 verts=21060 tris=12960 
+  tmd0 @0x3EE300 verts=13772 tris=13618 
+  tmd0 @0x460700 verts=16276 tris=16094 
+  tmd0 @0x4E7700 verts=8855 tris=13777 
+  tmd0 @0x538500 verts=9625 tris=14975 
+  tmd0 @0x590300 verts=6900 tris=7255 
+  tmd0 @0x5CAB00 verts=11793 tris=19367 
+  tmd0 @0x644000 verts=39140 tris=19608 
+  tmd0 @0x76C700 verts=1376 tris=2320 
+  tmd0 @0x77D700 verts=19852 tris=15293 
+  tmd0 @0x81BB00 verts=21896 tris=12503 
+  tmd0 @0x8C3E00 verts=22592 tris=18828 
+  tmd0 @0x97A300 verts=10481 tris=6871 
+  tmd0 @0x9CC200 verts=26496 tris=13248 
+  tmd0 @0xA94D00 verts=38036 tris=19018 
+  tmd0 @0xBB4D00 verts=32518 tris=18684 
+  tmd0 @0xCAEA00 verts=28116 tris=21377 
+  tmd0 @0xD8E700 verts=11147 tris=7999 
+  tmd0 @0xDE6800 verts=25771 tris=19983 
+  tmd0 @0xECE200 verts=3486 tris=3704 
+  tmd0 @0xEEBA00 verts=21167 tris=11161 
+  tmd0 @0xF8D000 verts=1881 tris=1600 
+  tmd0 @0xF9C600 verts=308 tris=154 
+  tmd0 @0xF9FC00 verts=14352 tris=6774 
+  tmd0 @0x100C100 verts=25116 tris=21528 
+  tmd0 @0x10D7800 verts=25161 tris=21528 
+  tmd0 @0x11A3400 verts=11178 tris=15456 
+  tmd0 @0x1206700 verts=5610 tris=8560 
+  tmd0 @0x1239800 verts=2805 tris=4280 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg03.cat: meshes=33 failed=0 verts=579102 tris=433358 bbox=(-3210.4 -198.0 -3210.4)-(3210.4 1721.7 3210.4)
+  tmd0 @0x500 verts=6426 tris=11154 
+  tmd0 @0x3CE00 verts=2033 tris=3926 
+  tmd0 @0x52C00 verts=1240 tris=1210 
+  tmd0 @0x5D300 verts=21215 tris=17337 
+  tmd0 @0x107D00 verts=23514 tris=18520 
+  tmd0 @0x1C4100 verts=14500 tris=18072 
+  tmd0 @0x241E00 verts=26666 tris=21425 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg04.cat: meshes=7 failed=0 verts=95594 tris=91644 bbox=(-3200.0 -150.3 -3200.0)-(3200.0 1700.0 3200.0)
+  tmd0 @0x500 verts=26513 tris=19172 
+  tmd0 @0xD2A00 verts=28470 tris=18960 
+  tmd0 @0x1B1500 verts=9617 tris=10136 
+  tmd0 @0x202500 verts=30653 tris=18526 
+  tmd0 @0x2EF300 verts=19461 tris=17672 
+  tmd0 @0x3A1700 verts=31131 tris=19961 
+  tmd0 @0x4B2400 verts=18216 tris=20448 
+  tmd0 @0x54CE00 verts=4015 tris=7680 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg05.cat: meshes=8 failed=0 verts=168076 tris=132555 bbox=(-35.2 -2.0 -47.7)-(35.2 33.9 43.1)
+  tmd0 @0x500 verts=26247 tris=17212 
+  tmd0 @0xCD500 verts=2079 tris=3904 
+  tmd0 @0xE7800 verts=27500 tris=15988 
+  tmd0 @0x1D6700 verts=18096 tris=19920 
+  tmd0 @0x26F800 verts=22782 tris=19580 
+  tmd0 @0x328300 verts=21631 tris=20906 
+  tmd0 @0x3F0200 verts=19026 tris=16234 
+  tmd0 @0x48A900 verts=28748 tris=19060 
+  tmd0 @0x56B300 verts=17758 tris=19040 
+  tmd0 @0x600A00 verts=43352 tris=27696 
+sdmc:/switch/senran-viewer/GameData/Model/Field/bg06.cat: meshes=10 failed=0 verts=227219 tris=179540 bbox=(-887.0 -261.3 -887.0)-(887.0 583.3 887.0)
+exit
