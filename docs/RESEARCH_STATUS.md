@@ -331,3 +331,7 @@ Model wajah pl34 punya 9 draw group, tetapi entri `ct_face_defa` di `_vis.cat` h
 
 - Kostum pl08 (Ninja 08_00) hanya punya varian ukuran `HIN`; viewer memilih varian yang tersedia per model.
 - Material `ADSC` (halo bulan/matahari, contoh bg57 `bg57_moon01` di atas latar hitam): digambar aditif. Slot: colorMap, speculerMap (hitam), multiMap (putih), addMap (hitam).
+
+## Tekstur pakaian dalam (bura)
+
+Kostum menyimpan `bura00_00_EE` sebagai placeholder 4×4 dengan alpha 0, sehingga bagian bra/pakaian dalam (contoh pl25 group 18/20, BRK0) terbuang oleh alpha test. Tekstur aslinya ada di `Model/Costume/Bura/00_00_H.cat` (desain 00, warna 00). Viewer 0.5.6 ikut memindai CAT itu untuk resolusi tekstur berdasarkan nama.

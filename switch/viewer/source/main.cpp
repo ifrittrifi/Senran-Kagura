@@ -382,8 +382,10 @@ static std::string texKey(const std::string& path, int g, int e) {
 
 // Pre-scan: texture names and sizes of every CAT in the scene.
 static void scanSceneTextures(const std::vector<std::string>& paths, Scene& sc) {
-    for (auto& path : paths) {
-        if (path.rfind("anim:", 0) == 0) continue;
+    for (auto& pathIn : paths) {
+        if (pathIn.rfind("anim:", 0) == 0 || pathIn.rfind("vis:", 0) == 0) continue;
+        // "tex:" = texture source only (no meshes): Costume/Bura for the bura00_00_EE placeholder
+        const std::string path = pathIn.rfind("tex:", 0) == 0 ? pathIn.substr(4) : pathIn;
         FILE* f = fopen(path.c_str(), "rb");
         if (!f) continue;
         fseeko(f, 0, SEEK_END);
@@ -863,6 +865,7 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     for (auto& p : paths) {
         if (p.rfind("anim:", 0) == 0) loadAnims(p.substr(5), sc);
         else if (p.rfind("vis:", 0) == 0) continue;  // applied after all meshes are loaded
+        else if (p.rfind("tex:", 0) == 0) continue;  // textures only (scanSceneTextures)
         else n += loadCatInto(p, sc);
     }
     applyVis();
@@ -966,6 +969,10 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             if (body.empty()) { logf("CHARA pl%s skipped: no costume (body) for id %s", id.c_str(), id.c_str()); continue; }
             if (fileExists(hair)) sc.push_back(hair);
             sc.push_back(body);
+            // Costumes reference bura00_00_EE (underwear) as a 4x4 transparent placeholder; the real
+            // texture is in Model/Costume/Bura/00_00_H.cat (default underwear design 00, colour 00).
+            std::string bura = model + "/Costume/Bura/00_00_H.cat";
+            if (fileExists(bura)) sc.push_back("tex:" + bura);
             std::string act = root + "/Motion/Player/pl" + id + "_act.cat";
             if (fileExists(act)) sc.push_back("anim:" + act);
             std::string vis = root + "/Motion/Player/pl" + id + "_act_vis.cat";
@@ -1072,7 +1079,7 @@ static std::string sceneLabel(const std::vector<std::string>& paths) {
     if (paths.size() == 1) return "Stage " + base(paths[0]);
     std::string out = "Chara";
     for (auto& p : paths) {
-        if (p.rfind("anim:", 0) == 0 || p.rfind("vis:", 0) == 0) continue;
+        if (p.rfind("anim:", 0) == 0 || p.rfind("vis:", 0) == 0 || p.rfind("tex:", 0) == 0) continue;
         std::string b = base(p);
         if (b.size() > 6 && b.compare(b.size() - 6, 6, "_H.cat") == 0) b = b.substr(0, b.size() - 6);
         size_t ci = p.find("/Costume/");
@@ -1130,7 +1137,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.5 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.6 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
