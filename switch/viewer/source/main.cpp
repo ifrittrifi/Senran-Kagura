@@ -1679,7 +1679,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("Senran-Switch 0.8.2 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.3 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -2033,6 +2033,13 @@ int main(int argc, char** argv) {
                 snprintf(line, sizeof line, "meshes %zu  tris %llu  textures %u (failed %u)", sc.meshes.size(),
                          (unsigned long long)sc.tris, sc.texLoaded, sc.texFailed);
                 hud.text(16, 46, line, 1.5f, 0.85f, 0.85f, 0.85f);
+                {
+                    size_t gsOn = 0, gsAll = 0;
+                    for (auto& m : sc.meshes)
+                        for (auto& s2 : m.subs) { gsAll++; gsOn += s2.gprog != 0; }
+                    snprintf(line, sizeof line, "game shaders: %s  %zu/%zu submeshes", g_gs.ok ? "loaded" : "NOT FOUND", gsOn, gsAll);
+                    hud.text(700, 46, line, 1.5f, gsOn ? 0.5f : 1.0f, gsOn ? 1.0f : 0.4f, 0.4f);
+                }
                 if (!sc.anims.empty()) {
                     snprintf(line, sizeof line, "motion [%d/%zu] %s%s   body %s   state %s (R-stick)", sc.anim + 1,
                              sc.anims.size(), sc.anims[sc.anim].name.c_str(), animPaused ? "  (paused)" : "",
