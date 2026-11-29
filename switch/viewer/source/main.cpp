@@ -209,7 +209,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0;
@@ -499,7 +499,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         g.ngroups = md.ngroups;
         int texd = 0;
         for (auto& s : md.subs) {
-            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group, false};
+            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group, false, s.sizeBits};
             const sk::Material& mt = s.mat;
             if (!memcmp(mt.shader, "WTR", 3)) {
                 gs.mode = 2;
@@ -1025,7 +1025,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.9 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.10 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1067,6 +1067,9 @@ int main(int argc, char** argv) {
     int cur = 0;
     float eye[3], yaw = 0, pitch = 0, extent = 1;
     bool wire = false, useTex = true, animPaused = false;
+    // Body size variant shown for costume parts tagged BAKU/HIN (character size table not yet
+    // decoded): 1 = BAKU (default), 2 = HIN. D-pad down toggles.
+    uint8_t bodySize = 1;
 
     auto resetCam = [&]() {
         float c[3], e[3];
@@ -1105,6 +1108,7 @@ int main(int argc, char** argv) {
                  sc.anims[sc.anim].frames);
         }
         if (down & HidNpadButton_Up) animPaused = !animPaused;
+        if (down & HidNpadButton_Down) bodySize = bodySize == 1 ? 2 : 1;
         if (!animPaused) sc.animTime += 1.0f / 60.0f;
         poseScene(sc);
 
@@ -1157,6 +1161,7 @@ int main(int argc, char** argv) {
                     if (!m.groupVis.empty() && s.group >= 0 && (size_t)s.group < m.groupVis.size() &&
                         !m.groupVis[s.group])
                         continue;
+                    if (s.sizeBits && !(s.sizeBits & bodySize)) continue;  // other body-size variant
                     bool tex = useTex && s.tex && !wire;
                     bool blended = tex && s.mode != 0;
                     if (blended != (pass == 1)) continue;
@@ -1200,12 +1205,13 @@ int main(int argc, char** argv) {
                          (unsigned long long)sc.tris, sc.texLoaded, sc.texFailed);
                 hud.text(16, 46, line, 1.5f, 0.85f, 0.85f, 0.85f);
                 if (!sc.anims.empty()) {
-                    snprintf(line, sizeof line, "motion [%d/%zu] %s%s", sc.anim + 1, sc.anims.size(),
-                             sc.anims[sc.anim].name.c_str(), animPaused ? "  (paused)" : "");
+                    snprintf(line, sizeof line, "motion [%d/%zu] %s%s   body %s (D-pad down)", sc.anim + 1,
+                             sc.anims.size(), sc.anims[sc.anim].name.c_str(), animPaused ? "  (paused)" : "",
+                             bodySize == 1 ? "BAKU" : "HIN");
                     hud.text(16, 70, line, 1.5f, 1, 0.9f, 0.5f);
                 }
             }
-            hud.text(16, 690, "L/R scene  D-pad motion  A tex  Y wire  X cam  - HUD  + exit", 1.5f, 0.7f, 0.7f, 0.7f);
+            hud.text(16, 690, "L/R scene  D-pad L/R motion  Up pause  Down body  A tex  Y wire  X cam  - HUD  + exit", 1.5f, 0.7f, 0.7f, 0.7f);
         }
         eglSwapBuffers(s_display, s_surface);
     }

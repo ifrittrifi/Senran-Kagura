@@ -305,3 +305,7 @@ Verifikasi: skinning C++ (viewer) = prototipe Python sampai 4 desimal; pose `pl0
 
 Setiap entri: f32 jumlah frame, u32 jumlah bagian (= jumlah draw group model target), 8 byte, lalu satu byte (0/1) per frame per bagian. Entri `*_wpNN` untuk senjata, `*_hd` untuk kepala, `ct_face_defa/tear/tere/tere_tear` dan `headact_*` untuk wajah (7 bagian = 7 draw group wajah pl00). Wajah default (`ct_face_defa`): grup 0–1 tampil; grup 2–3 (blush), 4 (air mata), 5–6 (garis mata tertutup "><") disembunyikan.
 Indeks 16/32-bit: model > 65.536 vertex (mask bit 0x800, mis. bg12) memakai indeks uint32.
+
+## Tag draw group kostum — koreksi
+
+Token tag terbagi dua: **status pakaian** `NTRL` (utuh) / `BRK0`–`BRK3` / `BRKS` (terlepas), dan **varian ukuran tubuh** `BAKU` / `HIN` (tanpa token ukuran = dipakai semua ukuran). Tampilan normal = grup tanpa token status atau ber-`NTRL`, plus grup tanpa token ukuran atau dengan ukuran karakter. Kostum Ninja 00_00 menyimpan torso hanya dalam varian `BAKU` dan `HIN`; aturan lama (sembunyikan BAKU/HIN) menyebabkan torso kosong. Ukuran per karakter belum dipetakan (kandidat: `Binary/Param`); viewer default `BAKU`, bisa diganti.
