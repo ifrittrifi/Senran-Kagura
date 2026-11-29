@@ -26,3 +26,8 @@ Kode telah ditinjau. Self-test diperluas agar menguji hashing rentang, deteksi j
 Skrip disiapkan; belum dijalankan di Termux. Pemindaian CAT lokal masih menunggu hasil.
 
 Skrip: [senran_field_gap_32k_sliding_payload_match_audit.py](../scripts/senran_field_gap_32k_sliding_payload_match_audit.py).
+
+
+## Status eksekusi
+
+Audit lokal telah dijalankan pada 96 CAT Field. Hasil aktual: 5.597 payload tervalidasi berukuran minimal 32 KiB, 884.260 jendela diperiksa, dan tidak ada kecocokan SHA-256 dengan 139 hash irisan gap unik. Rincian format serta batas interpretasi dicatat dalam [temuan audit](senran_field_gap_32k_sliding_payload_match_findings.md) dan [laporan mentah](senran_field_gap_32k_sliding_payload_match_audit.txt).
