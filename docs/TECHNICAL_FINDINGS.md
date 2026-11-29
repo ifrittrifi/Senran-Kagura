@@ -287,3 +287,8 @@ Laporan lokal memproses 96 CAT Field dan 96 catatan gap; 85 gap memenuhi syarat 
 ## Tahap berikutnya: pencocokan sliding-window 32 KiB
 
 Karena audit exact-size sebelumnya hanya menemukan payload BC1/DXT1, skrip baru disiapkan untuk mencari setiap slot gap 32 KiB di dalam payload tervalidasi yang berukuran minimal 32 KiB. Jendela payload di-hash pada interval 4 KiB, sehingga pengujian tidak lagi mensyaratkan ukuran total payload tepat 32 KiB dan dapat menangkap sebagian fragmen payload yang sejajar dengan interval tersebut. Ini tetap exact-match untuk rentang 32 KiB, bukan pencocokan parsial yang lebih pendek. Skrip belum dijalankan di CAT lokal. [Rencana](senran_field_gap_32k_sliding_payload_match_plan.md) · [skrip](../scripts/senran_field_gap_32k_sliding_payload_match_audit.py).
+
+
+## Pemeriksaan kode audit sliding-window 32 KiB
+
+Skrip sliding-window ditinjau dan self-test-nya diperluas untuk mencakup deteksi jendela 32 KiB pada offset +4 KiB serta penolakan payload yang melewati kandidat header DDS berikutnya. Ini memperkuat pengujian logika skrip, tetapi belum merupakan hasil eksekusi: self-test dan pemindaian pada CAT lokal masih menunggu. Metode tetap memakai langkah 4 KiB, sehingga offset lain dapat terlewat. [Skrip](../analysis/scripts/senran_field_gap_32k_sliding_payload_match_audit.py) · [rencana](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
