@@ -370,3 +370,13 @@ Di setiap Field CAT `00/02/00`: `touch_yuka` (lantai), `touch_kabe` (tembok), `t
 - pl22, pl39–41, pl44–49: tidak ada kostum bernomor sendiri di Model/Costume (dilewati).
 - pl25: wajah 8 group, tabel vis 7, group ke-8 tanpa tag (disembunyikan).
 - pl08: hanya ukuran HIN; pl35: tanpa BRK0 (NTRL).
+
+## Kurva animasi material (terverifikasi)
+
+tmd0 +0x60 = array key material, jumlah di +0xC4; tiap key 8 byte: u16 frame, u16 flag (2 / 0x103), f32 nilai. Record parameter material (u32 id, 4 byte nilai): id 0 = konstanta float; id > 0 = jumlah key, nilai = indeks key pertama (u32). Contoh:
+- bg00 WTR0 (16_bg00_15_a): p4..p7 = kurva 9001 key (start 0 / 9001 / 18002 / 27003), per frame, 0 → −1 / −8 / +1 / −6 dalam 9000 frame.
+- bg19 WTR0: p4..p7 = 2 key, 0 → −1 / −8 / +1 / −6 dalam 5000 frame (data sama, disimpan ringkas).
+- bg19 air terjun NRSC p5: 0 → −10 dalam 5000 frame; bg16 lava NRSC p5: 0 → +1 dalam 1000; asap 0 → −1 dalam 1000; bg57 halo bulan ADSC p5: 0 → +1 dalam 500.
+Semua kurva berakhir pada bilangan bulat (uv berulang mulus). Shader: NRS*/ADS*/ADT* VS (#247/#329/#64) `uv0 − m_Param[1].xy`; WTR0 PS #234 `normal(t2, (uv − P1.xy)·9)`, `normal(t3, (uv − P1.zw)·9)`. Satuan frame = 60 per detik.
+
+Belum: FLS0 (flow map, waktu dari m_SasParameter.x × p0, siklus p2/p4) dan NEO*; nilai m_SasParameter dari CPU belum ditemukan.

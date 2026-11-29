@@ -15,6 +15,10 @@ struct Material {
     int slots[8] = {-1, -1, -1, -1, -1, -1, -1, -1};  // texture indices (slot 0 = diffuse)
     float params[16] = {};
     int nslots = 0, nparams = 0;
+    // Animated params: record id > 0 = key count, value = first key in the model's material
+    // key array (+0x60, count +0xC4, 8 B: u16 frame, u16 flags, f32 value). 0 = constant.
+    uint32_t animStart[16] = {};
+    uint16_t animCount[16] = {};
 };
 
 struct SubMesh {
@@ -39,6 +43,7 @@ struct MeshData {
     uint32_t stride = 0, mask = 0, uvOff = 0;
     bool idx32 = false;
     uint32_t ngroups = 0;
+    std::vector<uint8_t> matKeys;        // material key array (8 B per key), see Material::animStart
     std::vector<std::string> groupTags;  // per draw group tag string (NTRL, BAKU, UNI, NNJ, ...)
     // skinning (vertex mask bit3): 4 x u8 weights + 4 x u8 bone indices per vertex
     std::vector<uint8_t> skin;  // 8 bytes per vertex
@@ -231,6 +236,14 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
         for (uint32_t j = 0; j < pc && j < 16; j++) {
             if (ps + j >= npar || parOff + 8ull * (ps + j + 1) > size) break;
             memcpy(&mt.params[j], h + parOff + 8ull * (ps + j) + 4, 4);
+            uint32_t pid = rd32(h + parOff + 8ull * (ps + j));
+            if (pid > 0 && pid < 65536) {
+                uint32_t st;
+                memcpy(&st, &mt.params[j], 4);
+                mt.animStart[j] = st;
+                mt.animCount[j] = (uint16_t)pid;
+                mt.params[j] = 0.0f;
+            }
             mt.nparams = (int)j + 1;
         }
         return mt.slots[0];
@@ -248,6 +261,12 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
         uint32_t ngrp = rd32(h + 0xA8), strLen = rd32(h + 0xC0);
         bool grpOk = grpOff && ngrp && grpOff + 56ull * ngrp <= size && refOff + 2ull * nref <= size;
         out.ngroups = grpOk ? ngrp : 0;
+        {
+            uint64_t ko = rd64(h + 0x60);
+            uint32_t nk = rd32(h + 0xC4);
+            if (ko && nk && nk < (1u << 22) && ko + 8ull * nk <= size)
+                out.matKeys.assign(h + ko, h + ko + 8ull * nk);
+        }
         // Tag tokens: clothing state NTRL / BRK0..BRK3 / BRKS, body size variant BAKU / HIN
         // (no token = shared by all). Both are filtered at draw time (SubMesh::stateBits/sizeBits).
         auto parseTag = [&](uint32_t so, uint8_t& stateBits, uint8_t& sizeBits) {

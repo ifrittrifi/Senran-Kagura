@@ -106,6 +106,7 @@ layout(location = 3) in uvec4 aI;
 layout(location = 4) in vec4 aUv12;
 layout(location = 5) in vec4 aCol;
 uniform mat4 uMvp;
+uniform vec2 uUvOfs;   // NRS*/ADS* VS: uv0 - m_Param[1].xy (material key curves)
 uniform int uSkinned;
 layout(std430, binding = 0) readonly buffer Bones { mat4 uBones[]; };
 out vec3 vWorld;
@@ -121,7 +122,7 @@ void main() {
             w.z * (uBones[aI.z] * p) + w.w * (uBones[aI.w] * p);
         p.w = 1.0;
     }
-    vWorld = p.xyz; vUv = aUv; vUv12 = aUv12; vCol = aCol; gl_Position = uMvp * p;
+    vWorld = p.xyz; vUv = aUv - uUvOfs; vUv12 = aUv12; vCol = aCol; gl_Position = uMvp * p;
 }
 )";
 
@@ -171,8 +172,10 @@ void main() {
     } else if (uUseTex > 0.5 && uMode == 2) {
         // Game shader (water VS #374 / PS #227): two normal maps,
         // uvA = uv - P1.xy, uvB = (uv.x - P1.x, uv.y - 0.1 * P1.y), both * tile.
-        vec2 uvA = (vUv - uScroll.xy) * uTile;
-        vec2 uvB = vec2(vUv.x - uScroll.x, vUv.y - 0.1 * uScroll.y) * uTile;
+        // WTR0 (VS #235 / PS #234): uvA = (uv - P1.xy) * 9, uvB = (uv - P1.zw) * 9,
+        // P1 = m_Param[1] from the material key curves.
+        vec2 uvA = (vUv - uScroll.xy) * 9.0;
+        vec2 uvB = (vUv - uScroll.zw) * 9.0;
         vec3 n1 = texture(uTex, uvA).xyz - 0.5;
         vec3 n2 = texture(uTex2, uvB).xyz - 0.5;
         vec3 nt = normalize(n1 * 2.0 + n2 * 2.0);
@@ -250,7 +253,13 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; uint8_t stateBits; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; uint8_t stateBits; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f;
+    // material key curves (sk::Material::animStart/animCount), sampled every frame
+    int animKind = 0;            // 0 none, 1 uv0 offset (NRS/ADS/ADT/SBS), 2 water P1
+    float prm[8] = {};
+    uint32_t aStart[8] = {};
+    uint16_t aCount[8] = {};
+};
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0, vbo2 = 0, cbo = 0;
@@ -265,6 +274,7 @@ struct GpuMesh {
     bool isFace = false;  // Model/Playable/plNN_00 (face, expression parts per draw group)
     uint32_t ngroups = 0;
     std::vector<std::string> groupTags;
+    std::vector<uint8_t> matKeys;  // material key curves (8 B per key)
     uint8_t stateMask = 0;
     uint8_t sizeMask = 0;   // union of body-size variants (1 BAKU, 2 HIN)  // union of clothing states this model has (0 = none tagged)
     std::vector<uint8_t> groupVis;  // per draw group, from Motion/*_vis.cat; empty = all visible
@@ -432,6 +442,24 @@ static void scanSceneTextures(const std::vector<std::string>& paths, Scene& sc) 
     }
 }
 
+// Material key curve (tmd0 +0x60): keys [start, start+count) of {u16 frame, u16 flags, f32 value},
+// linear between keys, repeating over the last key's frame (curves end on whole uv units, so the
+// wrap is seamless). frame = game frames (60 per second).
+static float sampleKeys(const std::vector<uint8_t>& k, uint32_t start, uint32_t count, float frame) {
+    if ((uint64_t)(start + count) * 8 > k.size() || !count) return 0.0f;
+    auto fr = [&](uint32_t i) { uint16_t f; memcpy(&f, &k[8ull * (start + i)], 2); return (float)f; };
+    auto val = [&](uint32_t i) { float v; memcpy(&v, &k[8ull * (start + i) + 4], 4); return v; };
+    if (count == 1) return val(0);
+    float last = fr(count - 1);
+    if (last > 0) frame = fmodf(frame, last);
+    if (frame <= fr(0)) return val(0);
+    uint32_t lo = 0, hi = count - 1;
+    while (hi - lo > 1) { uint32_t mid = (lo + hi) / 2; if (fr(mid) <= frame) lo = mid; else hi = mid; }
+    float f0 = fr(lo), f1 = fr(hi);
+    float t = f1 > f0 ? (frame - f0) / (f1 - f0) : 0.0f;
+    return val(lo) + (val(hi) - val(lo)) * t;
+}
+
 static int loadCatInto(const std::string& path, Scene& sc) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) { logf("open failed: %s", path.c_str()); return 0; }
@@ -590,6 +618,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         g.count = (GLsizei)md.idx.size();
         g.ngroups = md.ngroups;
         g.groupTags = md.groupTags;
+        g.matKeys = md.matKeys;
         int texd = 0;
         for (auto& s : md.subs) {
             GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group, false, s.sizeBits, s.stateBits};
@@ -628,7 +657,8 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
                 // Lightmapped stage materials: slots colorMap, speculerMap, multiMap, addMap
                 // [, colorMap2, blendMap, speculerMap2 for MT*].
-                bool bg = !memcmp(mt.shader, "BG", 2) || (!memcmp(mt.shader, "MT", 2) && mt.shader[2] != 'A');
+                bool bg = !memcmp(mt.shader, "BG", 2) || (!memcmp(mt.shader, "MT", 2) && mt.shader[2] != 'A') ||
+                          !memcmp(mt.shader, "NRS", 3);  // NRS*: PS #306/#215, same lighting as BGS
                 if (gs.mode == 0 && gs.tex && bg && md.bones.empty() && md.hasUv1 && mt.nslots >= 4) {
                     gs.mul = getTex(mi, mt.slots[2]);
                     gs.add = getTex(mi, mt.slots[3]);
@@ -642,6 +672,19 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                         }
                     }
                 }
+            }
+            {
+                bool anyAnim = false;
+                for (int k = 0; k < 8; k++) {
+                    gs.prm[k] = k < mt.nparams ? mt.params[k] : 0.0f;
+                    gs.aStart[k] = mt.animStart[k];
+                    gs.aCount[k] = mt.animCount[k];
+                    anyAnim |= mt.animCount[k] > 0;
+                }
+                if (!memcmp(mt.shader, "WTR", 3)) gs.animKind = 2;
+                else if (anyAnim && (!memcmp(mt.shader, "NRS", 3) || !memcmp(mt.shader, "ADS", 3) ||
+                                     !memcmp(mt.shader, "ADT", 3) || !memcmp(mt.shader, "SBS", 3)))
+                    gs.animKind = 1;
             }
             {
                 std::string tg = mt.shader[0] ? mt.shader : "----";
@@ -1294,7 +1337,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.6.5 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.7.0 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1337,6 +1380,7 @@ int main(int argc, char** argv) {
     glUniform1i(glGetUniformLocation(prog, "uBlendMap"), 4);
     glUniform1f(glGetUniformLocation(prog, "uLightScale"), kLightScale);
     GLint uAlphaRef = glGetUniformLocation(prog, "uAlphaRef");
+    GLint uUvOfs = glGetUniformLocation(prog, "uUvOfs");
     GLint uDebug = glGetUniformLocation(prog, "uDebug");
 
     std::vector<std::vector<std::string>> cats = listScenes(argc > 0 ? argv[0] : nullptr);
@@ -1467,18 +1511,20 @@ int main(int argc, char** argv) {
                     if (s.cull && !wire) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
                     glUniform1i(uMode, tex ? s.mode : 0);
-                    if (s.mode == 2) {
-                        // m_Param[1] for water is animated by the CPU (params tagged 9001; exact
-                        // formula not yet found in the exe). Stream flow along -v, same visual
-                        // direction as the waterfall layers: P1 = (0, -kWaterSpeed * t).
-                        // The shader scales (uv - P1) by the tile param (8 in bg00, 100 in bg07):
-                        // keep the drift constant in texture repeats per second.
-                        float sp = kWaterSpeed * 8.0f / std::max(s.tile, 1.0f);
-                        float off[4] = {0.0f, -fmodf(now * sp, 1000.0f), 0.0f, 0.0f};
-                        glUniform4fv(uScroll, 1, off);
-                    } else {
+                    float uvo[2] = {0.0f, 0.0f};
+                    if (s.animKind) {
+                        float p[8];
+                        for (int k = 0; k < 8; k++)
+                            p[k] = s.aCount[k] ? sampleKeys(m.matKeys, s.aStart[k], s.aCount[k], now * 60.0f) : s.prm[k];
+                        if (s.animKind == 1) { uvo[0] = p[4]; uvo[1] = p[5]; }
+                        else { float P1[4] = {p[4], p[5], p[6], p[7]}; glUniform4fv(uScroll, 1, P1); }
+                    } else if (s.mode != 2) {
                         glUniform4fv(uScroll, 1, s.scroll);
+                    } else {
+                        float z[4] = {0, 0, 0, 0};
+                        glUniform4fv(uScroll, 1, z);
                     }
+                    glUniform2fv(uUvOfs, 1, uvo);
                     glUniform1f(uTile, s.tile);
                     glUniform1f(uAlphaRef, s.mode >= 4 ? s.alphaRef : 0.25f);
                     if (tex && s.mode >= 4) {
