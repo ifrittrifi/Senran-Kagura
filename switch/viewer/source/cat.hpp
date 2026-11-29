@@ -201,9 +201,26 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
     // last row 0,0,0,1) followed by N bone records (hash, f32 x3 local bind translation,
     // i32 parent, 0). N is found by scanning the matrices.
     {
+        // exe CTmd2::Construct 0x1402BD9C0: flags +6 & 0x2000 -> section at +0xE0:
+        // +0x10 inverse-bind matrices, +0x18 bone records (24 B), +0x2C bone count. [V]
+        if ((mask & 0x2000) && size >= 0x110) {
+            uint64_t im = rd64(h + 0xF0), br = rd64(h + 0xF8);
+            uint32_t nb = rd32(h + 0x10C);
+            if (nb && im + 64ull * nb <= size && br + 24ull * nb <= size) {
+                for (uint32_t i = 0; i < nb; i++) {
+                    MeshData::Bone bn;
+                    memcpy(&bn.hash, h + br + 24ull * i, 4);
+                    memcpy(bn.t, h + br + 24ull * i + 4, 12);
+                    memcpy(&bn.parent, h + br + 24ull * i + 16, 4);
+                    out.bones.push_back(bn);
+                }
+                out.invBind.resize(16ull * nb);
+                memcpy(out.invBind.data(), h + im, 64ull * nb);
+            }
+        }
         uint64_t s = (slotOff + 12ull * nslot + 15) & ~15ull;
         uint32_t n = 0;
-        while (slotOff && s + 64ull * (n + 1) <= vb) {
+        while (out.bones.empty() && slotOff && s + 64ull * (n + 1) <= vb) {
             float m[16];
             memcpy(m, h + s + 64ull * n, 64);
             if (fabsf(m[3]) > 1e-4f || fabsf(m[7]) > 1e-4f || fabsf(m[11]) > 1e-4f ||

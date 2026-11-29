@@ -921,6 +921,28 @@ static int loadCatInto(const std::string& path, Scene& sc) {
 }
 
 // tmo1 animations of a Motion CAT, named from its name list.
+// Motion layers (from the act data: same frame count, disjoint bone sets per model): base X drives
+// the body (141 tracks), X_hd the face (74 = face model bones), X_hr the hair, X_wpNN the
+// weapons. All layers of the selected base play together; layers are not listed on their own.
+static bool isLayerName(const std::string& n) {
+    size_t u = n.rfind('_');
+    if (u == std::string::npos) return false;
+    std::string t = n.substr(u + 1);
+    if (t == "hd" || t == "hr") return true;
+    return t.size() == 4 && t[0] == 'w' && t[1] == 'p' && isdigit((unsigned char)t[2]) && isdigit((unsigned char)t[3]);
+}
+static std::vector<const sk::Anim*> animLayers(const Scene& sc) {
+    std::vector<const sk::Anim*> v;
+    if (sc.anim < 0 || sc.anim >= (int)sc.anims.size()) return v;
+    const std::string& base = sc.anims[sc.anim].name;
+    v.push_back(&sc.anims[sc.anim]);
+    for (auto& a : sc.anims)
+        if (&a != v[0] && a.name.size() > base.size() + 1 && !a.name.compare(0, base.size(), base) &&
+            a.name[base.size()] == '_' && isLayerName(a.name) && a.name.find('_', base.size() + 1) == std::string::npos)
+            v.push_back(&a);
+    return v;
+}
+
 static void loadAnims(const std::string& path, Scene& sc) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) { logf("anim: cannot open %s", path.c_str()); return; }
@@ -971,7 +993,7 @@ static void loadAnims(const std::string& path, Scene& sc) {
     fclose(f);
     sc.anim = -1;
     for (size_t i = 0; i < sc.anims.size(); i++)
-        if (sc.anims[i].name.find("ntrl00") != std::string::npos && sc.anims[i].name.find("_sin") == std::string::npos) { sc.anim = (int)i; break; }
+        if (sc.anims[i].name.find("ntrl00") != std::string::npos && sc.anims[i].name.find("_sin") == std::string::npos && !isLayerName(sc.anims[i].name)) { sc.anim = (int)i; break; }
     if (sc.anim < 0 && !sc.anims.empty()) sc.anim = 0;
     logf("anim: %s -> %zu motions, current %s", path.c_str(), sc.anims.size(),
          sc.anim >= 0 ? sc.anims[sc.anim].name.c_str() : "-");
@@ -1082,6 +1104,12 @@ static void poseScene(Scene& sc) {
     const sk::Anim* an = (sc.anim >= 0 && sc.anim < (int)sc.anims.size()) ? &sc.anims[sc.anim] : nullptr;
     static const sk::Anim kEmpty;
     const sk::Anim& A = an ? *an : kEmpty;
+    std::vector<const sk::Anim*> layers = animLayers(sc);
+    auto localOf = [&](uint32_t h, const float* t, float fr, float* L) {
+        for (auto* l : layers)
+            if (l->byHash.count(h)) { l->local(h, t, fr, L); return; }
+        A.local(h, t, fr, L);  // no track: bind (identity rotation + bind translation, exe 0x14006BA00)
+    };
     float frame = an ? fmodf(sc.animTime * 60.0f, (float)an->frames + 1.0f) : 0.0f;
     int body = -1;
     for (size_t i = 0; i < sc.meshes.size(); i++)
@@ -1103,7 +1131,7 @@ static void poseScene(Scene& sc) {
         bool isB = &m == &sc.meshes[body];
         for (size_t i = 0; i < nb; i++) {
             float L[16];
-            A.local(m.bones[i].hash, m.bones[i].t, frame, L);
+            localOf(m.bones[i].hash, m.bones[i].t, frame, L);
             if (isB && !sc.boneScl.empty()) {  // plbodyscl.bin: local offset + scale (children inherit)
                 auto it = sc.boneScl.find(m.bones[i].hash);
                 if (it != sc.boneScl.end()) {
@@ -1679,7 +1707,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("Senran-Switch 0.8.3 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.4 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1782,7 +1810,10 @@ int main(int argc, char** argv) {
         if (down & HidNpadButton_StickR) clothState = (clothState + 1) % 6;
         if (!sc.anims.empty() && (down & (HidNpadButton_Left | HidNpadButton_Right))) {
             int n = (int)sc.anims.size();
-            sc.anim = (sc.anim + ((down & HidNpadButton_Right) ? 1 : n - 1)) % n;
+            for (int k = 0; k < n; k++) {
+                sc.anim = (sc.anim + ((down & HidNpadButton_Right) ? 1 : n - 1)) % n;
+                if (!isLayerName(sc.anims[sc.anim].name)) break;
+            }
             sc.animTime = 0;
             logf("motion %d/%d %s (%u frames)", sc.anim + 1, n, sc.anims[sc.anim].name.c_str(),
                  sc.anims[sc.anim].frames);
