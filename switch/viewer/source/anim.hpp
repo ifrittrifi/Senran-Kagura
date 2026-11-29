@@ -64,46 +64,26 @@ struct Anim {
         return true;
     }
 
-    // Linear interpolation of one channel; returns false when the channel has no keys.
-    // Rotation channels (rot = true) are 16-bit angles that wrap at +-32768: interpolate along
-    // the shortest arc, otherwise a key pair like 32000 -> -32000 spins a full turn in one frame
-    // (pl09: 405 such pairs over 88 motions -> flickering hands).
-    bool sample(uint32_t c, float f, float& out, bool rot = false) const {
+    // One channel at integer frame (int)f; returns false when the channel has no keys.
+    // Both key formats are step-sampled like the exe: the key with the largest frame <= (int)f,
+    // the last key once frame >= last frame, key 0 before the first key (key search 0x1402AC560,
+    // i16 evaluator 0x1402A83E0 reads that key's value directly - no interpolation).
+    bool sample(uint32_t c, float f, float& out, bool = false) const {
         const Ch& k = ch[c];
         if (!k.count) return false;
-        if (floatKeys) {
-            auto fr = [&](uint32_t i) { uint16_t v; memcpy(&v, &keys[(size_t)keySize * (k.start + i)], 2); return v; };
-            uint32_t fi = (uint32_t)(f < 0 ? 0 : f), idx = 0;
-            if (fi >= fr(k.count - 1)) idx = k.count - 1;
-            else {
-                uint32_t lo = 0, hi = k.count - 1;  // largest key frame <= fi
-                while (lo < hi) { uint32_t mid = (lo + hi + 1) / 2; if (fr(mid) <= fi) lo = mid; else hi = mid - 1; }
-                idx = lo;
-            }
-            memcpy(&out, &keys[(size_t)keySize * (k.start + idx) + 4], 4);
-            return true;
+        auto fr = [&](uint32_t i) { uint16_t v; memcpy(&v, &keys[(size_t)keySize * (k.start + i)], 2); return v; };
+        uint32_t fi = (uint32_t)(f < 0 ? 0 : f), idx = 0;
+        if (fi >= fr(k.count - 1)) idx = k.count - 1;
+        else {
+            uint32_t lo = 0, hi = k.count - 1;  // largest key frame <= fi
+            while (lo < hi) { uint32_t mid = (lo + hi + 1) / 2; if (fr(mid) <= fi) lo = mid; else hi = mid - 1; }
+            idx = lo;
         }
-        auto key = [&](uint32_t i, uint16_t& fr, int16_t& v) {
-            memcpy(&fr, &keys[(size_t)keySize * (k.start + i)], 2);
-            memcpy(&v, &keys[(size_t)keySize * (k.start + i) + 2], 2);
-        };
-        uint16_t f0, f1; int16_t v0, v1;
-        key(0, f0, v0);
-        if (f <= f0 || k.count == 1) { out = v0; return true; }
-        uint32_t lo = 0, hi = k.count - 1;
-        key(hi, f1, v1);
-        if (f >= f1) { out = v1; return true; }
-        while (hi - lo > 1) {
-            uint32_t mid = (lo + hi) / 2;
-            uint16_t fm; int16_t vm;
-            key(mid, fm, vm);
-            if (fm <= f) lo = mid; else hi = mid;
-        }
-        key(lo, f0, v0); key(hi, f1, v1);
-        float t = (f - f0) / (float)(f1 - f0);
-        float dv = (float)v1 - (float)v0;
-        if (rot) { if (dv > 32768.0f) dv -= 65536.0f; else if (dv < -32768.0f) dv += 65536.0f; }
-        out = v0 + dv * t;
+        const uint8_t* kp = &keys[(size_t)keySize * (k.start + idx)];
+        if (floatKeys) { memcpy(&out, kp + 4, 4); return true; }
+        int16_t v;
+        memcpy(&v, kp + 2, 2);
+        out = (float)v;
         return true;
     }
 

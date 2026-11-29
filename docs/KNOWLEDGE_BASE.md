@@ -245,3 +245,7 @@ Viewer 0.8.2 memakai komposisi ini (wajah, rambut, kulit, seragam, motion sendir
 - bg57 (file bg58.cat): model `bg57_base_02_s_a` (pass 2): BGS3 + ADSC (flag 1 = aditif SRC_ALPHA, ONE), tekstur {bg57_moon, bg57_moon01, color00, color01}, ADSC p5 kurva 0→1 / 500 frame. `bg57_base_02_s_o_j` (pass 1, BGG3) memakai {bg57_hinoko00, bg57_moon, color01}.
 - m_Param = 32 float (cb4[4..11]); viewer ≤0.8.4 hanya mengirim 16 → material BGG (23 param) terpotong. Diperbaiki di 0.8.5.
 - [?] lens flare (record post-effect +0xC8) dan posisi matahari untuk flare belum dipetakan.
+
+## Sampling motion tmo1 (koreksi) [V]
+- Kunci i16 (4 B) TIDAK diinterpolasi: evaluator 0x1402A8760 memotong frame ke int (cvttss2si → u16), 0x1402A83E0 mencari kunci via 0x1402AC560 (kunci terakhir bila frame ≥ frame kunci terakhir; selain itu kunci dengan frame terbesar ≤ frame) lalu memakai nilainya langsung. Sama untuk kunci float 8 B (0x1402A8670). Hanya kunci 16 B (0x1402A8890/0x1402A84F0) yang punya mode linear (flag kunci +2 & 0xF = 2/3).
+- Viewer ≤0.8.5 menginterpolasi linear (dengan "shortest arc" tebakan). Data pl09: 867 pasangan kunci rotasi melompat 90–270° (balik Euler) di 73 motion → interpolasi memutar tulang lewat pose antara = kedipan anggota badan. 0.8.6: step seperti exe.
