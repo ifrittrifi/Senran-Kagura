@@ -112,6 +112,6 @@ Analisis: [senran_field_gap_bc1_payload_match_findings.md](../analysis/reports/s
 
 Temuan: [senran_field_gap_32k_all_format_payload_match_findings.md](../analysis/reports/senran_field_gap_32k_all_format_payload_match_findings.md). Laporan mentah: [senran_field_gap_32k_all_format_payload_match_audit.txt](../analysis/reports/senran_field_gap_32k_all_format_payload_match_audit.txt).
 
-| 37 | Persiapan pencocokan sliding-window payload 32 KiB | Skrip dan rencana tersedia; menunggu self-test dan pemindaian lokal | Jendela 32 KiB di dalam payload tervalidasi berukuran minimal 32 KiB akan di-hash setiap 4 KiB, lalu dibandingkan dengan slot gap. Metode memperluas payload size yang diuji, tetapi tidak mencakup seluruh offset byte atau fragmen lebih pendek dari 32 KiB. |
+| 37 | Persiapan pencocokan sliding-window payload 32 KiB | Skrip dan rencana tersedia; menunggu self-test dan pemindaian lokal | Jendela 32 KiB di dalam payload tervalidasi berukuran minimal 32 KiB akan di-hash setiap 4 KiB, lalu dibandingkan dengan slot gap. Self-test diperluas untuk menguji deteksi offset +4 KiB dan penolakan payload yang melampaui kandidat header berikutnya; belum dijalankan. Metode tidak mencakup seluruh offset byte atau fragmen lebih pendek dari 32 KiB. |
 
 Skrip: [senran_field_gap_32k_sliding_payload_match_audit.py](../scripts/senran_field_gap_32k_sliding_payload_match_audit.py). Rencana: [senran_field_gap_32k_sliding_payload_match_plan.md](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
