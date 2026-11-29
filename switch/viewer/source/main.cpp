@@ -259,6 +259,7 @@ struct GpuMesh {
     bool isBody = false;  // loaded from Model/Costume (the character's body)
     bool isFace = false;  // Model/Playable/plNN_00 (face, expression parts per draw group)
     uint32_t ngroups = 0;
+    std::vector<std::string> groupTags;
     std::vector<uint8_t> groupVis;  // per draw group, from Motion/*_vis.cat; empty = all visible
 };
 
@@ -268,6 +269,7 @@ struct Scene {
     uint32_t texLoaded = 0, texFailed = 0;
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
+    bool ninja = false;  // body costume is Model/Costume/Ninja (face iris variant NNJ)
     std::map<std::string, std::pair<int, int>> matStats;  // shader tag -> (subs, render mode)
     std::vector<sk::Anim> anims;  // character scenes: Motion/Player/plNN_act.cat
     // Texture-by-name across all CATs of a scene: a costume may carry a 4x4 placeholder
@@ -548,6 +550,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         glBindVertexArray(0);
         g.count = (GLsizei)md.idx.size();
         g.ngroups = md.ngroups;
+        g.groupTags = md.groupTags;
         int texd = 0;
         for (auto& s : md.subs) {
             GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group, false, s.sizeBits};
@@ -795,6 +798,18 @@ static void poseScene(Scene& sc) {
 // u32 part count (= draw groups of the target model), 8 bytes, then one byte per frame per part.
 // "plNN_ct_face_defa" = default face: groups 0-1 shown, expression overlays (blush, tears,
 // closed-eye lines) hidden.
+// Face draw groups beyond the _vis table (e.g. pl34: 9 groups, table has 7) carry costume tags:
+// UNI = iris for school uniform / other outfits, NNJ = shinobi-transformed iris (Ninja costume).
+static void applyFaceVis(GpuMesh& m, const std::vector<uint8_t>& parts, bool ninja) {
+    m.groupVis.assign(m.ngroups, 0);
+    for (uint32_t g = 0; g < m.ngroups; g++) {
+        if (g < parts.size()) { m.groupVis[g] = parts[g]; continue; }
+        const std::string t = g < m.groupTags.size() ? m.groupTags[g] : std::string();
+        if (t.find("NNJ") != std::string::npos) m.groupVis[g] = ninja;
+        else if (t.find("UNI") != std::string::npos) m.groupVis[g] = !ninja;
+    }
+}
+
 static void loadFaceVis(const std::string& path, Scene& sc) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) { logf("vis: cannot open %s", path.c_str()); return; }
@@ -818,7 +833,7 @@ static void loadFaceVis(const std::string& path, Scene& sc) {
     fclose(f);
     int applied = 0;
     for (auto& m : sc.meshes)
-        if (m.isFace && !parts.empty() && m.ngroups == parts.size()) { m.groupVis = parts; applied++; }
+        if (m.isFace && !parts.empty()) { applyFaceVis(m, parts, sc.ninja); applied++; }
     logf("vis: %s ct_face_defa parts=%zu applied to %d face mesh(es)", path.c_str(), parts.size(), applied);
 }
 
@@ -828,12 +843,13 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     for (int k = 0; k < 3; k++) { sc.bmin[k] = 1e30f; sc.bmax[k] = -1e30f; }
     int n = 0;
     scanSceneTextures(paths, sc);
+    sc.ninja = false;
+    for (auto& p : paths) if (p.find("/Costume/Ninja/") != std::string::npos) sc.ninja = true;
     auto applyVis = [&]() {
         for (auto& p : paths) if (p.rfind("vis:", 0) == 0) loadFaceVis(p.substr(4), sc);
         for (auto& m : sc.meshes)  // no usable vis table: default face = first two draw groups
             if (m.isFace && m.groupVis.empty() && m.ngroups > 2) {
-                m.groupVis.assign(m.ngroups, 0);
-                m.groupVis[0] = m.groupVis[1] = 1;
+                applyFaceVis(m, {1, 1, 0, 0, 0, 0, 0}, sc.ninja);
                 logf("vis: default face groups 0-1 of %u", m.ngroups);
             }
     };
@@ -1100,7 +1116,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.0 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.1 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);

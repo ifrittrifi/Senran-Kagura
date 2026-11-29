@@ -38,6 +38,7 @@ struct MeshData {
     uint32_t stride = 0, mask = 0, uvOff = 0;
     bool idx32 = false;
     uint32_t ngroups = 0;
+    std::vector<std::string> groupTags;  // per draw group tag string (NTRL, BAKU, UNI, NNJ, ...)
     // skinning (vertex mask bit3): 4 x u8 weights + 4 x u8 bone indices per vertex
     std::vector<uint8_t> skin;  // 8 bytes per vertex
     struct Bone { uint32_t hash; float t[3]; int32_t parent; };
@@ -273,6 +274,11 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
                 uint32_t cnt = gr[24], first = rd32(gr + 32), so = rd32(gr + 40);
                 bool vis; uint8_t szb;
                 parseTag(so, vis, szb);
+                if (strOff && so < strLen && strOff + strLen <= size)
+                    out.groupTags.emplace_back((const char*)h + strOff + so,
+                                               strnlen((const char*)h + strOff + so, strLen - so));
+                else
+                    out.groupTags.emplace_back();
                 int cur = -1;
                 for (uint32_t k = 0; k < cnt && first + k < nref; k++) {
                     uint16_t ref;

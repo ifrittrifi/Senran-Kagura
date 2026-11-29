@@ -317,3 +317,7 @@ Nama resource shader DXBC memberi arti slot material:
 - **MT0*/MT1*** (PS #57): tambahan `colorMap2` (uv2), `blendMap` (uv1), `speculerMap2`. Bobot lapis A: w = max(a0 − (1 − blend.x), 0) × alpha vertex; warna = A·w + B·(1 − w).
 - Vertex: warna RGBA8 tepat sebelum uv0; uv1 (bit 0x20) = UV lightmap 0–1; uv2 (bit 0x40) = UV lapis kedua.
 - `non_mul` putih / `non_add` hitam = placeholder tanpa lightmap. Lightmap tersimpan gelap (rata-rata ~0.28); viewer memakai skala 2.0 sampai exposure post-process ditemukan.
+
+## Iris wajah per kostum (pl34)
+
+Model wajah pl34 punya 9 draw group, tetapi entri `ct_face_defa` di `_vis.cat` hanya 7 bagian. Group 7 bertag `UNI` (iris biasa) dan group 8 bertag `NNJ` (iris shinobi, tekstur `pl34_eye_tensin`). Entri tensin (9 bagian) frame 0 = `1 1 0 0 0 0 0 1 0`. Aturan viewer: group di luar tabel vis mengikuti tag; `NNJ` tampil untuk kostum Ninja, `UNI` untuk kostum lain.
