@@ -1053,6 +1053,8 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             std::string scl = root + "/Binary/Param/Player/plbodyscl.bin";
             if (fileExists(scl)) sc.push_back("scl:" + scl + "#" + id);
             std::string act = root + "/Motion/Player/pl" + id + "_act.cat";
+            // Characters without their own motion CAT (pl42-46, pl49-69) use the shared plcmn_act.cat
+            if (!fileExists(act)) act = root + "/Motion/Player/plcmn_act.cat";
             if (fileExists(act)) sc.push_back("anim:" + act);
             std::string vis = root + "/Motion/Player/pl" + id + "_act_vis.cat";
             if (fileExists(vis)) sc.push_back("vis:" + vis);
@@ -1214,10 +1216,46 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 }
 
 // ------------------------------------------------------------------ main
+// 24-bit BMP of the current back buffer (GL rows are bottom-up, like BMP).
+static void saveShot() {
+    const int W = 1280, H = 720;
+    std::vector<uint8_t> px(W * H * 4);
+    glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+    std::string dir = std::string(kDir) + "/shots";
+    mkdir(dir.c_str(), 0777);
+    char name[256];
+    for (int i = 0; i < 10000; i++) {
+        snprintf(name, sizeof name, "%s/shot_%04d.bmp", dir.c_str(), i);
+        if (!fileExists(name)) break;
+    }
+    FILE* f = fopen(name, "wb");
+    if (!f) { logf("screenshot: cannot write %s", name); return; }
+    uint32_t rowBytes = W * 3, dataSize = rowBytes * H;
+    uint8_t hd[54] = {'B', 'M'};
+    uint32_t v;
+    v = 54 + dataSize; memcpy(hd + 2, &v, 4);
+    v = 54; memcpy(hd + 10, &v, 4);
+    v = 40; memcpy(hd + 14, &v, 4);
+    v = W; memcpy(hd + 18, &v, 4);
+    v = H; memcpy(hd + 22, &v, 4);
+    uint16_t planes = 1, bpp = 24;
+    memcpy(hd + 26, &planes, 2); memcpy(hd + 28, &bpp, 2);
+    v = dataSize; memcpy(hd + 34, &v, 4);
+    fwrite(hd, 1, 54, f);
+    std::vector<uint8_t> row(rowBytes);
+    for (int y = 0; y < H; y++) {
+        const uint8_t* src = &px[(size_t)y * W * 4];
+        for (int x = 0; x < W; x++) { row[3 * x] = src[4 * x + 2]; row[3 * x + 1] = src[4 * x + 1]; row[3 * x + 2] = src[4 * x]; }
+        fwrite(row.data(), 1, rowBytes, f);
+    }
+    fclose(f);
+    logf("screenshot: %s", name);
+}
+
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.6.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.6.2 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1456,8 +1494,12 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            hud.text(16, 690, "L/R scene  D-pad L/R motion  Up pause  Down body  R-stick state  L-stick mat  A tex  Y wire  X cam  -HUD +exit", 1.5f, 0.7f, 0.7f, 0.7f);
+            hud.text(16, 690, "L/R scene  D-pad motion/pause/body  R-stick state  L-stick mat  A tex  Y wire  X cam  ZL+ZR shot  -HUD +exit", 1.5f, 0.7f, 0.7f, 0.7f);
         }
+        // ZL + ZR: save the frame to sdmc:/switch/senran-viewer/shots/ (the system capture button
+        // refuses homebrew run as an applet: "could not save")
+        if (((down & HidNpadButton_ZR) && (held & HidNpadButton_ZL)) || ((down & HidNpadButton_ZL) && (held & HidNpadButton_ZR)))
+            saveShot();
         eglSwapBuffers(s_display, s_surface);
     }
 
