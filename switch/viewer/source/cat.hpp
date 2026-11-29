@@ -298,6 +298,7 @@ struct TexGroup {
     uint64_t off = 0, size = 0;  // the bundle or GNF leaf
     bool gnf = false;
     std::vector<std::pair<uint64_t, uint64_t>> entries;  // bundle entries (abs offset, size)
+    std::vector<std::string> names;  // texture names from the node's name list (same order)
 };
 
 inline bool parseBundle(CatReader& r, uint64_t off, uint64_t size, TexGroup& g) {
@@ -307,7 +308,7 @@ inline bool parseBundle(CatReader& r, uint64_t off, uint64_t size, TexGroup& g) 
     if (!n || n > 4096 || hdr != 0x0C + 4 * n || total != size || first != 0) return false;
     std::vector<uint8_t> t(4ull * n);
     if (!r.read(off + 0x0C, t.data(), t.size())) return false;
-    g = TexGroup{off, size, false, {}};
+    g = TexGroup{off, size, false, {}, {}};
     for (uint32_t i = 0; i < n; i++) {
         uint64_t a = hdr + rd32(&t[4 * i]);
         uint64_t b = (i + 1 < n) ? hdr + rd32(&t[4 * (i + 1)]) : total;
@@ -318,19 +319,54 @@ inline bool parseBundle(CatReader& r, uint64_t off, uint64_t size, TexGroup& g) 
 }
 
 // Collect tmd0 leaves and texture groups in file order.
+inline std::vector<std::string> parseNames(const std::string& txt) {
+    std::vector<std::string> out;
+    size_t p = 0;
+    while (p < txt.size() && txt[p]) {
+        size_t e = txt.find(',', p);
+        if (e == std::string::npos) break;
+        out.push_back(txt.substr(p, e - p));
+        p = e + 1;
+        while (p < txt.size() && (txt[p] == '\r' || txt[p] == '\n')) p++;
+    }
+    return out;
+}
+
+// Collect tmd0 leaves and texture groups in file order. A type-0 node whose first child is
+// a name list and that yields exactly one texture group gives that group its names.
 inline void collect(CatReader& r, uint64_t start, uint64_t size,
                     std::vector<std::pair<uint64_t, uint64_t>>& meshes,
                     std::vector<TexGroup>& groups, int depth = 0) {
     std::vector<std::pair<uint32_t, uint32_t>> kids;
     if (depth < 10 && r.node(start, size, kids)) {
-        for (auto& k : kids)
-            if (k.second) collect(r, start + k.first, k.second, meshes, groups, depth + 1);
+        std::vector<std::string> names;
+        size_t before = groups.size();
+        for (size_t i = 0; i < kids.size(); i++) {
+            auto& k = kids[i];
+            if (!k.second) continue;
+            if (i == 0 && k.second < 0x10000) {
+                uint8_t m[4] = {0, 0, 0, 0};
+                std::vector<std::pair<uint32_t, uint32_t>> sub;
+                r.read(start + k.first, m, 4);
+                if (memcmp(m, "tmd0", 4) && memcmp(m, "GNF ", 4) && memcmp(m, "DDS ", 4) &&
+                    !r.node(start + k.first, k.second, sub)) {
+                    std::string txt(k.second, '\0');
+                    if (r.read(start + k.first, &txt[0], txt.size())) names = parseNames(txt);
+                    TexGroup probe;
+                    if (!names.empty() && !parseBundle(r, start + k.first, k.second, probe)) continue;
+                    names.clear();
+                }
+            }
+            collect(r, start + k.first, k.second, meshes, groups, depth + 1);
+        }
+        if (!names.empty() && groups.size() == before + 1 && groups.back().names.empty())
+            groups.back().names = names;
         return;
     }
     uint8_t m[4];
     if (size < 16 || !r.read(start, m, 4)) return;
     if (!memcmp(m, "tmd0", 4)) { meshes.push_back({start, size}); return; }
-    if (!memcmp(m, "GNF ", 4)) { groups.push_back(TexGroup{start, size, true, {}}); return; }
+    if (!memcmp(m, "GNF ", 4)) { groups.push_back(TexGroup{start, size, true, {}, {}}); return; }
     TexGroup g;
     if (parseBundle(r, start, size, g)) groups.push_back(std::move(g));
 }

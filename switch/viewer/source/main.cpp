@@ -220,10 +220,19 @@ struct Scene {
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
     std::vector<sk::Anim> anims;  // character scenes: Motion/Player/plNN_act.cat
+    // Texture-by-name across all CATs of a scene: a costume may carry a 4x4 placeholder
+    // (e.g. skin00_EE) while the character CAT holds the real 1024x1024 texture.
+    struct TexRef { std::string path; int group = -1, entry = -1; uint64_t pixels = 0; };
+    std::unordered_map<std::string, TexRef> bestByName;
+    std::unordered_map<std::string, uint64_t> pixelsAt;   // "path#g#e" -> w*h
+    std::unordered_map<std::string, GLuint> texByKey;     // "path#g#e" -> GL id
     int anim = -1;
     float animTime = 0;
 
     void clear() {
+        bestByName.clear();
+        pixelsAt.clear();
+        texByKey.clear();
         anims.clear();
         anim = -1;
         animTime = 0;
@@ -277,6 +286,62 @@ static GLuint uploadTex(const sk::TexImage& t) {
     return id;
 }
 
+static bool decodeGroupEntry(sk::CatReader& r, const sk::TexGroup& g, int ti, sk::TexImage& img) {
+    if (g.gnf) {
+        std::vector<uint8_t> buf(g.size);
+        if (!r.read(g.off, buf.data(), buf.size())) return false;
+        auto list = sk::parseGnf(buf.data(), buf.size());
+        return (size_t)ti < list.size() && sk::decodeGnf(buf.data(), buf.size(), list[ti], img);
+    }
+    if ((size_t)ti >= g.entries.size()) return false;
+    std::vector<uint8_t> b(g.entries[ti].second);
+    return r.read(g.entries[ti].first, b.data(), b.size()) && sk::decodeDds(b.data(), b.size(), img);
+}
+
+static std::string texKey(const std::string& path, int g, int e) {
+    return path + "#" + std::to_string(g) + "#" + std::to_string(e);
+}
+
+// Pre-scan: texture names and sizes of every CAT in the scene.
+static void scanSceneTextures(const std::vector<std::string>& paths, Scene& sc) {
+    for (auto& path : paths) {
+        if (path.rfind("anim:", 0) == 0) continue;
+        FILE* f = fopen(path.c_str(), "rb");
+        if (!f) continue;
+        fseeko(f, 0, SEEK_END);
+        uint64_t size = (uint64_t)ftello(f);
+        sk::CatReader r(f);
+        std::vector<std::pair<uint64_t, uint64_t>> ml;
+        std::vector<sk::TexGroup> gs;
+        sk::collect(r, 0, size, ml, gs);
+        for (size_t gi = 0; gi < gs.size(); gi++) {
+            const auto& g = gs[gi];
+            std::vector<uint64_t> px;
+            if (g.gnf) {
+                std::vector<uint8_t> hd(std::min<uint64_t>(g.size, 0x2100));
+                if (r.read(g.off, hd.data(), hd.size()))
+                    for (auto& t : sk::parseGnf(hd.data(), hd.size())) px.push_back((uint64_t)t.w * t.h);
+            } else {
+                for (auto& e : g.entries) {
+                    uint8_t hd[20] = {0};
+                    uint64_t p = 0;
+                    if (e.second >= 20 && r.read(e.first, hd, 20) && !memcmp(hd, "DDS ", 4))
+                        p = (uint64_t)sk::le32(hd + 12) * sk::le32(hd + 16);
+                    px.push_back(p);
+                }
+            }
+            for (size_t ti = 0; ti < px.size(); ti++) {
+                sc.pixelsAt[texKey(path, (int)gi, (int)ti)] = px[ti];
+                if (ti < g.names.size()) {
+                    auto& best = sc.bestByName[g.names[ti]];
+                    if (px[ti] > best.pixels) best = {path, (int)gi, (int)ti, px[ti]};
+                }
+            }
+        }
+        fclose(f);
+    }
+}
+
 static int loadCatInto(const std::string& path, Scene& sc) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) { logf("open failed: %s", path.c_str()); return 0; }
@@ -296,6 +361,39 @@ static int loadCatInto(const std::string& path, Scene& sc) {
     auto getTex = [&](size_t gi, int ti) -> GLuint {
         if (gi >= groups.size() || ti < 0) return 0;
         auto& g = groups[gi];
+        if ((size_t)ti < g.names.size()) {
+            auto it = sc.bestByName.find(g.names[ti]);
+            uint64_t own = sc.pixelsAt[texKey(path, (int)gi, ti)];
+            if (it != sc.bestByName.end() && it->second.pixels > own &&
+                !(it->second.path == path && it->second.group == (int)gi && it->second.entry == ti)) {
+                const auto& b = it->second;
+                std::string key = texKey(b.path, b.group, b.entry);
+                auto hit = sc.texByKey.find(key);
+                if (hit != sc.texByKey.end()) return hit->second;
+                GLuint id = 0;
+                FILE* f2 = fopen(b.path.c_str(), "rb");
+                if (f2) {
+                    fseeko(f2, 0, SEEK_END);
+                    uint64_t sz2 = (uint64_t)ftello(f2);
+                    sk::CatReader r2(f2);
+                    std::vector<std::pair<uint64_t, uint64_t>> ml2;
+                    std::vector<sk::TexGroup> gs2;
+                    sk::collect(r2, 0, sz2, ml2, gs2);
+                    sk::TexImage img;
+                    if ((size_t)b.group < gs2.size() && decodeGroupEntry(r2, gs2[b.group], b.entry, img))
+                        id = uploadTex(img);
+                    fclose(f2);
+                }
+                if (id) {
+                    sc.textures.push_back(id);
+                    sc.texLoaded++;
+                    logf("    texture %s: using %llux larger copy from %s", g.names[ti].c_str(),
+                         (unsigned long long)(own ? b.pixels / own : 0), b.path.c_str());
+                    sc.texByKey[key] = id;
+                    return id;
+                }
+            }
+        }
         auto& c = cache[gi];
         if (c.size() <= (size_t)ti) c.resize(ti + 1, (GLuint)-1);
         if (c[ti] != (GLuint)-1) return c[ti];
@@ -528,6 +626,23 @@ static void poseScene(Scene& sc) {
     std::unordered_map<uint32_t, int> bodyIdx;
     for (size_t i = 0; i < B.bones.size(); i++) bodyIdx[B.bones[i].hash] = (int)i;
     int head = -1;
+    // Head bone when a model shares no bone with the body: pl00 body head hash, else the
+    // highest bind-pose bone that has at least 3 children.
+    auto headFallback = [&]() -> int {
+        auto it = bodyIdx.find(0x09D5BED7u);
+        if (it != bodyIdx.end()) return it->second;
+        std::vector<float> wy(B.bones.size(), 0.0f);
+        std::vector<int> kids(B.bones.size(), 0);
+        int best = -1;
+        for (size_t i = 0; i < B.bones.size(); i++) {
+            int p = B.bones[i].parent;
+            wy[i] = B.bones[i].t[1] + (p >= 0 ? wy[p] : 0.0f);
+            if (p >= 0) kids[p]++;
+        }
+        for (size_t i = 0; i < B.bones.size(); i++)
+            if (kids[i] >= 3 && (best < 0 || wy[i] > wy[best])) best = (int)i;
+        return best;
+    };
     for (size_t mi = 0; mi < sc.meshes.size(); mi++) {
         GpuMesh& m = sc.meshes[mi];
         if (!m.skinned || (int)mi == body) continue;
@@ -537,7 +652,8 @@ static void poseScene(Scene& sc) {
             if (it != bodyIdx.end()) { attach = B.bones[it->second].parent; break; }
         }
         if (attach < 0) attach = head;
-        else if (head < 0) head = attach;
+        if (attach < 0) attach = headFallback();
+        if (head < 0) head = attach;
         evalChain(m, attach >= 0 ? &GB[16 * attach] : nullptr, GX);
     }
 }
@@ -547,6 +663,7 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     sc.clear();
     for (int k = 0; k < 3; k++) { sc.bmin[k] = 1e30f; sc.bmax[k] = -1e30f; }
     int n = 0;
+    scanSceneTextures(paths, sc);
     for (auto& p : paths) {
         if (p.rfind("anim:", 0) == 0) loadAnims(p.substr(5), sc);
         else n += loadCatInto(p, sc);
@@ -693,7 +810,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.0 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.1 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
