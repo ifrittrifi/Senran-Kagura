@@ -129,6 +129,10 @@ Fungsi-fungsi ini dibaca per topik, bukan berurutan. Hasilnya ada di `docs/KNOWL
 | 0x1402BC2C0–0x1402BC6E0 | CTmd2Instance: init, update frame, matriks group | sebagian |
 | 0x1402BD430, 0x1402BD9C0 | CTmd2::Construct (pemetaan header tmd0) | sebagian |
 | 0x1402C0110, 0x1402C0590, 0x1402C13A0, 0x1402C19C0 | evaluasi kurva material dan animasi objek | sebagian |
+| 0x1402A7700 | matriks lokal motion dari Euler (diuji numerik: Rx·Ry·Rz baris, sama dengan 0x140083D10); hasil diteruskan ke 0x14006E3F0 (belum dibaca) | utuh |
+| 0x1402A7FB0 | jalur lokal tulang yang punya pasangan (+0x34 ≥ 0): translasi dinegasi lalu disusun ulang, memanggil 0x140083D10 dan 0x14000AA10 | sebagian |
+| 0x1402AB040–0x1402AB0D9, 0x1402AB5D0, 0x1402AB640 | CTmoInstance: rekaman per tulang 0x38 B (+0x30 indeks, +0x32 indeks remap, +0x34 pasangan, default −1); 0x1402AB5D0 mengisi pasangan dari daftar (a,b): rec[b]+0x34 = rec[a]+0x30 | utuh |
+| 0x1402A75F0 | loader tmo1: hanya bit 0/1 flag +8 yang dipakai (format kunci) | utuh |
 | 0x140021E30, 0x1402BFE10, 0x1402BFE90, 0x1402BFF10, 0x1402C0230, 0x1402C0510, 0x1402C1340, 0x1402A3860 | hash tulang; evaluator kurva lain; pemutar animasi objek; setter m_SasParameter | dari inventaris lama (Lampiran A), sebagian |
 
 ---
@@ -206,6 +210,7 @@ Langkah melanjutkan:
 | 6 | 2026-11-30 02:15 | Tambah indeks string .rdata dan perujuknya | 29.510 string |
 | 7 | 2026-11-30 02:20 | Gabungkan isi lama dokumen ini ke Lampiran A. Arsipkan peta ke `analysis/exe_map/map/`, skrip ke `analysis/scripts/` | Commit repo |
 | 8 | 2026-11-30 02:20 | Pembacaan berurutan 0x140001000 – 0x1400014c2 | 40 fungsi [baca], bagian 6 |
+| 9 | 2026-11-30 02:40 | [luar-urutan] Telusuri kedipan tulang: 0x1402A7700, 0x1402A7FB0, CTmoInstance 0x1402AB0xx/0x1402AB5D0, loader 0x1402A75F0. Simulasi pose pl09 (step sampling) atas semua motion dasar | Lompatan besar antar-frame ada di data kunci sendiri (contoh guard_air f199–201). Jalur tulang berpasangan (+0x34) belum ada di viewer; pengisi daftar pasangan belum ditemukan |
 
 ---
 
