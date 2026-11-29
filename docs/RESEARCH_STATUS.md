@@ -353,3 +353,11 @@ Kanal rotasi i16 (×2π/65535) berputar di ±32768. Interpolasi linear harus lew
 ## Hash nama tulang (dari exe)
 
 Hash = CRC-32 tabel standar (poly 0xEDB88320, tabel di VA 0x14060FCC0), nilai awal = panjang nama, tanpa XOR akhir. Terverifikasi pada skeleton pl00: `ido` 0x99DC9C9C (tulang 0), `offset` 0x3E91886E (1), `root` 0xB8D2B110 (2), `hips` 0xD0C5E164, `head` 0x09D5BED7 (8), `bust_R00` 0x7B5699EA (64), `bust_L00` 0x6DEE1790 (65). Kode: CAdvPlayer (0x140021E30). Viewer 0.6.4 menerapkan semua entri `plbodyscl.bin` per tulang (offset lokal + skala) pada badan.
+
+## Collision stage `touch_*.bin` (awal, bg00)
+
+Di setiap Field CAT `00/02/00`: `touch_yuka` (lantai), `touch_kabe` (tembok), `touch_water`, `touch_switch`, plus varian `dress_*`. `bg00_touch_yuka.bin` (281732 byte):
+- Header: u32 3, u32 5, u32 4755 (indeks vertex maksimum), 10 × u32 hash, lalu tabel sel/grid (u32 offset + u32 tipe) dan daftar awal segitiga per sel (u16, kelipatan 3).
+- Indeks segitiga: u16 × 3 × 4333 mulai 55180 (diakhiri padding 2 byte).
+- Vertex: f32 × 3 × 4756 mulai 81180, Y ke atas, satuan sama dengan model stage. Normal rata-rata |y| 0.97 (lantai). Area x ±70, z −28..100.
+- Sisa setelah vertex (143480 byte): belum dipetakan (kemungkinan atribut per segitiga / grid).
