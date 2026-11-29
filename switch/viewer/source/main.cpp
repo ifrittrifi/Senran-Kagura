@@ -97,19 +97,46 @@ static const char* kFs = R"(#version 430 core
 in vec3 vWorld;
 in vec2 vUv;
 uniform sampler2D uTex;
+uniform sampler2D uTex2;
 uniform float uUseTex;
+uniform int uMode;        // 0 opaque, 1 flowing alpha (MTA*), 2 water (WTR*)
+uniform float uTime;
+uniform vec4 uScroll;     // layer1.xy, layer2.xy (uv units per second)
+uniform float uTile;
 uniform vec3 uMin;
 uniform vec3 uMax;
 uniform vec3 uEye;
 uniform float uWire;
 out vec4 oColor;
+const vec3 kSun = normalize(vec3(0.35, 0.85, 0.40));
 void main() {
     if (uWire > 0.5) { oColor = vec4(0.1, 1.0, 0.4, 1.0); return; }
     vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-    float l = 0.30 + 0.70 * abs(dot(n, normalize(vec3(0.35, 0.85, 0.40))));
+    float l = 0.30 + 0.70 * abs(dot(n, kSun));
     float h = clamp((vWorld.y - uMin.y) / max(uMax.y - uMin.y, 1e-3), 0.0, 1.0);
     vec3 base = mix(vec3(0.45, 0.50, 0.42), vec3(0.85, 0.80, 0.70), h);
-    if (uUseTex > 0.5) {
+    float alpha = 1.0;
+    vec3 V = normalize(uEye - vWorld);
+    if (uUseTex > 0.5 && uMode == 1) {
+        vec4 a = texture(uTex, vUv + uScroll.xy * uTime);
+        vec4 b = texture(uTex, vUv * 1.3 + uScroll.zw * uTime);
+        vec4 t = max(a, b);
+        if (t.a < 0.02) discard;
+        base = t.rgb;
+        alpha = t.a;
+        l = 1.0;
+    } else if (uUseTex > 0.5 && uMode == 2) {
+        vec2 uv = vUv * uTile;
+        vec3 n1 = texture(uTex, uv + vec2(0.03, 0.02) * uTime).xyz * 2.0 - 1.0;
+        vec3 n2 = texture(uTex2, uv * 0.7 - vec2(0.02, 0.035) * uTime).xyz * 2.0 - 1.0;
+        vec3 N = normalize(vec3(n1.xy + n2.xy, n1.z * n2.z)).xzy;  // tangent z -> world up
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+        float spec = pow(max(dot(reflect(-kSun, N), V), 0.0), 64.0);
+        vec3 deep = vec3(0.05, 0.22, 0.25), sky = vec3(0.60, 0.75, 0.85);
+        base = mix(deep, sky, 0.25 + 0.6 * fres) + spec * 0.8;
+        alpha = 0.70 + 0.25 * fres;
+        l = 1.0;
+    } else if (uUseTex > 0.5) {
         vec4 t = texture(uTex, vUv);
         if (t.a < 0.25) discard;
         base = t.rgb;
@@ -117,7 +144,7 @@ void main() {
     }
     float d = length(vWorld - uEye) / max(length(uMax - uMin), 1e-3);
     vec3 c = mix(base * l, vec3(0.55, 0.65, 0.80), clamp(d * 0.6, 0.0, 0.7));
-    oColor = vec4(c, 1.0);
+    oColor = vec4(c, alpha);
 }
 )";
 
@@ -146,7 +173,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0;
@@ -290,9 +317,27 @@ static bool loadCat(const std::string& path, Scene& sc) {
         g.count = (GLsizei)md.idx.size();
         int texd = 0;
         for (auto& s : md.subs) {
-            GLuint t = md.uvOff ? getTex(mi, s.tex) : 0;
-            texd += t != 0;
-            g.subs.push_back({s.firstIdx, (GLsizei)s.idxCount, t});
+            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f};
+            const sk::Material& mt = s.mat;
+            if (!memcmp(mt.shader, "WTR", 3)) {
+                gs.mode = 2;
+                gs.tile = mt.nparams > 0 && mt.params[0] > 0 ? mt.params[0] : 8.0f;
+                if (md.uvOff) {
+                    gs.tex = getTex(mi, mt.nslots > 2 ? mt.slots[2] : -1);
+                    gs.tex2 = getTex(mi, mt.nslots > 3 ? mt.slots[3] : mt.slots[2]);
+                    if (!gs.tex2) gs.tex2 = gs.tex;
+                }
+            } else {
+                if (!memcmp(mt.shader, "MTA", 3)) {
+                    gs.mode = 1;
+                    for (int k = 0; k < 4; k++) gs.scroll[k] = mt.nparams > 4 + k ? mt.params[4 + k] : 0;
+                }
+                gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
+            }
+            texd += gs.tex != 0;
+            logf("    sub %s slots=%d tex=%d mode=%d", mt.shader[0] ? mt.shader : "----", mt.nslots,
+                 s.tex, gs.mode);
+            g.subs.push_back(gs);
         }
         sc.meshes.push_back(std::move(g));
         sc.tris += md.idx.size() / 3;
@@ -401,7 +446,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.2.0 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.2.1 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -417,9 +462,12 @@ int main(int argc, char** argv) {
     GLint uMvp = glGetUniformLocation(prog, "uMvp"), uMin = glGetUniformLocation(prog, "uMin"),
           uMax = glGetUniformLocation(prog, "uMax"), uEye = glGetUniformLocation(prog, "uEye"),
           uWire = glGetUniformLocation(prog, "uWire"),
-          uUseTex = glGetUniformLocation(prog, "uUseTex");
+          uUseTex = glGetUniformLocation(prog, "uUseTex"),
+          uMode = glGetUniformLocation(prog, "uMode"), uTime = glGetUniformLocation(prog, "uTime"),
+          uScroll = glGetUniformLocation(prog, "uScroll"), uTile = glGetUniformLocation(prog, "uTile");
     glUseProgram(prog);
     glUniform1i(glGetUniformLocation(prog, "uTex"), 0);
+    glUniform1i(glGetUniformLocation(prog, "uTex2"), 1);
 
     std::vector<std::string> cats = listCats(argc > 0 ? argv[0] : nullptr);
     logf("CAT files found: %zu", cats.size());
@@ -483,17 +531,34 @@ int main(int argc, char** argv) {
         glUniform3fv(uEye, 1, eye);
         glUniform1f(uWire, wire ? 1.0f : 0.0f);
         glPolygonMode(GL_FRONT_AND_BACK, wire ? GL_LINE : GL_FILL);
-        glActiveTexture(GL_TEXTURE0);
-        for (auto& m : sc.meshes) {
-            glBindVertexArray(m.vao);
-            for (auto& s : m.subs) {
-                bool tex = useTex && s.tex && !wire;
-                glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
-                glBindTexture(GL_TEXTURE_2D, tex ? s.tex : 0);
-                glDrawElements(GL_TRIANGLES, s.count, GL_UNSIGNED_INT,
-                               (void*)(uintptr_t)(s.first * 4u));
+        glUniform1f(uTime, (float)(armTicksToNs(armGetSystemTick()) / 1000000ull) / 1000.0f);
+        for (int pass = 0; pass < 2; pass++) {  // opaque, then blended
+            if (pass == 1) {
+                glEnable(GL_BLEND);
+                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                glDepthMask(GL_FALSE);
+            }
+            for (auto& m : sc.meshes) {
+                glBindVertexArray(m.vao);
+                for (auto& s : m.subs) {
+                    bool tex = useTex && s.tex && !wire;
+                    bool blended = tex && s.mode != 0;
+                    if (blended != (pass == 1)) continue;
+                    glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
+                    glUniform1i(uMode, tex ? s.mode : 0);
+                    glUniform4fv(uScroll, 1, s.scroll);
+                    glUniform1f(uTile, s.tile);
+                    glActiveTexture(GL_TEXTURE1);
+                    glBindTexture(GL_TEXTURE_2D, tex ? s.tex2 : 0);
+                    glActiveTexture(GL_TEXTURE0);
+                    glBindTexture(GL_TEXTURE_2D, tex ? s.tex : 0);
+                    glDrawElements(GL_TRIANGLES, s.count, GL_UNSIGNED_INT,
+                                   (void*)(uintptr_t)(s.first * 4u));
+                }
             }
         }
+        glDisable(GL_BLEND);
+        glDepthMask(GL_TRUE);
         eglSwapBuffers(s_display, s_surface);
     }
 

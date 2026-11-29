@@ -9,9 +9,17 @@
 
 namespace sk {
 
+struct Material {
+    char shader[5] = {0, 0, 0, 0, 0};  // BGS0, MTA3, WTR0, ...
+    int slots[8] = {-1, -1, -1, -1, -1, -1, -1, -1};  // texture indices (slot 0 = diffuse)
+    float params[16] = {};
+    int nslots = 0, nparams = 0;
+};
+
 struct SubMesh {
     uint32_t firstIdx, idxCount;  // into MeshData::idx
     int tex;                      // diffuse index in the model's texture group, -1 none
+    Material mat;
 };
 
 struct MeshData {
@@ -132,8 +140,10 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
         }
     }
 
-    // submesh -> material -> first slot -> texture index
-    auto texFor = [&](uint32_t s) -> int {
+    // submesh -> material (shader tag, texture slots, params)
+    uint64_t parOff = rd64(h + 0x50);
+    uint32_t npar = rd32(h + 0xBC);
+    auto matFor = [&](uint32_t s, Material& mt) -> int {
         if (!nsub || !nref || nref % nsub || refOff + 2ull * nref > size) return -1;
         uint32_t per = nref / nsub;
         for (uint32_t k = 0; k < per; k++) {
@@ -142,29 +152,43 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             if ((ref >> 12) != 6) continue;
             uint32_t m = ref & 0xFFF;
             if (m >= nmat || matOff + 20ull * (m + 1) > size) return -1;
-            uint16_t slotStart;
-            memcpy(&slotStart, h + matOff + 20ull * m + 8, 2);
-            if (slotStart >= nslot || slotOff + 12ull * (slotStart + 1) > size) return -1;
-            uint16_t ti;
-            memcpy(&ti, h + slotOff + 12ull * slotStart + 4, 2);
-            return ti;
+            const uint8_t* rec = h + matOff + 20ull * m;
+            memcpy(mt.shader, rec + 4, 4);
+            uint16_t ss, sc, ps, pc;
+            memcpy(&ss, rec + 8, 2); memcpy(&sc, rec + 10, 2);
+            memcpy(&ps, rec + 12, 2); memcpy(&pc, rec + 14, 2);
+            for (uint32_t j = 0; j < sc && j < 8; j++) {
+                if (ss + j >= nslot || slotOff + 12ull * (ss + j + 1) > size) break;
+                uint16_t ti;
+                memcpy(&ti, h + slotOff + 12ull * (ss + j) + 4, 2);
+                mt.slots[j] = ti;
+                mt.nslots = (int)j + 1;
+            }
+            for (uint32_t j = 0; j < pc && j < 16; j++) {
+                if (ps + j >= npar || parOff + 8ull * (ps + j + 1) > size) break;
+                memcpy(&mt.params[j], h + parOff + 8ull * (ps + j) + 4, 4);
+                mt.nparams = (int)j + 1;
+            }
+            return mt.slots[0];
         }
         return -1;
     };
 
-    struct Sub { uint32_t first, count; int tex; };
+    struct Sub { uint32_t first, count; int tex; Material mat; };
     std::vector<Sub> subs;
     if (sub && nsub && nsub < 4096 && sub + 16ull * nsub <= size) {
         uint64_t total = 0;
         for (uint32_t s = 0; s < nsub; s++) {
             uint32_t cnt = rd32(h + sub + 16 * s), first = rd32(h + sub + 16 * s + 8);
             if ((uint64_t)first + cnt > ntri) { subs.clear(); break; }
-            subs.push_back({first, cnt, texFor(s)});
+            Material mt;
+            int tx = matFor(s, mt);
+            subs.push_back({first, cnt, tx, mt});
             total += cnt;
         }
         if (total != ntri) subs.clear();
     }
-    if (subs.empty()) subs.push_back({0, ntri, -1});
+    if (subs.empty()) subs.push_back({0, ntri, -1, Material{}});
 
     const uint8_t* i16 = h + ib;
     out.idx.clear();
@@ -179,7 +203,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             if (a >= nvtx || b >= nvtx || c >= nvtx) { bad++; continue; }
             out.idx.push_back(a); out.idx.push_back(b); out.idx.push_back(c);
         }
-        out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex});
+        out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex, s.mat});
     }
     if (bad) err = "dropped_tris=" + std::to_string(bad);
     return !out.idx.empty();
