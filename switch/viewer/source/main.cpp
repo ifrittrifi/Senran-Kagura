@@ -138,9 +138,10 @@ void main() {
         vec3 N = normalize(vec3(nt.x, nt.z, nt.y));  // tangent z -> world up
         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
         float spec = pow(max(dot(reflect(-kSun, N), V), 0.0), 64.0);
-        vec3 deep = vec3(0.05, 0.22, 0.25), sky = vec3(0.60, 0.75, 0.85);
-        base = mix(deep, sky, 0.25 + 0.6 * fres) + spec * 0.8;
-        alpha = 0.70 + 0.25 * fres;
+        float ripple = clamp(0.5 + 1.6 * dot(N.xz, vec2(0.6, 0.8)), 0.0, 1.0);
+        vec3 deep = vec3(0.04, 0.20, 0.24), sky = vec3(0.62, 0.78, 0.88);
+        base = mix(deep, sky, clamp(0.15 + 0.55 * fres + 0.45 * ripple, 0.0, 1.0)) + spec * 0.9;
+        alpha = 0.72 + 0.23 * fres;
         l = 1.0;
     } else if (uUseTex > 0.5) {
         vec4 t = texture(uTex, vUv);
@@ -464,7 +465,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.2.3 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.2.4 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -566,9 +567,10 @@ int main(int argc, char** argv) {
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
                     glUniform1i(uMode, tex ? s.mode : 0);
                     if (s.mode == 2) {
-                        float off[4];
-                        for (int k = 0; k < 4; k++)
-                            off[k] = s.period[k] > 0 ? fmodf(now / s.period[k], 1.0f) : 0.0f;
+                        // m_Param[1] for water is animated by the CPU (params tagged 9001; exact
+                        // formula not yet found in the exe). Stream flow along -v, same visual
+                        // direction as the waterfall layers: P1 = (0, -0.05 * t).
+                        float off[4] = {0.0f, -fmodf(now * 0.05f, 1000.0f), 0.0f, 0.0f};
                         glUniform4fv(uScroll, 1, off);
                     } else {
                         glUniform4fv(uScroll, 1, s.scroll);
