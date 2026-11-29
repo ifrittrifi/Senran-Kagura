@@ -34,7 +34,7 @@
 
 static const char* kDir = "sdmc:/switch/senran-viewer";
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
-static const float kFlowTimeScale = 0.5f;   // waterfall / flowing layers (MTA*)
+static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
 
@@ -183,7 +183,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0;
@@ -327,7 +327,7 @@ static bool loadCat(const std::string& path, Scene& sc) {
         g.count = (GLsizei)md.idx.size();
         int texd = 0;
         for (auto& s : md.subs) {
-            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}};
+            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f};
             const sk::Material& mt = s.mat;
             if (!memcmp(mt.shader, "WTR", 3)) {
                 gs.mode = 2;
@@ -355,6 +355,27 @@ static bool loadCat(const std::string& path, Scene& sc) {
                 }
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
             }
+            if (gs.mode == 1) {
+                // world metres per uv unit along v (flow direction) for this submesh
+                double world = 0, dv = 0;
+                for (uint32_t t = s.firstIdx; t + 2 < s.firstIdx + s.idxCount; t += 3)
+                    for (int e = 0; e < 3; e++) {
+                        uint32_t a = md.idx[t + e], b = md.idx[t + (e + 1) % 3];
+                        double d = fabs(md.uv[2 * a + 1] - md.uv[2 * b + 1]);
+                        if (d < 1e-4) continue;
+                        double dx = md.pos[3 * a] - md.pos[3 * b], dy = md.pos[3 * a + 1] - md.pos[3 * b + 1],
+                               dz = md.pos[3 * a + 2] - md.pos[3 * b + 2];
+                        world += sqrt(dx * dx + dy * dy + dz * dz);
+                        dv += d;
+                    }
+                gs.mpu = dv > 0 ? (float)(world / dv) : 0.0f;
+                float ylo = 1e30f, yhi = -1e30f;
+                for (uint32_t t = s.firstIdx; t < s.firstIdx + s.idxCount; t++) {
+                    float y = md.pos[3 * md.idx[t] + 1];
+                    ylo = std::min(ylo, y); yhi = std::max(yhi, y);
+                }
+                gs.height = yhi - ylo;
+            }
             texd += gs.tex != 0;
             logf("    sub %s slots=%d tex=%d mode=%d params=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f", mt.shader[0] ? mt.shader : "----",
                  mt.nslots, s.tex, gs.mode, mt.params[0], mt.params[1], mt.params[2], mt.params[3],
@@ -374,6 +395,22 @@ static bool loadCat(const std::string& path, Scene& sc) {
         n++;
     }
     fclose(f);
+    // Same uv speed looks faster on strongly stretched falls. Falling sheets (height > 1 m)
+    // are matched to the world-space speed of the least stretched fall (tuned on hardware:
+    // the small fall at material speed looks right, the tall one was too fast). Flat flow
+    // sheets keep the material speed.
+    float minMpu = 0;
+    for (auto& m : sc.meshes)
+        for (auto& gsb : m.subs)
+            if (gsb.mode == 1 && gsb.height > 1.0f && gsb.mpu > 0 && (minMpu == 0 || gsb.mpu < minMpu))
+                minMpu = gsb.mpu;
+    for (auto& m : sc.meshes)
+        for (auto& gsb : m.subs)
+            if (gsb.mode == 1 && gsb.height > 1.0f && gsb.mpu > 0) {
+                float k = minMpu / gsb.mpu;
+                for (int c = 0; c < 4; c++) gsb.scroll[c] *= k;
+                logf("  fall sheet: h=%.1f %.2f m/uv -> speed x%.2f", gsb.height, gsb.mpu, k);
+            }
     logf("%s: meshes=%d failed=%d verts=%llu tris=%llu textures=%u (failed %u)",
          path.c_str(), n, failed, (unsigned long long)sc.verts, (unsigned long long)sc.tris,
          sc.texLoaded, sc.texFailed);
@@ -468,7 +505,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.2.5 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.2.6 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
