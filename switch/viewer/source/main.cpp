@@ -282,7 +282,7 @@ static GLuint makeProgram() {
 }
 
 struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; uint8_t stateBits; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f;
-    int blend = 0;               // exe blend state index (flag column of the shader table)
+    int blendIdx = 0;            // exe blend state index (flag column of the shader table)
     // material key curves (sk::Material::animStart/animCount), sampled every frame
     int animKind = 0;            // 0 none, 1 uv0 offset (NRS/ADS/ADT/SBS), 2 water P1
     float prm[8] = {};
@@ -703,7 +703,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                     gs.add = getTex(mi, mt.slots[3]);
                 }
                 // material flag -> exe blend state (table 0x140747220, docs/KNOWLEDGE_BASE.md)
-                gs.blend = blendFlagFor(mt.shader);
+                gs.blendIdx = blendFlagFor(mt.shader);
             } else {
                 if (!memcmp(mt.shader, "MTA", 3)) {
                     gs.mode = 1;
@@ -1565,7 +1565,7 @@ int main(int argc, char** argv) {
                     bool blended = tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
                     if (blended != (pass == 1)) continue;
                     if (pass == 1) {
-                        applyBlend(s.mode == 3 ? s.blend : 0);
+                        applyBlend(s.mode == 3 ? s.blendIdx : 0);
                     }
                     if (s.cull && !wire) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
