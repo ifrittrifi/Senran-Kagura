@@ -180,7 +180,7 @@ def parse_gnf(data: bytes):
         pitch = ((d[4] >> 13) & 0x3FFF) + 1
         texs.append({"fmt_id": fmt_id, "w": w, "h": h, "tile": tile, "type": ttype,
                      "mips": last_lvl - base_lvl + 1, "pitch": pitch,
-                     "offset": contents + (d[0] << 8), "size": d[7], "raw": d})
+                     "offset": contents + d[0], "size": d[7], "raw": d})
     if len(texs) > 1 and len({t["offset"] for t in texs}) == 1:
         pos = contents
         for t in texs:  # offsets not stored: assume sequential, 256-aligned
@@ -276,7 +276,7 @@ def emit_leaf(wr: Writer, base: Path, name: str, data: bytes, entry_names=None):
     if kind == "dds":
         wr.put(base / f"{name}.dds", data, "dds")
     elif kind == "gnf":
-        emit_gnf(wr, base, name, data)
+        emit_gnf(wr, base, name, data, entry_names)
     elif kind == "bundle":
         entries = bundle_entries(data)
         for i, entry in enumerate(entries):
@@ -290,17 +290,20 @@ def emit_leaf(wr: Writer, base: Path, name: str, data: bytes, entry_names=None):
         wr.put(base / f"{name}.bin", data, "bin", data[:16].hex())
 
 
-def emit_gnf(wr: Writer, base: Path, name: str, data: bytes):
+def emit_gnf(wr: Writer, base: Path, name: str, data: bytes, entry_names=None):
     wr.put(base / f"{name}.gnf", data, "gnf")
     texs = parse_gnf(data) or []
     for i, t in enumerate(texs):
+        label = f"{name}_{i:02d}"
+        if entry_names and len(entry_names) == len(texs):
+            label += "_" + safe(entry_names[i])
         dds, note = gnf_to_dds(data, t)
         desc = (f"fmt={t['fmt_id']} {t['w']}x{t['h']} pitch={t['pitch']} "
                 f"mips={t['mips']} tile={t['tile']} type={t['type']} {note}")
         if dds:
-            wr.put(base / f"{name}_{i:02d}.dds", dds, "gnf->dds", desc)
+            wr.put(base / f"{label}.dds", dds, "gnf->dds", desc)
         else:
-            wr.rows.append(((base / f"{name}_{i:02d}").as_posix(), "gnf_skip", 0, desc))
+            wr.rows.append(((base / label).as_posix(), "gnf_skip", 0, desc))
 
 
 def walk(fh, wr: Writer, start: int, size: int, base: Path, depth: int = 0,

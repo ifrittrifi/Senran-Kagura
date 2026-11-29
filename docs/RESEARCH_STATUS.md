@@ -246,3 +246,10 @@ Alat rekursif [senran_cat_container_tree.py](../analysis/scripts/senran_cat_cont
 - Leaf lain: `mtl.csv` (daftar material `.bin`), record `03 00 00 00 …` (kandidat collision/data stage), `tmo1` (kandidat animasi/motion).
 
 Alat ekstraksi pertama [senran_cat_extract.py](../analysis/scripts/senran_cat_extract.py): menulis DDS/GNF/tmd0/tmo1/bin ke folder output dengan nama dari daftar nama, untiling GNF tile mode 13 (Morton 8×8) ke DDS, opsi PNG via Pillow. Self-test sintetis (untiling BC1 64×32) lulus. [Laporan v2](../analysis/reports/senran_model_cat_container_tree_v2.txt).
+
+## Ekstraksi teruji pada data asli
+
+- `Field/bg00.cat`: 102 DDS (semua terkonversi ke PNG), 16 tmd0, 17 tmo1, 6 data collision bernama (`bg00_touch_kabe/switch/water/yuka`, varian `dress_`), 20 daftar nama.
+- `Playable/hr00`, `Playable/hr20`: model rambut (tmd0 261.104 byte) + tekstur. hr20 memakai GNF; untiling tile mode 13 menghasilkan gambar identik dengan versi DDS hr00 (diffuse dan normal map benar). Perbaikan: `dw0` descriptor GNF adalah offset byte (bukan ×256) dari awal data; tekstur GNF kini diberi nama dari daftar nama.
+
+Status: pipeline ekstraksi tekstur (DDS + GNF 1D-thin) **berfungsi**. Belum diuji: GNF tile mode lain (2D macro tiling), GNF dengan mip > 1, cubemap GNF.
