@@ -326,3 +326,8 @@ Model wajah pl34 punya 9 draw group, tetapi entri `ct_face_defa` di `_vis.cat` h
 
 - Kostum Ninja 00_00 memuat dua set lengkap: `NTRL` (tekstur `clothes00`) dan `BRK0` (`clothes00_brk0`). Kulit badan/kaki (`skin00`, group 45, tag `BRK0 BRK1 BRK2 BRK3 BRKS`) dan pakaian dalam (`bura00`) hanya ada di set BRK, jadi `BRK0` dipakai sebagai default (status bertarung utuh). Status sekarang dipilih saat menggambar (klik analog kanan: NTRL/BRK0–BRK3/BRKS).
 - 20 folder rambut menyimpan file dengan nama lain (contoh `hr67/hr00_H.cat`, juga hr20, hr22–24, hr27–32, hr69–71, hr74–79); viewer mengambil `*_H.cat` pertama di folder `hrNN`.
+
+## Catatan 0.5.4
+
+- Kostum pl08 (Ninja 08_00) hanya punya varian ukuran `HIN`; viewer memilih varian yang tersedia per model.
+- Material `ADSC` (halo bulan/matahari, contoh bg57 `bg57_moon01` di atas latar hitam): digambar aditif. Slot: colorMap, speculerMap (hitam), multiMap (putih), addMap (hitam).

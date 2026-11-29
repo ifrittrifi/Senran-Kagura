@@ -44,7 +44,7 @@ static uint64_t kTexBudget = 160ull << 20;
 static uint64_t g_texBytes = 0;
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
 static const char* kStateNames[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRKS"};
-static const float kLightScale = 1.2f;      // baked lightmaps are stored dark (game applies exposure later)
+static const float kLightScale = 1.0f;      // baked lightmaps are stored dark (game applies exposure later)
 static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
@@ -262,7 +262,8 @@ struct GpuMesh {
     bool isFace = false;  // Model/Playable/plNN_00 (face, expression parts per draw group)
     uint32_t ngroups = 0;
     std::vector<std::string> groupTags;
-    uint8_t stateMask = 0;  // union of clothing states this model has (0 = none tagged)
+    uint8_t stateMask = 0;
+    uint8_t sizeMask = 0;   // union of body-size variants (1 BAKU, 2 HIN)  // union of clothing states this model has (0 = none tagged)
     std::vector<uint8_t> groupVis;  // per draw group, from Motion/*_vis.cat; empty = all visible
 };
 
@@ -574,7 +575,8 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                     if (!gs.tex2) gs.tex2 = gs.tex;
                 }
             } else if (!memcmp(mt.shader, "VFG", 3) || !memcmp(mt.shader, "LMB", 3) ||
-                       !memcmp(mt.shader, "LMP", 3)) {
+                       !memcmp(mt.shader, "LMP", 3) || !memcmp(mt.shader, "AD", 2)) {
+                // AD* (ADSC: sun / moon halo, black background) are additive as well
                 // light shafts / fog volumes / lamp glow: additive, drawn after opaque geometry
                 gs.mode = 3;
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
@@ -641,6 +643,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                  mt.nslots, s.tex, gs.mode, mt.params[0], mt.params[1], mt.params[2], mt.params[3],
                  mt.params[4], mt.params[5], mt.params[6], mt.params[7]);
             g.stateMask |= gs.stateBits;
+            g.sizeMask |= gs.sizeBits;
             g.subs.push_back(gs);
         }
         sc.meshes.push_back(std::move(g));
@@ -1127,7 +1130,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.3 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.4 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1278,11 +1281,14 @@ int main(int argc, char** argv) {
                 if (m.stateMask && !(m.stateMask & (1u << cs))) {
                     cs = (m.stateMask & 1) ? 0 : __builtin_ctz(m.stateMask);
                 }
+                // Body size: models carrying only one variant (pl08: HIN only) use that one.
+                uint8_t bs = bodySize;
+                if (m.sizeMask && !(m.sizeMask & bs)) bs = m.sizeMask & 1 ? 1 : 2;
                 for (auto& s : m.subs) {
                     if (!m.groupVis.empty() && s.group >= 0 && (size_t)s.group < m.groupVis.size() &&
                         !m.groupVis[s.group])
                         continue;
-                    if (s.sizeBits && !(s.sizeBits & bodySize)) continue;  // other body-size variant
+                    if (s.sizeBits && !(s.sizeBits & bs)) continue;  // other body-size variant
                     if (s.stateBits && !(s.stateBits & (1u << cs))) continue;  // other clothing state
                     bool tex = useTex && s.tex && !wire;
                     bool blended = tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
