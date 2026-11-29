@@ -4,6 +4,9 @@
 //
 // SD layout:  sdmc:/switch/senran-viewer/senran-viewer.nro
 //             *.cat next to the NRO, in sdmc:/switch/senran-viewer or sdmc:/senran (3 sub-levels)
+//             sdmc:/switch/senran-viewer/chara/<name>/*.cat   one character per folder
+//                 (face Playable/plXX_00/plXX_00_H.cat + hair Playable/hrXX/hrXX_H.cat
+//                  + costume Costume/<type>/NN_NN_H.cat, drawn together in bind pose)
 // Log:        sdmc:/switch/senran-viewer/log.txt
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
@@ -248,14 +251,12 @@ static GLuint uploadTex(const sk::TexImage& t) {
     return id;
 }
 
-static bool loadCat(const std::string& path, Scene& sc) {
-    sc.clear();
+static int loadCatInto(const std::string& path, Scene& sc) {
     FILE* f = fopen(path.c_str(), "rb");
-    if (!f) { logf("open failed: %s", path.c_str()); return false; }
+    if (!f) { logf("open failed: %s", path.c_str()); return 0; }
     fseeko(f, 0, SEEK_END);
     uint64_t size = (uint64_t)ftello(f);
     sk::CatReader r(f);
-    for (int k = 0; k < 3; k++) { sc.bmin[k] = 1e30f; sc.bmax[k] = -1e30f; }
 
     std::vector<std::pair<uint64_t, uint64_t>> meshList;
     std::vector<sk::TexGroup> groups;
@@ -395,6 +396,16 @@ static bool loadCat(const std::string& path, Scene& sc) {
         n++;
     }
     fclose(f);
+    logf("%s: meshes=%d failed=%d", path.c_str(), n, failed);
+    return n;
+}
+
+// A scene is one CAT (stage) or several CATs drawn together (character = face + hair + costume).
+static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
+    sc.clear();
+    for (int k = 0; k < 3; k++) { sc.bmin[k] = 1e30f; sc.bmax[k] = -1e30f; }
+    int n = 0;
+    for (auto& p : paths) n += loadCatInto(p, sc);
     // Same uv speed looks faster on strongly stretched falls. Falling sheets (height > 1 m)
     // are matched to the world-space speed of the least stretched fall (tuned on hardware:
     // the small fall at material speed looks right, the tall one was too fast). Flat flow
@@ -411,9 +422,10 @@ static bool loadCat(const std::string& path, Scene& sc) {
                 for (int c = 0; c < 4; c++) gsb.scroll[c] *= k;
                 logf("  fall sheet: h=%.1f %.2f m/uv -> speed x%.2f", gsb.height, gsb.mpu, k);
             }
-    logf("%s: meshes=%d failed=%d verts=%llu tris=%llu textures=%u (failed %u)",
-         path.c_str(), n, failed, (unsigned long long)sc.verts, (unsigned long long)sc.tris,
-         sc.texLoaded, sc.texFailed);
+    logf("scene: files=%zu meshes=%d verts=%llu tris=%llu textures=%u (failed %u) "
+         "bbox=(%.2f %.2f %.2f)-(%.2f %.2f %.2f)",
+         paths.size(), n, (unsigned long long)sc.verts, (unsigned long long)sc.tris, sc.texLoaded,
+         sc.texFailed, sc.bmin[0], sc.bmin[1], sc.bmin[2], sc.bmax[0], sc.bmax[1], sc.bmax[2]);
     if (n == 0) { for (int k = 0; k < 3; k++) { sc.bmin[k] = -1; sc.bmax[k] = 1; } }
     return n > 0;
 }
@@ -422,7 +434,8 @@ static bool isCat(const std::string& n) {
     return n.size() > 4 && strcasecmp(n.c_str() + n.size() - 4, ".cat") == 0;
 }
 
-static void scanDir(const std::string& dir, int depth, std::vector<std::string>& out) {
+static void scanDir(const std::string& dir, int depth, std::vector<std::string>& out,
+                    bool skipChara) {
     DIR* d = opendir(dir.c_str());
     if (!d) { logf("scan: cannot open %s", dir.c_str()); return; }
     logf("scan: %s", dir.c_str());
@@ -433,15 +446,21 @@ static void scanDir(const std::string& dir, int depth, std::vector<std::string>&
         struct stat st;
         bool isDir = stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
         logf("  %s%s", n.c_str(), isDir ? "/" : "");
-        if (isDir) { if (depth > 0) scanDir(full, depth - 1, out); }
-        else if (isCat(n)) out.push_back(full);
+        if (isDir) {
+            if (skipChara && strcasecmp(n.c_str(), "chara") == 0) continue;
+            if (depth > 0) scanDir(full, depth - 1, out, skipChara);
+        } else if (isCat(n)) out.push_back(full);
     }
     closedir(d);
 }
 
-// Looks next to the NRO, in sdmc:/switch/senran-viewer and in sdmc:/senran
-// (plus up to 3 sub-folder levels, e.g. GameData/Model/Field copied as-is).
-static std::vector<std::string> listCats(const char* argv0) {
+// Scenes:
+//  * every CAT found next to the NRO, in sdmc:/switch/senran-viewer or sdmc:/senran
+//    (3 sub-folder levels) is one stage scene;
+//  * every sub-folder of <dir>/chara is one character scene: all CATs inside it are drawn
+//    together (e.g. Playable/pl00_00/pl00_00_H.cat + Playable/hr00/hr00_H.cat +
+//    Costume/Ninja/00_00_H.cat).
+static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
     std::vector<std::string> dirs = {kDir, "sdmc:/senran"};
     if (argv0 && *argv0) {
         std::string a = argv0;
@@ -452,12 +471,38 @@ static std::vector<std::string> listCats(const char* argv0) {
             if (d != kDir) dirs.insert(dirs.begin(), d);
         }
     }
+    std::vector<std::vector<std::string>> scenes;
+    std::vector<std::string> charaDirs;
+    for (auto& d : dirs) {
+        std::string cd = d + "/chara";
+        DIR* dd = opendir(cd.c_str());
+        if (!dd) continue;
+        while (dirent* e = readdir(dd)) {
+            std::string n = e->d_name;
+            if (n == "." || n == "..") continue;
+            struct stat st;
+            std::string full = cd + "/" + n;
+            if (stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) charaDirs.push_back(full);
+        }
+        closedir(dd);
+    }
+    std::sort(charaDirs.begin(), charaDirs.end());
+    charaDirs.erase(std::unique(charaDirs.begin(), charaDirs.end()), charaDirs.end());
+    for (auto& cd : charaDirs) {
+        std::vector<std::string> files;
+        scanDir(cd, 3, files, false);
+        std::sort(files.begin(), files.end());
+        if (!files.empty()) {
+            logf("CHARA scene %s: %zu CAT", cd.c_str(), files.size());
+            scenes.push_back(files);
+        }
+    }
     std::vector<std::string> out;
-    for (auto& d : dirs) scanDir(d, 3, out);
+    for (auto& d : dirs) scanDir(d, 3, out, true);
     std::sort(out.begin(), out.end());
     out.erase(std::unique(out.begin(), out.end()), out.end());
-    for (auto& c : out) logf("CAT: %s", c.c_str());
-    return out;
+    for (auto& c : out) { logf("CAT: %s", c.c_str()); scenes.push_back({c}); }
+    return scenes;
 }
 
 // ------------------------------------------------------------------ math
@@ -505,7 +550,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.2.6 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.3.0 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -528,8 +573,8 @@ int main(int argc, char** argv) {
     glUniform1i(glGetUniformLocation(prog, "uTex"), 0);
     glUniform1i(glGetUniformLocation(prog, "uTex2"), 1);
 
-    std::vector<std::string> cats = listCats(argc > 0 ? argv[0] : nullptr);
-    logf("CAT files found: %zu", cats.size());
+    std::vector<std::vector<std::string>> cats = listScenes(argc > 0 ? argv[0] : nullptr);
+    logf("scenes found: %zu", cats.size());
     Scene sc;
     int cur = 0;
     float eye[3], yaw = 0, pitch = 0, extent = 1;
@@ -543,7 +588,7 @@ int main(int argc, char** argv) {
         yaw = 0; pitch = -0.35f;
     };
     auto load = [&]() {
-        if (!cats.empty()) loadCat(cats[cur], sc);
+        if (!cats.empty()) loadScene(cats[cur], sc);
         resetCam();
     };
     load();
