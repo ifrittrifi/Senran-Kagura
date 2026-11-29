@@ -260,3 +260,7 @@ Field header: +0x68 tabel submesh (record 16 byte: jumlah segitiga, ?, segitiga 
 - Format 2 (skinned, stride 40): +0x00 xyz float32, +0x0C bobot tulang u8×3, +0x10 indeks tulang u8×3, +0x14/+0x18/+0x1C normal/tangent/binormal u8×3, +0x20 warna RGBA, +0x24 UV uint16×2 / 1024.
 - Format 4 (statis, stride 28): UV di +0x18 (uint16 / 1024).
 UV hr00 di-overlay ke tekstur `pl00_hair00_EE` dan jatuh tepat pada area rambut (bukti visual). Alat: [senran_tmd0_to_obj.py](../analysis/scripts/senran_tmd0_to_obj.py).
+
+## Verifikasi GNF bg26 (72 tekstur + mip chain)
+
+File GNF bg26 (13,4 MB, 72 tekstur BC1/BC3 hingga 2048×2048, sebagian 8 mip) dikonversi 72/72 ok dengan kode terbaru; ukuran mip chain terhitung (padding tile 8×8 blok per level) sama persis dengan `dw7` descriptor (mis. BC1 512² 8 mip = 0x2B000, BC3 256² 8 mip = 0x16400). Kegagalan `data_too_short` pada run pertama berasal dari versi lama (offset ×256). Hasil visual: langit, lantai, ornamen benar.
