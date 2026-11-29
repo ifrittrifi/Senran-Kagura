@@ -292,3 +292,8 @@ Karena audit exact-size sebelumnya hanya menemukan payload BC1/DXT1, skrip baru 
 ## Pemeriksaan kode audit sliding-window 32 KiB
 
 Skrip sliding-window ditinjau dan self-test-nya diperluas untuk mencakup deteksi jendela 32 KiB pada offset +4 KiB serta penolakan payload yang melewati kandidat header DDS berikutnya. Ini memperkuat pengujian logika skrip, tetapi belum merupakan hasil eksekusi: self-test dan pemindaian pada CAT lokal masih menunggu. Metode tetap memakai langkah 4 KiB, sehingga offset lain dapat terlewat. [Skrip](../analysis/scripts/senran_field_gap_32k_sliding_payload_match_audit.py) · [rencana](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
+
+
+## Hasil audit sliding-window payload 32 KiB
+
+Audit lokal memproses 96 CAT Field dan 96 catatan gap; 85 gap memenuhi syarat dan menghasilkan 139 hash irisan unik. Sebanyak 5.597 payload tervalidasi berukuran minimal 32 KiB menghasilkan 884.260 jendela 32 KiB pada interval 4 KiB (502.991 hash jendela unik). Format yang tercatat: BC1/DXT1 5.180, BC2/DXT3 11, BC3/DXT5 328, DX10 extended header 69, dan RGB/other 24 bpp 9. Tidak ditemukan kecocokan SHA-256 (0 hash gap dan 0 kemunculan irisan cocok); ERRORS: None. Ini memperluas cakupan aktual dibanding audit exact-size, tetapi hanya menguji offset kelipatan 4 KiB dan fragmen 32 KiB. Gap belum teridentifikasi. [Laporan mentah](../analysis/reports/senran_field_gap_32k_sliding_payload_match_audit.txt) · [temuan](../analysis/reports/senran_field_gap_32k_sliding_payload_match_findings.md).
