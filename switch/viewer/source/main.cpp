@@ -276,7 +276,9 @@ struct Scene {
     uint32_t texLoaded = 0, texFailed = 0;
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
-    float bodyScale = 1.0f;  // plbodyscl.bin root scale for this character
+    float bodyScale = 1.0f;  // plbodyscl.bin root scale for this character (logged only)
+    struct BoneScl { float off[3], scl[3]; };
+    std::unordered_map<uint32_t, BoneScl> boneScl;  // bone hash -> plbodyscl entry (body only)
     bool ninja = false;  // body costume is Model/Costume/Ninja (face iris variant NNJ)
     std::map<std::string, std::pair<int, int>> matStats;  // shader tag -> (subs, render mode)
     std::vector<sk::Anim> stageAnims;  // Field CATs: tmo1 per mesh (same order as the tmd0 list)
@@ -297,6 +299,7 @@ struct Scene {
         texByKey.clear();
         matStats.clear();
         bodyScale = 1.0f;
+        boneScl.clear();
         anims.clear();
         stageAnims.clear();
         anim = -1;
@@ -763,11 +766,34 @@ static void loadBodyScale(const std::string& spec, Scene& sc) {
     int id = atoi(spec.c_str() + h + 1);
     FILE* f = fopen(spec.substr(0, h).c_str(), "rb");
     if (!f) return;
-    float v[6];
-    if (fseeko(f, 0x44 + 384ll * id, SEEK_SET) == 0 && fread(v, 4, 6, f) == 6 && v[4] > 0.5f && v[4] < 1.5f)
-        sc.bodyScale = v[4];
+    fseeko(f, 0, SEEK_END);
+    long size = (long)ftello(f);
+    std::vector<uint8_t> d((size_t)std::max(size, 0L));
+    fseeko(f, 0, SEEK_SET);
+    bool ok = size > 0x44 && fread(d.data(), 1, d.size(), f) == d.size();
     fclose(f);
-    logf("body scale pl%02d: %.3f", id, sc.bodyScale);
+    if (!ok) return;
+    uint32_t hdr;
+    memcpy(&hdr, d.data(), 4);
+    uint32_t nb = hdr;  // 16 bone names
+    if (nb == 0 || nb > 64 || 4 + 4ull * nb > d.size()) return;
+    uint64_t base = 0x44, entry = 24ull * nb;
+    if (base + entry * (id + 1) > d.size()) return;
+    for (uint32_t b = 0; b < nb; b++) {
+        uint32_t no;
+        memcpy(&no, &d[4 + 4 * b], 4);
+        if (no >= d.size()) continue;
+        std::string name((const char*)&d[no], strnlen((const char*)&d[no], d.size() - no));
+        Scene::BoneScl bs;
+        memcpy(&bs, &d[base + entry * id + 24ull * b], 24);
+        bool ident = !bs.off[0] && !bs.off[1] && !bs.off[2] && bs.scl[0] == 1 && bs.scl[1] == 1 && bs.scl[2] == 1;
+        if (ident || !(bs.scl[0] > 0.1f && bs.scl[0] < 4.0f)) continue;
+        uint32_t hs = sk::boneHash(name);
+        sc.boneScl[hs] = bs;
+        if (name == "offset") sc.bodyScale = bs.scl[1];
+        logf("body scale pl%02d %s (%08X): off %.3f %.3f %.3f scl %.3f %.3f %.3f", id, name.c_str(), hs,
+             bs.off[0], bs.off[1], bs.off[2], bs.scl[0], bs.scl[1], bs.scl[2]);
+    }
 }
 
 // Pose all skinned meshes. The mesh with the most bones is the body; face/hair models have
@@ -813,9 +839,19 @@ static void poseScene(Scene& sc) {
     auto evalChain = [&](GpuMesh& m, const float* rootParent, std::vector<float>& G) {
         size_t nb = m.bones.size();
         G.assign(16 * nb, 0.0f);
+        bool isB = &m == &sc.meshes[body];
         for (size_t i = 0; i < nb; i++) {
             float L[16];
             A.local(m.bones[i].hash, m.bones[i].t, frame, L);
+            if (isB && !sc.boneScl.empty()) {  // plbodyscl.bin: local offset + scale (children inherit)
+                auto it = sc.boneScl.find(m.bones[i].hash);
+                if (it != sc.boneScl.end()) {
+                    for (int c = 0; c < 3; c++) {
+                        for (int r = 0; r < 3; r++) L[c * 4 + r] *= it->second.scl[c];
+                        L[12 + c] += it->second.off[c];
+                    }
+                }
+            }
             if (m.bones[i].parent >= 0) sk::mul4(&G[16 * m.bones[i].parent], L, &G[16 * i]);
             else if (rootParent) sk::mul4(rootParent, L, &G[16 * i]);
             else memcpy(&G[16 * i], L, 64);
@@ -870,13 +906,6 @@ static void poseScene(Scene& sc) {
         evalChain(m, attach >= 0 ? &GB[16 * attach] : nullptr, GX);
     }
     sc.attachLogged = true;
-    // Character height from Binary/Param/Player/plbodyscl.bin ("offset" bone scale)
-    if (sc.bodyScale != 1.0f)
-        for (auto& m : sc.meshes)
-            if (m.skinned)
-                for (size_t k = 0; k < m.palette.size(); k += 16)
-                    for (int c = 0; c < 16; c++)
-                        if ((c & 3) != 3) m.palette[k + c] *= sc.bodyScale;  // rows x,y,z of each column
 }
 
 // Motion/Player/plNN_act_vis.cat: per-motion part visibility. Entry: f32 frame count,
@@ -1263,7 +1292,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.6.3 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.6.4 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);

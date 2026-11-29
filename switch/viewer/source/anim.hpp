@@ -109,6 +109,24 @@ struct Anim {
     }
 };
 
+// Bone name hash (from the exe): CRC-32 table (0xEDB88320, reflected), initial value = name length,
+// no final xor. head -> 0x09D5BED7, bust_R00 -> 0x7B5699EA.
+inline uint32_t boneHash(const std::string& s) {
+    static uint32_t T[256];
+    static bool init = false;
+    if (!init) {
+        for (uint32_t i = 0; i < 256; i++) {
+            uint32_t c = i;
+            for (int k = 0; k < 8; k++) c = (c & 1) ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+            T[i] = c;
+        }
+        init = true;
+    }
+    uint32_t c = (uint32_t)s.size();
+    for (unsigned char ch : s) c = T[(c ^ ch) & 0xFF] ^ (c >> 8);
+    return c;
+}
+
 inline void mul4(const float a[16], const float b[16], float o[16]) {
     float r[16];
     for (int c = 0; c < 4; c++)

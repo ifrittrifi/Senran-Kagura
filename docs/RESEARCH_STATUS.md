@@ -349,3 +349,7 @@ Kostum menyimpan `bura00_00_EE` sebagai placeholder 4×4 dengan alpha 0, sehingg
 ## Interpolasi rotasi tmo1
 
 Kanal rotasi i16 (×2π/65535) berputar di ±32768. Interpolasi linear harus lewat busur terpendek; pl09 punya 405 pasangan key yang melewati batas (88 motion), sebelumnya menyebabkan tangan/tulang berputar penuh satu frame (berkedip). Diperbaiki di viewer 0.6.1.
+
+## Hash nama tulang (dari exe)
+
+Hash = CRC-32 tabel standar (poly 0xEDB88320, tabel di VA 0x14060FCC0), nilai awal = panjang nama, tanpa XOR akhir. Terverifikasi pada skeleton pl00: `ido` 0x99DC9C9C (tulang 0), `offset` 0x3E91886E (1), `root` 0xB8D2B110 (2), `hips` 0xD0C5E164, `head` 0x09D5BED7 (8), `bust_R00` 0x7B5699EA (64), `bust_L00` 0x6DEE1790 (65). Kode: CAdvPlayer (0x140021E30). Viewer 0.6.4 menerapkan semua entri `plbodyscl.bin` per tulang (offset lokal + skala) pada badan.
