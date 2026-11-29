@@ -38,7 +38,7 @@ Indeks dibaca sebagai uint16 pada pemeriksaan yang tercatat; tidak ditemukan ind
 
 ## Diagnostik UV
 
-Skrip ekspor diagnostik menghasilkan empat varian OBJ untuk dua blok; seluruhnya kini disimpan di dalam `obj/archives/bg00_block4_5_uv_diagnostics.zip` (tidak ada OBJ lepas di repository):
+Skrip ekspor diagnostik menghasilkan empat varian OBJ untuk dua blok; arsipnya pernah disimpan di `obj/archives/` dan telah dihapus. Arsip OBJ di `obj/archives/` dihapus pada 2026-11-29 karena berisi geometri game (aset proprietary) di repo publik; OBJ kini dibuat ulang kapan saja dengan `analysis/scripts/senran_tmd0_to_obj.py` dari file tmd0 milik pengguna.
 - `block4_uv1.obj`
 - `block4_uv0_signed.obj`
 - `block5_uv1.obj`
@@ -64,7 +64,7 @@ Temuan terukur:
 - Kanal R, G, dan B pada +0x10 selalu 255 di kedua blok; kanal A bervariasi pada Block 4 tetapi selalu 0 pada Block 5. Interpretasi RGBA biasa tidak didukung oleh statistik ini dan field +0x10 harus dianggap belum diketahui.
 - Posisi XYZ dan jumlah vertex/indeks lolos pemeriksaan skrip; indeks maksimum masing-masing 28,391 dan 33,290.
 
-Statistik menyaring hipotesis, bukan menetapkan spesifikasi format. Validasi berikutnya memerlukan inspeksi empat varian OBJ dan pencocokan dengan tekstur/material yang benar.
+Statistik menyaring hipotesis, bukan menetapkan spesifikasi format. Validasi lanjutan (kini selesai lewat overlay UV pada tekstur asli, lihat RESEARCH_STATUS) memerlukan inspeksi empat varian OBJ dan pencocokan dengan tekstur/material yang benar.
 
 ## Riset tekstur CAT
 
@@ -184,7 +184,7 @@ Ekstensi terpisah GXT, DDS, dan TMD tidak ditemukan pada pemindaian tersebut. Da
 
 ## Artefak geometri
 
-Arsip `obj/archives/bg00_block4_5_mesh_exports.zip` berisi:
+Arsip `obj/archives/bg00_block4_5_mesh_exports.zip` (sudah dihapus dari repo; Arsip OBJ di `obj/archives/` dihapus pada 2026-11-29 karena berisi geometri game (aset proprietary) di repo publik; OBJ kini dibuat ulang kapan saja dengan `analysis/scripts/senran_tmd0_to_obj.py` dari file tmd0 milik pengguna.) dahulu berisi:
 - block4.obj — 1,470,709 byte; 28,392 vertex; 24,336 face.
 - block5.obj — 2,062,632 byte; 33,291 vertex; 46,032 face.
 - senran_block4_5_export_report.txt.

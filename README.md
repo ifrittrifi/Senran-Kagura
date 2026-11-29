@@ -56,7 +56,6 @@ Semua alat hanya membaca file game; tidak ada file sumber yang diubah.
 - `analysis/scripts/` — alat analisis dan ekstraksi.
 - `analysis/reports/` — laporan dan hasil pengukuran.
 - `docs/` — roadmap, status teknis, peta GameData, linimasa.
-- `obj/archives/` — arsip OBJ diagnostik awal.
 - `assets/` — label status roadmap.
 
 ## Prinsip

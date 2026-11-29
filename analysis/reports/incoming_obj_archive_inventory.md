@@ -1,3 +1,5 @@
+> **Catatan:** Arsip OBJ di `obj/archives/` dihapus pada 2026-11-29 karena berisi geometri game (aset proprietary) di repo publik; OBJ kini dibuat ulang kapan saja dengan `analysis/scripts/senran_tmd0_to_obj.py` dari file tmd0 milik pengguna. Dokumen ini dipertahankan sebagai catatan isi arsip lama.
+
 # Incoming OBJ archive inspection
 
 - Source: repository-root 

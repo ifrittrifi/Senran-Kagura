@@ -1,3 +1,0 @@
-404d3a51ee4c6056e2619bc6a622862123239e8448efd3e55f00381ecaa7f08e  ./bg00_block4_5_mesh_exports.zip
-69e19c1cc71e030af384f6c3a7257e30244022fd34f1b74dd0770d69fb8910a5  ./bg00_block4_5_uv_diagnostics.zip
-f34c8c8cf7ce0e4927234db1490dd9eb7dbc236475e9d6edd09bab58ad7afc8c  ./field_model_obj_exports.zip

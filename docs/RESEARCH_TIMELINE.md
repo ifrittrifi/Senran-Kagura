@@ -19,7 +19,7 @@ Urutan berikut mencerminkan tahapan kerja yang memiliki bukti teknis. Urutan tah
 | 13 | Inventaris GameData | Jumlah file dan ukuran per ekstensi dicatat. |
 | 14 | Konsolidasi hasil teknis | Temuan terukur, hipotesis, dan pekerjaan terbuka dipisahkan dalam dokumentasi. |
 | 15 | Diagnostik statistik atribut | Skrip read-only dijalankan pada CAT; laporan statistik diarsipkan dan hasilnya dicatat dalam temuan teknis. |
-| 16 | Konsolidasi direktori OBJ | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
+| 16 | Konsolidasi direktori OBJ (arsip kemudian dihapus 2026-11-29) | Semua ZIP dipusatkan di `obj/archives/`; tiga arsip dibangun ulang dengan opsi `zip -X -9` yang seragam, anggota ZIP berada di root, checksum terpusat, dan tidak ada file OBJ lepas. |
 | 17 | Pemindai signature DDS dalam CAT | Skrip read-only ditambahkan dan diuji pada data sintetis; pemindaian `bg00.cat` menemukan 102 kandidat DDS. |
 | 18 | Validasi ukuran payload DDS | 86 dari 101 batas antarkandidat cocok persis dengan ukuran header + payload BC terhitung; 15 batas memiliki ruang tambahan 796–1.328 byte, tanpa overlap terhitung. Laporan validasi diarsipkan. |
 | 19 | Probe ruang tambahan DDS | Skrip read-only dijalankan pada `bg00.cat`; 15 gap diperiksa, tidak ada overlap, dan ditemukan string nama material/tekstur serta flag blend. Laporan lengkap diarsipkan. |
@@ -45,7 +45,7 @@ Analisis geometri lingkungan telah mencapai ekspor OBJ untuk Block 4–5, pemeri
 1. Validasi ulang kalkulasi RGB24 pada 10 kasus yang sebelumnya unresolved.
 2. Identifikasi 96 gap besar melalui korelasi hash, kandidat DDS tetangga, dan identifier material.
 3. Cari tabel material/model pada CAT lain dan korelasikan identifier dengan kandidat DDS dan mesh.
-4. Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.
+4. ~~Inspeksi visual empat OBJ UV dan bandingkan dengan tekstur yang cocok.~~ Selesai lewat overlay UV pada tekstur asli.
 5. Validasi atribut vertex dan UV lintas aset.
 6. Pemetaan model, skeleton, animasi, dan level.
 4. Spesifikasi format dan parser container.
@@ -120,3 +120,9 @@ Skrip: [senran_field_gap_32k_sliding_payload_match_audit.py](../scripts/senran_f
 | 38 | Eksekusi pencocokan sliding-window payload 32 KiB | Selesai untuk cakupan langkah 4 KiB; identifikasi gap berlanjut | 96 CAT, 85 gap eligible, 139 hash irisan unik, 5.597 payload tervalidasi minimal 32 KiB, 884.260 jendela, 502.991 hash jendela unik. Format mencakup BC1, BC2, BC3, DX10 extended-header, dan RGB24. Tidak ada kecocokan SHA-256; tidak menguji semua offset byte atau fragmen lebih pendek dari 32 KiB. |
 
 Temuan: [senran_field_gap_32k_sliding_payload_match_findings.md](../analysis/reports/senran_field_gap_32k_sliding_payload_match_findings.md). Laporan mentah: [senran_field_gap_32k_sliding_payload_match_audit.txt](../analysis/reports/senran_field_gap_32k_sliding_payload_match_audit.txt).
+
+## Pembaruan 2026-11-29
+
+- 96 gap besar teridentifikasi sebagai cubemap; container CAT, tekstur DDS/GNF, tmd0, material, skeleton, dan animasi tmo1 terbaca.
+- Viewer NRO berjalan di Switch (stage bertekstur, air bergerak); karakter beranimasi pada build 0.4.0.
+- Arsip OBJ di `obj/archives/` dihapus pada 2026-11-29 karena berisi geometri game (aset proprietary) di repo publik; OBJ kini dibuat ulang kapan saja dengan `analysis/scripts/senran_tmd0_to_obj.py` dari file tmd0 milik pengguna.

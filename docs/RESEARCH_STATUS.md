@@ -5,7 +5,7 @@
 
 **Tahap 2: analisis dan validasi format aset — berlangsung.**
 
-Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Seluruh hasil OBJ kini berada bersama dalam satu folder `obj/archives/`, dengan tiga ZIP terpisah sesuai kelompok arsip; tidak ada file `.obj` lepas atau subfolder arsip terpencar. Ketiga ZIP dibangun ulang memakai profil seragam `zip -X -9` dengan seluruh anggota di root ZIP; hasil ekstraksi dibandingkan byte demi byte sebelum arsip baru menggantikan arsip lama. Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
+Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Arsip OBJ yang dulu disimpan di `obj/archives/` telah dihapus (lihat bagian Arsip OBJ). Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
 
 ## Hasil terukur
 
@@ -22,21 +22,9 @@ Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi
 - Tiga float32 pertama pada record digunakan sebagai XYZ pada ekspor OBJ.
 - Pemeriksaan indeks uint16 tidak menemukan indeks di luar rentang pada data yang diuji.
 
-### Arsip OBJ yang dikonsolidasikan
+### Arsip OBJ (dihapus)
 
-Dua arsip OBJ terdahulu dan satu arsip UV sekarang disimpan bersama di `obj/archives/`; seluruh checksum terpusat di `obj/archives/SHA256SUMS.txt`.
-
-Ketiga arsip sekarang menggunakan profil pembuatan seragam: ekstrak ke direktori sementara, bangun ulang dengan `zip -X -9`, simpan seluruh anggota di root ZIP tanpa folder pembungkus, uji `unzip -t`, ekstrak ulang, lalu bandingkan isi byte demi byte. Manifest `obj/archives/SHA256SUMS.txt` mencatat ketiga checksum. README aturan arsip berada di `obj/archives/README.md`.
-
-| File | Ukuran |
-|---|---:|
-| `block4_uv0_signed.obj` | 3,882,235 byte |
-| `block4_uv1.obj` | 3,992,311 byte |
-| `block5_uv0_signed.obj` | 5,607,966 byte |
-| `block5_uv1.obj` | 5,605,805 byte |
-| `senran_uv_diagnostic_export_report.txt` | 920 byte |
-
-SHA-256 ZIP mentah sebelum dihapus: `1ac568e03c3b9afee6044f9a6b6235c14b686669e81eefe942b4aa71b01a7115`. Daftar isi ZIP dicatat di `analysis/reports/incoming_obj_archive_inventory.md`.
+Arsip OBJ di `obj/archives/` dihapus pada 2026-11-29 karena berisi geometri game (aset proprietary) di repo publik; OBJ kini dibuat ulang kapan saja dengan `analysis/scripts/senran_tmd0_to_obj.py` dari file tmd0 milik pengguna. Daftar isi arsip lama tetap tercatat di [incoming_obj_archive_inventory.md](../analysis/reports/incoming_obj_archive_inventory.md).
 
 ### Diagnostik UV terbaru
 
@@ -83,7 +71,7 @@ Sampel Block 3 pada `0x17E1C0` memiliki 30,576 record; stride 28 byte paling kon
 
 - OBJ Block 4: 28,392 vertex dan 24,336 face.
 - OBJ Block 5: 33,291 vertex dan 46,032 face.
-- Tiga ZIP OBJ berada bersama di `obj/archives/`; tidak ada file `.obj` lepas atau subfolder arsip lain di pohon `obj/`.
+- Arsip ZIP OBJ dihapus dari repo (lihat bagian Arsip OBJ).
 - Inventaris GameData: 6,231 CAT (~16.36 GiB), 111 AWB, 140 ACB, 5 USM, 7 LDS, dan 3,211 BIN.
 - Tidak ditemukannya ekstensi GXT/DDS/TMD terpisah tidak membuktikan format tersebut tidak tertanam dalam CAT.
 
@@ -128,7 +116,7 @@ Perbandingan DDS lokal read-only untuk lima pasangan tambahan telah selesai tanp
 1. Audit 117 gap yang dilewati scanner karena format belum didukung, overlap, atau batas ukuran; keluarga bg57 sudah dibandingkan.
 2. Audit 117 gap yang dilewati (format belum didukung, overlap, atau batas ukuran), tanpa menganggapnya sebagai data kosong.
 3. Petakan identifier material ke DDS dan mesh/area, lalu validasi kandidat DX10 (`dxgi_format=98`) serta format/mipmap yang belum pasti.
-4. Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.
+4. ~~Identifikasi tekstur terrain yang cocok, lalu inspeksi empat OBJ UV diagnostik secara lokal.~~ Selesai dengan cara lain: UV0/UV1 dipastikan lewat overlay pada tekstur asli (lihat bagian material tmd0).
 5. Validasi UV dan atribut vertex pada sampel aset tambahan.
 6. Identifikasi struktur model, skeleton, animasi, dan level.
 7. Spesifikasikan container dan implementasikan parser yang dapat diuji.

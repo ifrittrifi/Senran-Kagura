@@ -61,7 +61,7 @@ Output lengkap terminal telah disimpan pengguna di:
 - Pemeriksaan ini mengonfirmasi ekspor empat varian OBJ berhasil dijalankan dan tidak menemukan indeks di luar rentang pada dua blok.
 - Penamaan UV0/UV1, skala pembagian, dan normal adalah interpretasi skrip untuk pengujian, bukan spesifikasi format terkonfirmasi.
 - Belum dilakukan inspeksi visual komparatif atas empat OBJ dengan tekstur yang cocok.
-- Empat OBJ diagnostik dan laporan ekspor telah diarsipkan di `obj/archives/bg00_block4_5_uv_diagnostics.zip`; arsip diuji dan checksum ZIP dicatat di `obj/archives/SHA256SUMS.txt`.
+- Empat OBJ diagnostik pernah diarsipkan di `obj/archives/bg00_block4_5_uv_diagnostics.zip`. Arsip OBJ di `obj/archives/` dihapus pada 2026-11-29 karena berisi geometri game (aset proprietary) di repo publik; OBJ kini dibuat ulang kapan saja dengan `analysis/scripts/senran_tmd0_to_obj.py` dari file tmd0 milik pengguna.
 - Log terminal lengkap tetap berada di perangkat pengguna dan tidak menjadi bagian dari arsip publik.
 - Jangan menganggap atribut tersebut berlaku universal untuk semua CAT atau semua jenis model.
 
