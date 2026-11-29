@@ -60,7 +60,9 @@ Aturan: tidak ada nilai [A] yang boleh dibawa ke gameplay tanpa diganti [V]. Saa
 | V | Unggah cbuffer (exe 0x1402A2200…): bit dirty 0x140D17B5C — 0x4 slot 2, 0x8 slot 3 (sumber 0x140DA5980), 0x10 slot 4 `Param` (0x1411A37A0), 0x20 slot 5 **`Color` dari 0x140DA5A20** |
 | V | `m_SasParameter` = 0x140DA5AC0; nilai awal (0.4, 0.3, 0.3, 2.5); tiap frame `x += delta_frame × kecepatan_game × (1/60)` (exe 0x1402A3950, 0x140083C80, 0x1401A92B0); delta_frame = 1.0 pada 60 fps (timer 0x14074B1A0, target 0x3C), kecepatan_game 0x14070BB3C = 1.0 (0.1 saat slow motion). Jadi `Sas.x = 0.4 + detik permainan` |
 | V | Blok 0x1411A36D0 (salinan Color lain, bit 0x4) tidak dipakai shader slot 5 |
-| ? | Arti flag tabel shader (disimpan di record program +0x20, exe 0x1402B2E40): belum diketahui pengaruhnya ke blend |
+| V | Flag tabel shader = indeks blend state (exe 0x140283CDD: state = tabel 0x140D17020[flag], dipakai bila model ada di pass transparan, byte +0xC4/+0xC5 instance; selain itu state 8 = blend mati). 10 blend state dari tabel 0x140747220 (20 B: enable, separate alpha, src, dst, op, mask): 0 SRC_ALPHA/INV_SRC_ALPHA ADD; 1 SRC_ALPHA/ONE ADD; 2 SRC_ALPHA/ONE REV_SUB; 3 INV_SRC_COLOR/DEST_COLOR; 4 INV_DEST_COLOR/INV_SRC_ALPHA; 5 SRC_COLOR/INV_SRC_ALPHA; 6 SRC_COLOR/ONE ADD; 7 SRC_COLOR/ONE REV_SUB; 8 mati; 9 mati tanpa tulis warna |
+| ? | Penentu pass transparan per model stage (CField 0x14013B838, tipe 2 = transparan) |
+| V | PS VFG0 #261, LMP #123, LMB #129, NRSC/ADSC #306: rumus BGS (colorMap × warna vertex × (multi+add)(uv1)), alpha = colorMap.a × alpha vertex; LMB/LMP × m_FieldColorScale |
 | V | Flag tabel shader: SUN0 flag 0 (opaque + alpha test, **bukan aditif**); ADSC/ADTR/BAD0/BAR0 = 1; SBSC/BAR1 = 2; LMB/NEB = 6; PRN0 = 9 |
 
 ## 5. Collision
@@ -76,7 +78,7 @@ Aturan: tidak ada nilai [A] yang boleh dibawa ke gameplay tanpa diganti [V]. Saa
 | Lokasi | Asumsi | Pengganti yang dicari |
 |---|---|---|
 | main.cpp `kLightScale` 1.0 | pengali lightmap | m_FieldColorScale / exposure post-process per stage |
-| main.cpp blend MTA/WTR/aditif | MTA dan WTR digambar alpha blend, VFG/LMB/LMP/AD* aditif | arti flag tabel shader |
+| main.cpp pass transparan | material MTA/WTR/VFG/LM*/AD*/SBS* digambar di pass transparan (state = flag), lainnya opaque | penentu pass per model (CField) |
 | main.cpp mode 3 | aditif `rgb × a × 0.6` | blend state per flag tabel shader |
 | main.cpp SUN0 | sekarang = rumus BGS (VS #47 / PS #315), blend mengikuti BGS | arti flag tabel shader |
 | main.cpp karakter | tanpa pencahayaan, tanpa fog | shader SKC0/CSB0 (#202/#369) |

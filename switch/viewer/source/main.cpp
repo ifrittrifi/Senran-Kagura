@@ -138,6 +138,7 @@ uniform sampler2D uBlendMap; // MT* blendMap (uv1)
 uniform float uAlphaRef;     // m_Param[0].w: discard if alpha <= ref
 uniform float uLightScale;
 uniform int uDebug;          // 1: colour by material handling
+uniform int uHasLm;          // multiMap/addMap bound (else lighting term = 1)
 uniform float uSasX;         // m_SasParameter.x = 0.4 + game seconds (exe 0x1402A3950)
 uniform vec4 uFls;           // FLS0 params p0..p3
 uniform float uFls4;         // FLS0 p4
@@ -170,7 +171,7 @@ void main() {
         vec2 uvB = vUv + t * vec2(uScroll.z, -uScroll.w);
         vec4 c0 = texture(uTex, uvA);
         if (c0.a <= uAlphaRef) discard;
-        vec3 lm = texture(uMulMap, vUv12.xy).rgb + texture(uAddMap, vUv12.xy).rgb;
+        vec3 lm = uHasLm != 0 ? texture(uMulMap, vUv12.xy).rgb + texture(uAddMap, vUv12.xy).rgb : vec3(1.0);
         vec4 c2 = texture(uTex2, uvB);
         base = (c0.rgb * lm + c2.rgb) * vCol.rgb * 0.5;
         alpha = (c0.a + c2.a) * vCol.a * 0.5;
@@ -224,9 +225,13 @@ void main() {
         base = min(diff * lm * vCol.rgb * uLightScale, vec3(1.0));
         l = 1.0;
     } else if (uUseTex > 0.5 && uMode == 3) {
-        // light shafts / glows: vertex alpha carries the fade-out gradient
-        vec4 t = texture(uTex, vUv) * vCol;
-        oColor = vec4(t.rgb * t.a * 0.6, 1.0);
+        // VFG/LMP/LMB/ADS*/SBS* PS (#261/#123/#129/#306): colorMap * vertex colour
+        // * (multiMap + addMap)(uv1); alpha = colorMap.a * vertex alpha; blend = exe state per
+        // material flag (set on the CPU side).
+        vec4 c0 = texture(uTex, vUv);
+        if (c0.a <= uAlphaRef) discard;
+        vec3 lm = uHasLm != 0 ? texture(uMulMap, vUv12.xy).rgb + texture(uAddMap, vUv12.xy).rgb : vec3(1.0);
+        oColor = vec4(c0.rgb * vCol.rgb * lm, c0.a * vCol.a);
         return;
     } else if (uUseTex > 0.5) {
         vec4 t = texture(uTex, vUv);
@@ -277,6 +282,7 @@ static GLuint makeProgram() {
 }
 
 struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; uint8_t stateBits; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f;
+    int blend = 0;               // exe blend state index (flag column of the shader table)
     // material key curves (sk::Material::animStart/animCount), sampled every frame
     int animKind = 0;            // 0 none, 1 uv0 offset (NRS/ADS/ADT/SBS), 2 water P1
     float prm[8] = {};
@@ -483,6 +489,30 @@ static float sampleKeys(const std::vector<uint8_t>& k, uint32_t start, uint32_t 
     return val(lo) + (val(hi) - val(lo)) * t;
 }
 
+// Blend states created by the exe (0x140283A90 from the table at 0x140747220, 20 B each):
+// 0 SRC_ALPHA/INV_SRC_ALPHA ADD, 1 SRC_ALPHA/ONE ADD, 2 SRC_ALPHA/ONE REV_SUB,
+// 3 INV_SRC_COLOR/DEST_COLOR, 4 INV_DEST_COLOR/INV_SRC_ALPHA, 5 SRC_COLOR/INV_SRC_ALPHA,
+// 6 SRC_COLOR/ONE ADD, 7 SRC_COLOR/ONE REV_SUB, 8 off, 9 off + no colour write.
+static void applyBlend(int i) {
+    static const GLenum src[] = {GL_SRC_ALPHA, GL_SRC_ALPHA, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR,
+                                 GL_ONE_MINUS_DST_COLOR, GL_SRC_COLOR, GL_SRC_COLOR, GL_SRC_COLOR};
+    static const GLenum dst[] = {GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE, GL_DST_COLOR,
+                                 GL_ONE_MINUS_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE};
+    if (i < 0 || i > 7) i = 0;
+    glBlendFunc(src[i], dst[i]);
+    glBlendEquation((i == 2 || i == 7) ? GL_FUNC_REVERSE_SUBTRACT : GL_FUNC_ADD);
+}
+
+// Shader-table flag per material tag (docs/SHADER_TABLE.md, exe 0x7066D0).
+static int blendFlagFor(const char* t) {
+    struct F { const char* tag; int flag; };
+    static const F tab[] = {{"LMB", 6}, {"NEB", 6}, {"ADS", 1}, {"ADT", 1}, {"BAD", 1}, {"BAR0", 1},
+                            {"BAR1", 2}, {"SBS", 2}, {"PRN", 9}};
+    for (auto& f : tab)
+        if (!strncmp(t, f.tag, strlen(f.tag))) return f.flag;
+    return 0;
+}
+
 static int loadCatInto(const std::string& path, Scene& sc) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) { logf("open failed: %s", path.c_str()); return 0; }
@@ -667,6 +697,13 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                 // light shafts / fog volumes / lamp glow: additive, drawn after opaque geometry
                 gs.mode = 3;
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
+                gs.alphaRef = mt.nparams > 3 ? mt.params[3] : 0.0f;
+                if (md.uvOff && mt.nslots >= 4) {
+                    gs.mul = getTex(mi, mt.slots[2]);
+                    gs.add = getTex(mi, mt.slots[3]);
+                }
+                // material flag -> exe blend state (table 0x140747220, docs/KNOWLEDGE_BASE.md)
+                gs.blend = blendFlagFor(mt.shader);
             } else {
                 if (!memcmp(mt.shader, "MTA", 3)) {
                     gs.mode = 1;
@@ -1353,7 +1390,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.7.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.7.2 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1398,6 +1435,7 @@ int main(int argc, char** argv) {
     GLint uAlphaRef = glGetUniformLocation(prog, "uAlphaRef");
     GLint uUvOfs = glGetUniformLocation(prog, "uUvOfs");
     GLint uSasX = glGetUniformLocation(prog, "uSasX");
+    GLint uHasLm = glGetUniformLocation(prog, "uHasLm");
     GLint uFls = glGetUniformLocation(prog, "uFls");
     GLint uFls4 = glGetUniformLocation(prog, "uFls4");
     GLint uDebug = glGetUniformLocation(prog, "uDebug");
@@ -1527,8 +1565,7 @@ int main(int argc, char** argv) {
                     bool blended = tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
                     if (blended != (pass == 1)) continue;
                     if (pass == 1) {
-                        if (s.mode == 3) glBlendFunc(GL_ONE, GL_ONE);
-                        else glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                        applyBlend(s.mode == 3 ? s.blend : 0);
                     }
                     if (s.cull && !wire) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
@@ -1552,8 +1589,9 @@ int main(int argc, char** argv) {
                         glUniform1f(uFls4, s.prm[4] != 0 ? s.prm[4] : 1.0f);
                     }
                     glUniform1f(uTile, s.tile);
-                    glUniform1f(uAlphaRef, (s.mode >= 4 || s.mode == 1) ? s.alphaRef : 0.25f);
-                    if (tex && (s.mode >= 4 || s.mode == 1)) {
+                    glUniform1f(uAlphaRef, (s.mode >= 3 || s.mode == 1) ? s.alphaRef : 0.25f);
+                    glUniform1i(uHasLm, (s.mul && s.add) ? 1 : 0);
+                    if (tex && (s.mode >= 3 || s.mode == 1)) {
                         glActiveTexture(GL_TEXTURE2);
                         glBindTexture(GL_TEXTURE_2D, s.mul);
                         glActiveTexture(GL_TEXTURE3);
@@ -1571,6 +1609,7 @@ int main(int argc, char** argv) {
             }
         }
         glDisable(GL_BLEND);
+        glBlendEquation(GL_FUNC_ADD);
         glDisable(GL_CULL_FACE);
         glDepthMask(GL_TRUE);
         if (showHud) {
