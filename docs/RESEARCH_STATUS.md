@@ -321,3 +321,8 @@ Nama resource shader DXBC memberi arti slot material:
 ## Iris wajah per kostum (pl34)
 
 Model wajah pl34 punya 9 draw group, tetapi entri `ct_face_defa` di `_vis.cat` hanya 7 bagian. Group 7 bertag `UNI` (iris biasa) dan group 8 bertag `NNJ` (iris shinobi, tekstur `pl34_eye_tensin`). Entri tensin (9 bagian) frame 0 = `1 1 0 0 0 0 0 1 0`. Aturan viewer: group di luar tabel vis mengikuti tag; `NNJ` tampil untuk kostum Ninja, `UNI` untuk kostum lain.
+
+## Status pakaian dan file rambut (viewer 0.5.2)
+
+- Kostum Ninja 00_00 memuat dua set lengkap: `NTRL` (tekstur `clothes00`) dan `BRK0` (`clothes00_brk0`). Kulit badan/kaki (`skin00`, group 45, tag `BRK0 BRK1 BRK2 BRK3 BRKS`) dan pakaian dalam (`bura00`) hanya ada di set BRK, jadi `BRK0` dipakai sebagai default (status bertarung utuh). Status sekarang dipilih saat menggambar (klik analog kanan: NTRL/BRK0–BRK3/BRKS).
+- 20 folder rambut menyimpan file dengan nama lain (contoh `hr67/hr00_H.cat`, juga hr20, hr22–24, hr27–32, hr69–71, hr74–79); viewer mengambil `*_H.cat` pertama di folder `hrNN`.

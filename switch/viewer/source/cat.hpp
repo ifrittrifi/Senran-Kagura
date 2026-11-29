@@ -23,6 +23,7 @@ struct SubMesh {
     Material mat;
     int group = -1;               // first draw group drawing this submesh (for _vis tables)
     uint8_t sizeBits = 0;         // body size variant: 1 = BAKU, 2 = HIN, 0 = all sizes
+    uint8_t stateBits = 0;        // clothing state: bit0 NTRL, bit1..4 BRK0..BRK3, bit5 BRKS; 0 = all
 };
 
 struct MeshData {
@@ -241,39 +242,36 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
     // 0x3nnn = draw submesh n with the current material, 0x1nnn = end.
     // Normal state shows groups tagged NTRL or carrying no damage-state tag.
     std::vector<int> subMat(nsub, -1), subGroup(nsub, -1);
-    std::vector<uint8_t> subVis(nsub, 0), subSize(nsub, 0);
+    std::vector<uint8_t> subVis(nsub, 0), subSize(nsub, 0), subState(nsub, 0);
     {
         uint64_t grpOff = rd64(h + 0x28), strOff = rd64(h + 0x58);
         uint32_t ngrp = rd32(h + 0xA8), strLen = rd32(h + 0xC0);
         bool grpOk = grpOff && ngrp && grpOff + 56ull * ngrp <= size && refOff + 2ull * nref <= size;
         out.ngroups = grpOk ? ngrp : 0;
-        // Tag tokens: clothing state NTRL (intact) / BRK0..BRK3 / BRKS (stripped), and body
-        // size variant BAKU / HIN (no size token = shared by all sizes). Normal view: groups with
-        // no state token or with NTRL; size filtering happens at draw time (SubMesh::sizeBits).
-        auto parseTag = [&](uint32_t so, bool& stateOk, uint8_t& sizeBits) {
-            stateOk = true; sizeBits = 0;
+        // Tag tokens: clothing state NTRL / BRK0..BRK3 / BRKS, body size variant BAKU / HIN
+        // (no token = shared by all). Both are filtered at draw time (SubMesh::stateBits/sizeBits).
+        auto parseTag = [&](uint32_t so, uint8_t& stateBits, uint8_t& sizeBits) {
+            stateBits = 0; sizeBits = 0;
             if (!strOff || so >= strLen || strOff + strLen > size) return;
             std::string tag((const char*)h + strOff + so, strnlen((const char*)h + strOff + so, strLen - so));
-            bool anyState = false, ntrl = false;
+            static const char* st[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRKS"};
             size_t p = 0;
             while (p < tag.size()) {
                 size_t e = tag.find(' ', p);
                 std::string t = tag.substr(p, e == std::string::npos ? std::string::npos : e - p);
-                if (t == "NTRL") { anyState = true; ntrl = true; }
-                else if (t == "BRK0" || t == "BRK1" || t == "BRK2" || t == "BRK3" || t == "BRKS") anyState = true;
-                else if (t == "BAKU") sizeBits |= 1;
+                for (int k = 0; k < 6; k++) if (t == st[k]) stateBits |= (uint8_t)(1u << k);
+                if (t == "BAKU") sizeBits |= 1;
                 else if (t == "HIN") sizeBits |= 2;
                 if (e == std::string::npos) break;
                 p = e + 1;
             }
-            stateOk = !anyState || ntrl;
         };
         if (grpOk) {
             for (uint32_t g = 0; g < ngrp; g++) {
                 const uint8_t* gr = h + grpOff + 56ull * g;
                 uint32_t cnt = gr[24], first = rd32(gr + 32), so = rd32(gr + 40);
-                bool vis; uint8_t szb;
-                parseTag(so, vis, szb);
+                uint8_t stb, szb;
+                parseTag(so, stb, szb);
                 if (strOff && so < strLen && strOff + strLen <= size)
                     out.groupTags.emplace_back((const char*)h + strOff + so,
                                                strnlen((const char*)h + strOff + so, strLen - so));
@@ -288,7 +286,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
                     else if (ty == 3 && ix < nsub) {
                         if (subMat[ix] < 0) subMat[ix] = cur;
                         if (subGroup[ix] < 0) subGroup[ix] = (int)g;
-                        if (vis && !subVis[ix]) { subVis[ix] = 1; subSize[ix] = szb; }
+                        if (!subVis[ix]) { subVis[ix] = 1; subSize[ix] = szb; subState[ix] = stb; }
                     }
                 }
             }
@@ -300,7 +298,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
         return (s2 < nsub && subMat[s2] >= 0) ? readMat((uint32_t)subMat[s2], mt) : -1;
     };
 
-    struct Sub { uint32_t first, count; int tex; Material mat; int group = -1; uint8_t sizeBits = 0; };
+    struct Sub { uint32_t first, count; int tex; Material mat; int group = -1; uint8_t sizeBits = 0, stateBits = 0; };
     std::vector<Sub> subs;
     if (sub && nsub && nsub < 4096 && sub + 16ull * nsub <= size) {
         uint64_t total = 0;
@@ -311,7 +309,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             if (!subVis[s]) continue;  // damage-state variant, hidden in the normal state
             Material mt;
             int tx = matFor(s, mt);
-            subs.push_back({first, cnt, tx, mt, subGroup[s], subSize[s]});
+            subs.push_back({first, cnt, tx, mt, subGroup[s], subSize[s], subState[s]});
         }
         if (total != ntri) subs.clear();
         if (subs.empty() && total == ntri) subs.push_back({0, 0, -1, Material{}});
@@ -339,7 +337,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             if (v[0] >= nvtx || v[1] >= nvtx || v[2] >= nvtx) { bad++; continue; }
             out.idx.push_back(v[0]); out.idx.push_back(v[1]); out.idx.push_back(v[2]);
         }
-        out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex, s.mat, s.group, s.sizeBits});
+        out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex, s.mat, s.group, s.sizeBits, s.stateBits});
     }
     out.idx32 = idx32;
     if (bad) err = "dropped_tris=" + std::to_string(bad);

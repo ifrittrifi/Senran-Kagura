@@ -43,6 +43,7 @@ static uint32_t kMaxTexDim = 1024;                // see uploadTex(); raised in 
 static uint64_t kTexBudget = 160ull << 20;
 static uint64_t g_texBytes = 0;
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
+static const char* kStateNames[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRKS"};
 static const float kLightScale = 2.0f;      // baked lightmaps are stored dark (game applies exposure later)
 static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
@@ -246,7 +247,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; uint8_t stateBits; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0, vbo2 = 0, cbo = 0;
@@ -553,7 +554,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         g.groupTags = md.groupTags;
         int texd = 0;
         for (auto& s : md.subs) {
-            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group, false, s.sizeBits};
+            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group, false, s.sizeBits, s.stateBits};
             const sk::Material& mt = s.mat;
             if (!memcmp(mt.shader, "WTR", 3)) {
                 gs.mode = 2;
@@ -942,7 +943,14 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             std::string face = model + "/Playable/" + n + "/" + n + "_H.cat";
             if (!fileExists(face)) continue;
             std::vector<std::string> sc = {face};
+            // Hair: hrNN/hrNN_H.cat, but some folders hold a differently named file (hr67/hr00_H.cat).
             std::string hair = model + "/Playable/hr" + id + "/hr" + id + "_H.cat";
+            if (!fileExists(hair))
+                for (auto& hf : listDir(model + "/Playable/hr" + id, false))
+                    if (hf.size() > 6 && hf.compare(hf.size() - 6, 6, "_H.cat") == 0) {
+                        hair = model + "/Playable/hr" + id + "/" + hf;
+                        break;
+                    }
             // Body: first costume found for this id (Ninja, Uniform, FreeCos, NrskCos, Bura, Swim).
             std::string body, bodyType;
             for (const char* ty : {"Ninja", "Uniform", "FreeCos", "NrskCos", "Bura", "Swim"}) {
@@ -1116,7 +1124,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.2 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1167,6 +1175,9 @@ int main(int argc, char** argv) {
     // Body size variant shown for costume parts tagged BAKU/HIN (character size table not yet
     // decoded): 1 = BAKU (default), 2 = HIN. D-pad down toggles.
     uint8_t bodySize = 1;
+    // Clothing state: 0 NTRL, 1 BRK0 (battle, intact; default: carries body skin + underwear),
+    // 2..4 BRK1..BRK3, 5 BRKS. Right stick click cycles.
+    int clothState = 1;
     bool matDebug = false;  // left stick click: colour each submesh by how its material is rendered
 
     auto resetCam = [&]() {
@@ -1199,6 +1210,7 @@ int main(int argc, char** argv) {
         if (down & HidNpadButton_Minus) showHud = !showHud;
         if (down & HidNpadButton_X) resetCam();
         if (down & HidNpadButton_StickL) matDebug = !matDebug;
+        if (down & HidNpadButton_StickR) clothState = (clothState + 1) % 6;
         if (!sc.anims.empty() && (down & (HidNpadButton_Left | HidNpadButton_Right))) {
             int n = (int)sc.anims.size();
             sc.anim = (sc.anim + ((down & HidNpadButton_Right) ? 1 : n - 1)) % n;
@@ -1262,6 +1274,7 @@ int main(int argc, char** argv) {
                         !m.groupVis[s.group])
                         continue;
                     if (s.sizeBits && !(s.sizeBits & bodySize)) continue;  // other body-size variant
+                    if (s.stateBits && !(s.stateBits & (1u << clothState))) continue;  // other clothing state
                     bool tex = useTex && s.tex && !wire;
                     bool blended = tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
                     if (blended != (pass == 1)) continue;
@@ -1314,9 +1327,9 @@ int main(int argc, char** argv) {
                          (unsigned long long)sc.tris, sc.texLoaded, sc.texFailed);
                 hud.text(16, 46, line, 1.5f, 0.85f, 0.85f, 0.85f);
                 if (!sc.anims.empty()) {
-                    snprintf(line, sizeof line, "motion [%d/%zu] %s%s   body %s (D-pad down)", sc.anim + 1,
+                    snprintf(line, sizeof line, "motion [%d/%zu] %s%s   body %s   state %s (R-stick)", sc.anim + 1,
                              sc.anims.size(), sc.anims[sc.anim].name.c_str(), animPaused ? "  (paused)" : "",
-                             bodySize == 1 ? "BAKU" : "HIN");
+                             bodySize == 1 ? "BAKU" : "HIN", kStateNames[clothState]);
                     hud.text(16, 70, line, 1.5f, 1, 0.9f, 0.5f);
                 }
                 if (matDebug) {
@@ -1335,7 +1348,7 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            hud.text(16, 690, "L/R scene  D-pad L/R motion  Up pause  Down body  A tex  Y wire  X cam  L-stick mat  - HUD  + exit", 1.5f, 0.7f, 0.7f, 0.7f);
+            hud.text(16, 690, "L/R scene  D-pad L/R motion  Up pause  Down body  R-stick state  L-stick mat  A tex  Y wire  X cam  -HUD +exit", 1.5f, 0.7f, 0.7f, 0.7f);
         }
         eglSwapBuffers(s_display, s_surface);
     }
