@@ -1,7 +1,7 @@
 // Game shaders on the Switch: GLSL translated from the game's own bytecode
 // (analysis/scripts/dxbc_to_glsl.py) + the exe's material shader table
 // (analysis/scripts/senran_shader_table.py), both generated on the user's side into
-// sdmc:/switch/Senran-Switch/GameData/glsl/ (NNNN_vs.glsl, NNNN_ps.glsl, shader_table.txt).
+// sdmc:/switch/Senran-Switch/GameData/Shaders/ (NNNN_vs.glsl, NNNN_ps.glsl, shader_table.txt).
 //
 // Verified from SKBurstReNewal.exe (docs/KNOWLEDGE_BASE.md):
 //  - material tag normalisation 0x1402BB540: 4th char '2'->'0', '3'->'1'; BDS->BGS, FRD->FRR

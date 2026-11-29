@@ -48,7 +48,7 @@ static const char* kStateNames[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRK
 static const float kLightScale = 1.0f;      // baked lightmaps are stored dark (game applies exposure later)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
-static gs::Lib g_gs;  // translated game shaders (sdmc:/switch/Senran-Switch/GameData/glsl)
+static gs::Lib g_gs;  // translated game shaders (sdmc:/switch/Senran-Switch/GameData/Shaders)
 
 static void logf(const char* fmt, ...) {
     if (!g_log) return;
@@ -1017,9 +1017,9 @@ static void loadBodyScale(const std::string& spec, Scene& sc) {
     }
 }
 
-// sdmc:/switch/Senran-Switch/GameData/postfx.txt: "name fcs.xyz fog.rgba near far bloom.4 shadow.4"
+// sdmc:/switch/Senran-Switch/GameData/Shaders/postfx.txt: "name fcs.xyz fog.rgba near far bloom.4 shadow.4"
 static void loadPostFx(const std::string& stage, Scene& sc) {
-    FILE* f = fopen((std::string(kDir) + "/GameData/postfx.txt").c_str(), "r");
+    FILE* f = fopen((std::string(kDir) + "/GameData/Shaders/postfx.txt").c_str(), "r");
     if (!f) { logf("postfx: no postfx.txt"); return; }
     char line[512];
     while (fgets(line, sizeof line, f)) {
@@ -1550,7 +1550,7 @@ int main(int argc, char** argv) {
     if (!initEgl(win)) { logf("EGL init failed"); if (g_log) fclose(g_log); return 1; }
     gladLoadGL();
     logf("GL %s | %s", glGetString(GL_VERSION), glGetString(GL_RENDERER));
-    if (g_gs.load(std::string(kDir) + "/GameData/glsl")) logf("game shaders: %zu table entries", g_gs.table.size());
+    if (g_gs.load(std::string(kDir) + "/GameData/Shaders")) logf("game shaders: %zu table entries", g_gs.table.size());
     else logf("game shaders: no glsl/shader_table.txt (built-in shading)");
     AppletType at = appletGetAppletType();
     bool fullMem = at == AppletType_Application || at == AppletType_SystemApplication;
