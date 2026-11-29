@@ -3,9 +3,9 @@
 
 ## Posisi proyek
 
-**Tahap 2: analisis dan validasi format aset — berlangsung.**
+**Tahap 3: runtime dasar di Switch (viewer) — berlangsung.** Bagian awal dokumen ini adalah catatan riset historis; temuan terbaru ada di bagian akhir.
 
-Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Arsip OBJ yang dulu disimpan di `obj/archives/` telah dihapus (lihat bagian Arsip OBJ). Belum ada implementasi runtime Switch, build NRO, boot game, atau gameplay yang terverifikasi.
+Penelitian awal container dan geometri telah menghasilkan pemetaan TMD, validasi blok, ekspor OBJ Block 4–5, pemeriksaan topologi, inventaris GameData, empat ekspor UV diagnostik, dan pengarsipan arsip OBJ pada repository utama. Arsip OBJ yang dulu disimpan di `obj/archives/` telah dihapus (lihat bagian Arsip OBJ). Status terkini (2026-11-29): viewer NRO berjalan di Switch dan aset utama terbaca; gameplay belum ada — lihat bagian-bagian di bawah dan [roadmap](PORTING_ROADMAP.md).
 
 ## Hasil terukur
 
