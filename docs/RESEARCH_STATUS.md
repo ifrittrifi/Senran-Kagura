@@ -203,3 +203,8 @@ Laporan lokal menunjukkan 96 CAT Field dipindai, 6.648 kandidat DDS diperiksa, d
 ### Tahap berikutnya: sliding-window payload 32 KiB
 
 Skrip read-only telah disiapkan untuk membandingkan slot gap 32 KiB dengan jendela 32 KiB di dalam setiap payload tervalidasi yang ukurannya minimal 32 KiB. Jendela digeser setiap 4 KiB; ini memperluas pengujian ke payload lebih besar, tetapi tidak menguji seluruh offset byte dan tidak mencakup fragmen di bawah 32 KiB. Self-test dan pemindaian CAT lokal belum dijalankan. Status penelitian tetap berlangsung. [Rencana](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md) · [skrip](../analysis/scripts/senran_field_gap_32k_sliding_payload_match_audit.py).
+
+
+## Pemeriksaan skrip sliding-window 32 KiB
+
+Logika skrip ditinjau; self-test diperluas untuk menguji pencarian jendela pada offset +4 KiB dan validasi batas terhadap kandidat header berikutnya. Self-test belum dijalankan, sehingga belum ada klaim lulus. Pemindaian 96 CAT Field masih menunggu eksekusi lokal. Metode memeriksa setiap 4 KiB, bukan semua offset byte. [Skrip](../scripts/senran_field_gap_32k_sliding_payload_match_audit.py) · [rencana](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
