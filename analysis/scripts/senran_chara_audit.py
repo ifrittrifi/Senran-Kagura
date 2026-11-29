@@ -135,7 +135,7 @@ class Model:
             n += 1
         self.inv = [struct.unpack_from("<16f", b, s + 64 * i) for i in range(n)]
         bo = s + 64 * n
-        self.bones = [struct.unpack_from("<I3fiI", b, bo + 24 * i) for i in range(n)] if self.mask & 8 else []
+        self.bones = [struct.unpack_from("<I3fiI", b, bo + 24 * i) for i in range(n)] if self.mask & 0x400 else []
         if not self.bones: self.inv = []
 
     def states(self):

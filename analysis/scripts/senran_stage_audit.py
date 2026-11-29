@@ -85,7 +85,7 @@ def main():
             if i < len(tmos) and tmos[i][1] > 0x80:
                 t = d[tmos[i][0]:tmos[i][0] + tmos[i][1]]
                 fr, nb = struct.unpack_from("<HH", t, u64(t, 0x18))
-                anim = "  NODEANIM %d frames %d bones%s" % (fr, nb, "" if struct.unpack_from("<H", b, 6)[0] & 8 else " (model NOT skinned)")
+                anim = "  NODEANIM %d frames %d bones%s" % (fr, nb, "" if struct.unpack_from("<H", b, 6)[0] & 0x400 else " (model NOT skinned)")
             print("  [%d] %s%s" % (i, n, anim))
             seen = set()
             for tag, slots, prm in materials(b):
