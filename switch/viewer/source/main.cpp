@@ -3,7 +3,7 @@
 // camera. Assets are read from the user's own game files; nothing is bundled.
 //
 // SD layout:  sdmc:/switch/senran-viewer/senran-viewer.nro
-//             sdmc:/switch/senran-viewer/*.cat   (e.g. bg00.cat from Model/Field)
+//             *.cat next to the NRO, in sdmc:/switch/senran-viewer or sdmc:/senran (3 sub-levels)
 // Log:        sdmc:/switch/senran-viewer/log.txt
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
@@ -200,17 +200,45 @@ static bool loadCat(const std::string& path, Scene& sc) {
     return n > 0;
 }
 
-static std::vector<std::string> listCats() {
-    std::vector<std::string> out;
-    DIR* d = opendir(kDir);
-    if (!d) return out;
+static bool isCat(const std::string& n) {
+    return n.size() > 4 && strcasecmp(n.c_str() + n.size() - 4, ".cat") == 0;
+}
+
+static void scanDir(const std::string& dir, int depth, std::vector<std::string>& out) {
+    DIR* d = opendir(dir.c_str());
+    if (!d) { logf("scan: cannot open %s", dir.c_str()); return; }
+    logf("scan: %s", dir.c_str());
     while (dirent* e = readdir(d)) {
         std::string n = e->d_name;
-        if (n.size() > 4 && strcasecmp(n.c_str() + n.size() - 4, ".cat") == 0)
-            out.push_back(std::string(kDir) + "/" + n);
+        if (n == "." || n == "..") continue;
+        std::string full = dir + "/" + n;
+        struct stat st;
+        bool isDir = stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+        logf("  %s%s", n.c_str(), isDir ? "/" : "");
+        if (isDir) { if (depth > 0) scanDir(full, depth - 1, out); }
+        else if (isCat(n)) out.push_back(full);
     }
     closedir(d);
+}
+
+// Looks next to the NRO, in sdmc:/switch/senran-viewer and in sdmc:/senran
+// (plus up to 3 sub-folder levels, e.g. GameData/Model/Field copied as-is).
+static std::vector<std::string> listCats(const char* argv0) {
+    std::vector<std::string> dirs = {kDir, "sdmc:/senran"};
+    if (argv0 && *argv0) {
+        std::string a = argv0;
+        size_t cut = a.find_last_of('/');
+        if (cut != std::string::npos) {
+            std::string d = a.substr(0, cut);
+            if (d.rfind("sdmc:", 0) != 0 && d.rfind("/", 0) == 0) d = "sdmc:" + d;
+            if (d != kDir) dirs.insert(dirs.begin(), d);
+        }
+    }
+    std::vector<std::string> out;
+    for (auto& d : dirs) scanDir(d, 3, out);
     std::sort(out.begin(), out.end());
+    out.erase(std::unique(out.begin(), out.end()), out.end());
+    for (auto& c : out) logf("CAT: %s", c.c_str());
     return out;
 }
 
@@ -256,10 +284,10 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 }
 
 // ------------------------------------------------------------------ main
-int main(int, char**) {
+int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.1.0");
+    logf("senran-viewer 0.1.1 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -276,7 +304,7 @@ int main(int, char**) {
           uMax = glGetUniformLocation(prog, "uMax"), uEye = glGetUniformLocation(prog, "uEye"),
           uWire = glGetUniformLocation(prog, "uWire");
 
-    std::vector<std::string> cats = listCats();
+    std::vector<std::string> cats = listCats(argc > 0 ? argv[0] : nullptr);
     logf("CAT files found: %zu", cats.size());
     Scene sc;
     int cur = 0;
