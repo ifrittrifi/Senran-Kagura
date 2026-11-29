@@ -213,3 +213,16 @@ TONE (0x1402CD377): struct 0x14074B538 {+0 target lum, +4 lum adaptasi, +8 BaseL
 - Vertex file: normal (+12 / +20 bila skin), tangent (+4), binormal (+8), masing-masing u8×3 bias, saling tegak lurus (cek karakter: |N·T| 0.01).
 
 Viewer 0.8.0 menggambar dengan shader game (`glsl/` di SD, dibuat dari exe pengguna); tanpa folder itu kembali ke shading bawaan. [?] CharaParameter.x (karakter +0x1A8) = 0 dan CharaPosition = 0 di viewer; fog dimatikan bila stage tak ada di postfx.txt.
+
+## Komposisi karakter [V] (exe 0x1400A4080, default 0x1400A3A90)
+
+ID file = indeks `GameData/Fnames/filename.bin`. Per karakter id (0–69), E = rekaman cosinfo:
+- wajah 0x282+id (L 0x3E0+id), senjata 0x540+id, **badan kulit** `sknNN_cV` = 0x2492 + 2·(5·id + V) (V = tabel karakter +0x5C, .bss = 0 di awal),
+- kostum seragam = E+0 (rec +0x00), kostum shinobi = E+4 (rec +0x02): file 0x6F7 + 580·(v/290) + v%290 (daftar gabungan Uniform/Ninja/FreeCos/NrskCos; contoh pl00 → Uniform/00_00 & Ninja/00_00, pl05 → Uniform/30_00 & Ninja/32_00, pl03 → Uniform/01_00),
+- dalaman E+8/E+0xC (rec +0x04/+0x06): v ≤ 0x77 → 0x1313+v (Swim/..), lain → 0x3B5B+v (Bura/..),
+- rambut 3 slot (rec +0x30/+0x32/+0x34, −1 = kosong) → 0x5CB + hairIndex(id, v) (0x1400A51E0: rambut sendiri = nomornya, rambut karakter lain = +47 set refit, 84–86 → 89/87/88), fisika rambut yure 0x2A8E+v / collision 0x2F6B+v,
+- aksesori 10 (rec +0x08..) → model 0x1403+v (Acc), fisika 0x2C46/0x312E,
+- motion: plcmn_act 0x2750 **dan** plNN_act 0x2751+id (keduanya), cam 0x2798+id, vis 0x27DF+id; Binary/Action plNN_anim 0x2968+id, plcmn_anim 0x2967, attack 0x29AE+id, ai 0x29F4+id; param 0x3618+id.
+- Fisika kostum: (E+0 mod 290) ≥ 40 → yure 0x2B24+c / collision 0x300C+c, selain itu 0x3001+c / 0x2B24+c.
+- pl35–37, pl42–46, pl49–69: rekaman cosinfo bawaan = salinan placeholder (0, 40, …) dan tidak punya plNN_act di data → bukan karakter battle (model untuk ADV); T-pose di luar 37 tulang dasar plcmn itu memang tanpa motion.
+Viewer 0.8.2 memakai komposisi ini (wajah, rambut, kulit, seragam, motion sendiri + plcmn). [?] kapan dalaman/senjata/aksesori digambar dan aturan prioritas motion sendiri vs plcmn.

@@ -1093,6 +1093,10 @@ static void poseScene(Scene& sc) {
             if (sc.meshes[i].skinned && !sc.meshes[i].field && (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
                 body = (int)i;
     if (body < 0) return;
+    // A model whose root bone is also in the body skeleton (skin body sknNN, costumes) hangs
+    // under that bone's parent in the body, like the body itself; only models without a shared
+    // root (hair, face) attach to the voted body bone.
+    std::function<bool(uint32_t, const float*, float*)> rootIn;
     auto evalChain = [&](GpuMesh& m, const float* rootParent, std::vector<float>& G) {
         size_t nb = m.bones.size();
         G.assign(16 * nb, 0.0f);
@@ -1110,6 +1114,7 @@ static void poseScene(Scene& sc) {
                 }
             }
             if (m.bones[i].parent >= 0) sk::mul4(&G[16 * m.bones[i].parent], L, &G[16 * i]);
+            else if (!isB && rootIn && rootIn(m.bones[i].hash, L, &G[16 * i])) {}
             else if (rootParent) sk::mul4(rootParent, L, &G[16 * i]);
             else memcpy(&G[16 * i], L, 64);
         }
@@ -1120,6 +1125,14 @@ static void poseScene(Scene& sc) {
     evalChain(B, nullptr, GB);
     std::unordered_map<uint32_t, int> bodyIdx;
     for (size_t i = 0; i < B.bones.size(); i++) bodyIdx[B.bones[i].hash] = (int)i;
+    rootIn = [&](uint32_t h, const float* L, float* out) -> bool {
+        auto it = bodyIdx.find(h);
+        if (it == bodyIdx.end()) return false;
+        int p = B.bones[it->second].parent;
+        if (p >= 0) sk::mul4(&GB[16 * p], L, out);
+        else memcpy(out, L, 64);
+        return true;
+    };
     int head = -1;
     // Head bone when a model shares no bone with the body: pl00 body head hash, else the
     // highest bind-pose bone that has at least 3 children.
@@ -1280,6 +1293,107 @@ static std::vector<std::string> listDir(const std::string& dir, bool wantDirs) {
 //  * GameData/Model/Playable/plNN_00/plNN_00_H.cat  one character each, drawn together with
 //    hair GameData/Model/Playable/hrNN/hrNN_H.cat and costume
 //    GameData/Model/Costume/Ninja/NN_00_H.cat when present (bind pose)
+
+// ---- Character composition exactly as the exe builds it (0x1400A4080, defaults 0x1400A3A90) ----
+// File ids index GameData/Fnames/filename.bin (u32 ?, u32 count at +4, 8-byte entries from +8:
+// u32 name offset, u32 flags). Per character id (0..69):
+//   face 0x282+id, skin body 0x2492 + 2*(5*id + variant) (variant = table +0x5C, 0 at start),
+//   costumes: uniform = cosinfo rec+0 (E+0), shinobi = rec+2 (E+4) -> 0x6F7 + 580*(v/290) + v%290,
+//   hair slots rec+0x30/+0x32/+0x34 -> 0x5CB + hairIndex(id, v) (0x1400A51E0),
+//   motions plcmn_act (0x2750) + plNN_act (0x2751+id), vis 0x27DF+id.
+struct FNames {
+    std::vector<std::string> n;
+    bool load(const std::string& path) {
+        FILE* f = fopen(path.c_str(), "rb");
+        if (!f) return false;
+        fseeko(f, 0, SEEK_END);
+        size_t sz = (size_t)ftello(f);
+        fseeko(f, 0, SEEK_SET);
+        std::vector<char> d(sz + 1, 0);
+        bool ok = fread(d.data(), 1, sz, f) == sz;
+        fclose(f);
+        if (!ok || sz < 8) return false;
+        uint32_t cnt;
+        memcpy(&cnt, &d[4], 4);
+        for (uint32_t i = 0; i < cnt && 8 + 8ull * (i + 1) <= sz; i++) {
+            uint32_t off;
+            memcpy(&off, &d[8 + 8ull * i], 4);
+            n.push_back(off < sz ? std::string(&d[off]) : std::string());
+        }
+        return !n.empty();
+    }
+    std::string get(int i) const { return i >= 0 && (size_t)i < n.size() ? n[i] : std::string(); }
+};
+
+static int hairNorm(int x) {
+    if (x >= 47 && x <= 79) return x - 47;
+    if (x == 87 || x == 88) return x - 2;
+    if (x == 89) return 84;
+    return x;
+}
+// exe 0x1400A51E0 with r8 = 0 (E+0x1C.. are zero in the default equipment)
+static int hairIndex(int c, int h) {
+    int e = hairNorm(h);
+    if (!((e >= 0 && e <= 32) || (e >= 84 && e <= 86))) {
+        if (h != -1) return e;
+        return c == 33 ? 0x55 : c == 34 ? 0x56 : c;
+    }
+    int d = hairNorm(e);
+    int r11 = c == 33 ? 0x55 : c == 34 ? 0x56 : c;
+    int r10 = c == 25 ? 0x54 : r11;
+    if (d == r11 || d == r10) return e;                 // own hair
+    if (e >= 0 && e <= 32) return e + 47;               // other character's hair: refit set
+    return e == 84 ? 0x59 : e == 85 ? 0x57 : 0x58;
+}
+static int costumeFile(int v) { return 0x6F7 + 580 * (v / 290) + v % 290; }
+
+struct CharaFiles { std::string face, skin, uni, ninja; std::vector<std::string> hair; std::string act, vis; };
+static bool charaFromExe(const std::string& root, int id, CharaFiles& out) {
+    static FNames fn;
+    static std::vector<uint8_t> cos;
+    static std::string loadedRoot;
+    if (loadedRoot != root) {
+        loadedRoot = root;
+        fn = FNames();
+        cos.clear();
+        fn.load(root + "/Fnames/filename.bin");
+        FILE* f = fopen((root + "/Binary/Param/Player/cosinfo.bin").c_str(), "rb");
+        if (f) {
+            fseeko(f, 0, SEEK_END);
+            cos.resize((size_t)ftello(f));
+            fseeko(f, 0, SEEK_SET);
+            if (fread(cos.data(), 1, cos.size(), f) != cos.size()) cos.clear();
+            fclose(f);
+        }
+        logf("chara tables: filename.bin %zu names, cosinfo %zu bytes", fn.n.size(), cos.size());
+    }
+    if (fn.n.empty() || cos.size() < 16) return false;
+    uint32_t cnt;
+    memcpy(&cnt, &cos[8], 4);
+    if ((uint32_t)id >= cnt || 16 + 56ull * (id + 1) > cos.size()) return false;
+    int16_t r[28];
+    memcpy(r, &cos[16 + 56ull * id], sizeof r);
+    auto path = [&](int i) {
+        std::string s = fn.get(i);
+        if (s.empty()) return s;
+        std::string p = root + "/" + s;
+        if (!fileExists(p) && s.rfind("Revision", 0) == 0) p = root + "/" + s.substr(8);
+        return p;
+    };
+    out.face = path(0x282 + id);
+    out.skin = path(0x2492 + 2 * (5 * id));
+    out.uni = path(costumeFile(r[0]));
+    out.ninja = path(costumeFile(r[1]));
+    for (int k = 0; k < 3; k++) {
+        if (r[24 + k] == -1) continue;
+        std::string h = path(0x5CB + hairIndex(id, r[24 + k]));
+        if (!h.empty() && std::find(out.hair.begin(), out.hair.end(), h) == out.hair.end()) out.hair.push_back(h);
+    }
+    out.act = path(0x2751 + id);
+    out.vis = path(0x27DF + id);
+    return true;
+}
+
 static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
     std::vector<std::string> roots = {std::string(kDir) + "/GameData", "sdmc:/senran/GameData"};
     if (argv0 && *argv0) {
@@ -1301,6 +1415,31 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
         for (auto& n : playable) {
             if (n.size() < 7 || n.compare(0, 2, "pl") != 0 || n.compare(4, 3, "_00") != 0) continue;
             std::string id = n.substr(2, 2);
+            {
+                CharaFiles cf;
+                if (charaFromExe(root, atoi(id.c_str()), cf) && fileExists(cf.face)) {
+                    std::vector<std::string> sc = {cf.face};
+                    for (auto& h : cf.hair) if (fileExists(h)) sc.push_back(h);
+                    if (fileExists(cf.skin)) sc.push_back(cf.skin);
+                    // battle start = uniform (E+0); shinobi costume (E+4) only after transformation
+                    std::string body = fileExists(cf.uni) ? cf.uni : cf.ninja;
+                    if (fileExists(body)) sc.push_back(body);
+                    std::string bura = model + "/Costume/Bura/00_00_H.cat";
+                    if (fileExists(bura)) sc.push_back("tex:" + bura);
+                    std::string scl = root + "/Binary/Param/Player/plbodyscl.bin";
+                    if (fileExists(scl)) sc.push_back("scl:" + scl + "#" + id);
+                    // own motions first (their ntrl00 is picked), then the common set (0x2750)
+                    if (fileExists(cf.act)) sc.push_back("anim:" + cf.act);
+                    std::string cmn = root + "/Motion/Player/plcmn_act.cat";
+                    if (fileExists(cmn)) sc.push_back("anim:" + cmn);
+                    if (fileExists(cf.vis)) sc.push_back("vis:" + cf.vis);
+                    logf("CHARA pl%s (exe): face %s | hair %zu | skin %s | body %s | act %s", id.c_str(),
+                         cf.face.c_str(), cf.hair.size(), fileExists(cf.skin) ? cf.skin.c_str() : "-",
+                         body.c_str(), fileExists(cf.act) ? "own+cmn" : "cmn only");
+                    scenes.push_back(sc);
+                    continue;
+                }
+            }
             // Face: plNN_00/plNN_00_H.cat; some folders hold a differently named file
             // (pl20, pl22-24, pl27-32: plNN_00/pl00_00_H.cat).
             std::string face = model + "/Playable/" + n + "/" + n + "_H.cat";
@@ -1540,7 +1679,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("Senran-Switch 0.8.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.2 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
