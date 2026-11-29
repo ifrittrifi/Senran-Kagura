@@ -230,3 +230,15 @@ Build final wajib punya cheat yang **masing-masing bisa dinyalakan sendiri** (bu
 - ultimate skill tanpa batas (gauge tidak berkurang).
 
 Cheat diterapkan oleh game sendiri saat berjalan, tidak dengan mengedit file save.
+
+Setiap cheat bisa diaktifkan/dimatikan lewat `config.ini` di SD, bagian `[cheats]`, satu kunci per cheat dengan nilai `true`/`false`, contoh:
+
+```ini
+[cheats]
+unlock_all_stages = false
+unlock_all_characters = false
+unlock_all_costumes = false
+unlock_all_accessories = false
+unlock_gallery = false
+unlimited_ultimate = false
+```
