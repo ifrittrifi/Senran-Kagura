@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <dirent.h>
 #include <functional>
+#include <map>
 #include <unordered_map>
 #include <string>
 #include <strings.h>
@@ -42,6 +43,7 @@ static uint32_t kMaxTexDim = 1024;                // see uploadTex(); raised in 
 static uint64_t kTexBudget = 160ull << 20;
 static uint64_t g_texBytes = 0;
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
+static const float kLightScale = 2.0f;      // baked lightmaps are stored dark (game applies exposure later)
 static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
@@ -100,11 +102,15 @@ layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec2 aUv;
 layout(location = 2) in vec4 aW;
 layout(location = 3) in uvec4 aI;
+layout(location = 4) in vec4 aUv12;
+layout(location = 5) in vec4 aCol;
 uniform mat4 uMvp;
 uniform int uSkinned;
 layout(std430, binding = 0) readonly buffer Bones { mat4 uBones[]; };
 out vec3 vWorld;
 out vec2 vUv;
+out vec4 vUv12;
+out vec4 vCol;
 void main() {
     vec4 p = vec4(aPos, 1.0);
     if (uSkinned != 0) {
@@ -114,15 +120,23 @@ void main() {
             w.z * (uBones[aI.z] * p) + w.w * (uBones[aI.w] * p);
         p.w = 1.0;
     }
-    vWorld = p.xyz; vUv = aUv; gl_Position = uMvp * p;
+    vWorld = p.xyz; vUv = aUv; vUv12 = aUv12; vCol = aCol; gl_Position = uMvp * p;
 }
 )";
 
 static const char* kFs = R"(#version 430 core
 in vec3 vWorld;
 in vec2 vUv;
+in vec4 vUv12;
+in vec4 vCol;
 uniform sampler2D uTex;
 uniform sampler2D uTex2;
+uniform sampler2D uMulMap;   // multiMap (baked lightmap, uv1)
+uniform sampler2D uAddMap;   // addMap (uv1)
+uniform sampler2D uBlendMap; // MT* blendMap (uv1)
+uniform float uAlphaRef;     // m_Param[0].w: discard if alpha <= ref
+uniform float uLightScale;
+uniform int uDebug;          // 1: colour by material handling
 uniform float uUseTex;
 uniform int uMode;        // 0 opaque, 1 flowing alpha (MTA*), 2 water (WTR*)
 uniform float uTime;
@@ -168,6 +182,20 @@ void main() {
         base = mix(deep, sky, clamp(0.15 + 0.55 * fres + 0.45 * ripple, 0.0, 1.0)) + spec * 0.9;
         alpha = 0.72 + 0.23 * fres;
         l = 1.0;
+    } else if (uUseTex > 0.5 && (uMode == 4 || uMode == 5)) {
+        // Game PS (BGS/BGG #62, MT* #57): colour * (multiMap + addMap)(uv1) * vertex colour.
+        // MT*: second layer colorMap2 (uv2), weight w = max(a0 - (1 - blend.x), 0) * vcol.a.
+        vec4 c0 = texture(uTex, vUv);
+        if (c0.a <= uAlphaRef) discard;
+        vec3 diff = c0.rgb;
+        if (uMode == 5) {
+            float k = max(c0.a - (1.0 - texture(uBlendMap, vUv12.xy).x), 0.0);
+            float w = k * vCol.a;
+            diff = c0.rgb * w + texture(uTex2, vUv12.zw).rgb * (1.0 - w);
+        }
+        vec3 lm = texture(uMulMap, vUv12.xy).rgb + texture(uAddMap, vUv12.xy).rgb;
+        base = min(diff * lm * vCol.rgb * uLightScale, vec3(1.0));
+        l = 1.0;
     } else if (uUseTex > 0.5 && uMode == 3) {
         vec4 t = texture(uTex, vUv);
         oColor = vec4(t.rgb * t.a * 0.6, 1.0);
@@ -177,6 +205,15 @@ void main() {
         if (t.a < 0.25) discard;
         base = t.rgb;
         l = 0.55 + 0.45 * l;
+    }
+    if (uDebug != 0) {
+        // 0 fallback = magenta, 1 flow = cyan, 2 water = blue, 3 additive = yellow,
+        // 4 lightmapped = green, 5 terrain blend = orange
+        vec3 mc = uMode == 1 ? vec3(0, 1, 1) : uMode == 2 ? vec3(0.1, 0.3, 1) : uMode == 3 ? vec3(1, 1, 0)
+                : uMode == 4 ? vec3(0.2, 1, 0.2) : uMode == 5 ? vec3(1, 0.55, 0) : vec3(1, 0, 1);
+        if (uUseTex < 0.5) mc = vec3(0.5);
+        oColor = vec4(mc * (0.35 + 0.65 * dot(base * l, vec3(0.333))), alpha);
+        return;
     }
     float d = length(vWorld - uEye) / max(length(uMax - uMin), 1e-3);
     vec3 c = mix(base * l, vec3(0.55, 0.65, 0.80), clamp(d * 0.6, 0.0, 0.7));
@@ -209,10 +246,10 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; };
 
 struct GpuMesh {
-    GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0;
+    GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0, vbo2 = 0, cbo = 0;
     GLsizei count = 0;
     std::vector<GpuSub> subs;
     // skinning
@@ -231,6 +268,7 @@ struct Scene {
     uint32_t texLoaded = 0, texFailed = 0;
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
+    std::map<std::string, std::pair<int, int>> matStats;  // shader tag -> (subs, render mode)
     std::vector<sk::Anim> anims;  // character scenes: Motion/Player/plNN_act.cat
     // Texture-by-name across all CATs of a scene: a costume may carry a 4x4 placeholder
     // (e.g. skin00_EE) while the character CAT holds the real 1024x1024 texture.
@@ -246,12 +284,15 @@ struct Scene {
         bestByName.clear();
         pixelsAt.clear();
         texByKey.clear();
+        matStats.clear();
         anims.clear();
         anim = -1;
         animTime = 0;
         attachLogged = false;
         for (auto& m : meshes) {
             if (m.sbo) glDeleteBuffers(1, &m.sbo);
+            if (m.vbo2) glDeleteBuffers(1, &m.vbo2);
+            if (m.cbo) glDeleteBuffers(1, &m.cbo);
             glDeleteBuffers(1, &m.vbo);
             glDeleteBuffers(1, &m.ebo);
             glDeleteVertexArrays(1, &m.vao);
@@ -476,6 +517,16 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 20, (void*)12);
         glEnableVertexAttribArray(1);
+        glGenBuffers(1, &g.vbo2);
+        glBindBuffer(GL_ARRAY_BUFFER, g.vbo2);
+        glBufferData(GL_ARRAY_BUFFER, md.uv12.size() * 4, md.uv12.data(), GL_STATIC_DRAW);
+        glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, 16, nullptr);
+        glEnableVertexAttribArray(4);
+        glGenBuffers(1, &g.cbo);
+        glBindBuffer(GL_ARRAY_BUFFER, g.cbo);
+        glBufferData(GL_ARRAY_BUFFER, md.col.size(), md.col.data(), GL_STATIC_DRAW);
+        glVertexAttribPointer(5, 4, GL_UNSIGNED_BYTE, GL_TRUE, 4, nullptr);
+        glEnableVertexAttribArray(5);
         if (!md.skin.empty() && !md.bones.empty() && md.bones.size() <= 1024) {
             glGenBuffers(1, &g.sbo);
             glBindBuffer(GL_ARRAY_BUFFER, g.sbo);
@@ -531,6 +582,28 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                     }
                 }
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
+                // Lightmapped stage materials: slots colorMap, speculerMap, multiMap, addMap
+                // [, colorMap2, blendMap, speculerMap2 for MT*].
+                bool bg = !memcmp(mt.shader, "BG", 2) || (!memcmp(mt.shader, "MT", 2) && mt.shader[2] != 'A');
+                if (gs.mode == 0 && gs.tex && bg && md.bones.empty() && md.hasUv1 && mt.nslots >= 4) {
+                    gs.mul = getTex(mi, mt.slots[2]);
+                    gs.add = getTex(mi, mt.slots[3]);
+                    if (gs.mul && gs.add) {
+                        gs.mode = 4;
+                        gs.alphaRef = mt.nparams > 3 ? mt.params[3] : 0.0f;
+                        if (!memcmp(mt.shader, "MT", 2) && mt.nslots >= 7 && md.hasUv2) {
+                            gs.tex2 = getTex(mi, mt.slots[4]);
+                            gs.blend = getTex(mi, mt.slots[5]);
+                            if (gs.tex2 && gs.blend) gs.mode = 5;
+                        }
+                    }
+                }
+            }
+            {
+                std::string tg = mt.shader[0] ? mt.shader : "----";
+                auto& st = sc.matStats[tg];
+                st.first++;
+                st.second = gs.mode;
             }
             if (gs.mode == 1) {
                 // world metres per uv unit along v (flow direction) for this submesh
@@ -556,7 +629,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             // Back-face culling (front = CCW; verified against stored vertex normals) for opaque
             // stage geometry: thin walls otherwise show their inner faces / z-fight. Grass and
             // leaves (BGG*) and skinned characters stay double-sided.
-            gs.cull = gs.mode == 0 && md.bones.empty() && memcmp(mt.shader, "BGG", 3) != 0;
+            gs.cull = (gs.mode == 0 || gs.mode == 4 || gs.mode == 5) && md.bones.empty() && memcmp(mt.shader, "BGG", 3) != 0;
             texd += gs.tex != 0;
             logf("    sub %s slots=%d tex=%d mode=%d params=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f", mt.shader[0] ? mt.shader : "----",
                  mt.nslots, s.tex, gs.mode, mt.params[0], mt.params[1], mt.params[2], mt.params[3],
@@ -790,6 +863,8 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
          "bbox=(%.2f %.2f %.2f)-(%.2f %.2f %.2f)",
          paths.size(), n, (unsigned long long)sc.verts, (unsigned long long)sc.tris, sc.texLoaded,
          sc.texFailed, sc.bmin[0], sc.bmin[1], sc.bmin[2], sc.bmax[0], sc.bmax[1], sc.bmax[2]);
+    for (auto& kv : sc.matStats)
+        logf("  material %s subs=%d mode=%d", kv.first.c_str(), kv.second.first, kv.second.second);
     if (n == 0) { for (int k = 0; k < 3; k++) { sc.bmin[k] = -1; sc.bmax[k] = 1; } }
     logMemory("after load");
     return n > 0;
@@ -1025,7 +1100,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.10 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.0 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1060,6 +1135,12 @@ int main(int argc, char** argv) {
     glUseProgram(prog);
     glUniform1i(glGetUniformLocation(prog, "uTex"), 0);
     glUniform1i(glGetUniformLocation(prog, "uTex2"), 1);
+    glUniform1i(glGetUniformLocation(prog, "uMulMap"), 2);
+    glUniform1i(glGetUniformLocation(prog, "uAddMap"), 3);
+    glUniform1i(glGetUniformLocation(prog, "uBlendMap"), 4);
+    glUniform1f(glGetUniformLocation(prog, "uLightScale"), kLightScale);
+    GLint uAlphaRef = glGetUniformLocation(prog, "uAlphaRef");
+    GLint uDebug = glGetUniformLocation(prog, "uDebug");
 
     std::vector<std::vector<std::string>> cats = listScenes(argc > 0 ? argv[0] : nullptr);
     logf("scenes found: %zu", cats.size());
@@ -1070,6 +1151,7 @@ int main(int argc, char** argv) {
     // Body size variant shown for costume parts tagged BAKU/HIN (character size table not yet
     // decoded): 1 = BAKU (default), 2 = HIN. D-pad down toggles.
     uint8_t bodySize = 1;
+    bool matDebug = false;  // left stick click: colour each submesh by how its material is rendered
 
     auto resetCam = [&]() {
         float c[3], e[3];
@@ -1100,6 +1182,7 @@ int main(int argc, char** argv) {
         if (down & HidNpadButton_A) useTex = !useTex;
         if (down & HidNpadButton_Minus) showHud = !showHud;
         if (down & HidNpadButton_X) resetCam();
+        if (down & HidNpadButton_StickL) matDebug = !matDebug;
         if (!sc.anims.empty() && (down & (HidNpadButton_Left | HidNpadButton_Right))) {
             int n = (int)sc.anims.size();
             sc.anim = (sc.anim + ((down & HidNpadButton_Right) ? 1 : n - 1)) % n;
@@ -1140,6 +1223,7 @@ int main(int argc, char** argv) {
         glUniform3fv(uMax, 1, sc.bmax);
         glUniform3fv(uEye, 1, eye);
         glUniform1f(uWire, wire ? 1.0f : 0.0f);
+        glUniform1i(uDebug, matDebug ? 1 : 0);
         glPolygonMode(GL_FRONT_AND_BACK, wire ? GL_LINE : GL_FILL);
         float now = (float)((armTicksToNs(armGetSystemTick()) / 1000000ull) % 100000000ull) / 1000.0f;
         glUniform1f(uTime, now);
@@ -1163,7 +1247,7 @@ int main(int argc, char** argv) {
                         continue;
                     if (s.sizeBits && !(s.sizeBits & bodySize)) continue;  // other body-size variant
                     bool tex = useTex && s.tex && !wire;
-                    bool blended = tex && s.mode != 0;
+                    bool blended = tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
                     if (blended != (pass == 1)) continue;
                     if (pass == 1) {
                         if (s.mode == 3) glBlendFunc(GL_ONE, GL_ONE);
@@ -1182,6 +1266,15 @@ int main(int argc, char** argv) {
                         glUniform4fv(uScroll, 1, s.scroll);
                     }
                     glUniform1f(uTile, s.tile);
+                    glUniform1f(uAlphaRef, s.mode >= 4 ? s.alphaRef : 0.25f);
+                    if (tex && s.mode >= 4) {
+                        glActiveTexture(GL_TEXTURE2);
+                        glBindTexture(GL_TEXTURE_2D, s.mul);
+                        glActiveTexture(GL_TEXTURE3);
+                        glBindTexture(GL_TEXTURE_2D, s.add);
+                        glActiveTexture(GL_TEXTURE4);
+                        glBindTexture(GL_TEXTURE_2D, s.blend);
+                    }
                     glActiveTexture(GL_TEXTURE1);
                     glBindTexture(GL_TEXTURE_2D, tex ? s.tex2 : 0);
                     glActiveTexture(GL_TEXTURE0);
@@ -1210,8 +1303,23 @@ int main(int argc, char** argv) {
                              bodySize == 1 ? "BAKU" : "HIN");
                     hud.text(16, 70, line, 1.5f, 1, 0.9f, 0.5f);
                 }
+                if (matDebug) {
+                    hud.text(16, 100, "MATERIAL VIEW (L-stick click):", 1.5f, 1, 1, 1);
+                    hud.text(16, 122, "magenta=not implemented  green=lightmap  orange=terrain blend", 1.5f, 1, 0.5f, 1);
+                    hud.text(16, 144, "cyan=flow  blue=water  yellow=additive  grey=no texture", 1.5f, 0.6f, 1, 1);
+                    int y = 172;
+                    static const char* mn[] = {"NOT IMPL", "flow", "water", "additive", "lightmap", "blend"};
+                    for (auto& kv : sc.matStats) {
+                        if (y > 660) break;
+                        int md = kv.second.second;
+                        snprintf(line, sizeof line, "%s x%d  %s", kv.first.c_str(), kv.second.first,
+                                 md >= 0 && md <= 5 ? mn[md] : "?");
+                        hud.text(16, y, line, 1.5f, md == 0 ? 1.0f : 0.6f, md == 0 ? 0.3f : 1.0f, md == 0 ? 1.0f : 0.6f);
+                        y += 20;
+                    }
+                }
             }
-            hud.text(16, 690, "L/R scene  D-pad L/R motion  Up pause  Down body  A tex  Y wire  X cam  - HUD  + exit", 1.5f, 0.7f, 0.7f, 0.7f);
+            hud.text(16, 690, "L/R scene  D-pad L/R motion  Up pause  Down body  A tex  Y wire  X cam  L-stick mat  - HUD  + exit", 1.5f, 0.7f, 0.7f, 0.7f);
         }
         eglSwapBuffers(s_display, s_surface);
     }

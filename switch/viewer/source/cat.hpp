@@ -29,6 +29,9 @@ struct MeshData {
     std::string name;
     std::vector<float> pos;     // xyz per vertex
     std::vector<float> uv;      // uv0 per vertex
+    std::vector<float> uv12;    // uv1 (lightmap / mask), uv2 (second layer) per vertex: 4 floats
+    std::vector<uint8_t> col;   // vertex colour RGBA8
+    bool hasUv1 = false, hasUv2 = false;
     std::vector<uint32_t> idx;  // triangle list
     std::vector<SubMesh> subs;
     float bmin[3], bmax[3];
@@ -130,6 +133,10 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
 
     out.pos.resize(3ull * nvtx);
     out.uv.assign(2ull * nvtx, 0.0f);
+    out.uv12.assign(4ull * nvtx, 0.0f);
+    out.col.assign(4ull * nvtx, 255);
+    out.hasUv1 = hasUv && (mask & 0x20) && uvo + 8 <= stride;
+    out.hasUv2 = hasUv && (mask & 0x40) && uvo + (out.hasUv1 ? 12 : 8) <= stride;
     for (int k = 0; k < 3; k++) { out.bmin[k] = 1e30f; out.bmax[k] = -1e30f; }
     for (uint32_t i = 0; i < nvtx; i++) {
         const uint8_t* v = h + vb + (size_t)i * stride;
@@ -147,6 +154,18 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             memcpy(uv, v + uvo, 4);
             out.uv[2ull * i] = uv[0] / 1024.0f;
             out.uv[2ull * i + 1] = uv[1] / 1024.0f;
+            memcpy(&out.col[4ull * i], v + uvo - 4, 4);
+            uint32_t o = uvo + 4;
+            if (out.hasUv1) {
+                memcpy(uv, v + o, 4); o += 4;
+                out.uv12[4ull * i] = uv[0] / 1024.0f;
+                out.uv12[4ull * i + 1] = uv[1] / 1024.0f;
+            }
+            if (out.hasUv2) {
+                memcpy(uv, v + o, 4);
+                out.uv12[4ull * i + 2] = uv[0] / 1024.0f;
+                out.uv12[4ull * i + 3] = uv[1] / 1024.0f;
+            }
         }
     }
 

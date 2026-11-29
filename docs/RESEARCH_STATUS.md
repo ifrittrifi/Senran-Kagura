@@ -309,3 +309,11 @@ Indeks 16/32-bit: model > 65.536 vertex (mask bit 0x800, mis. bg12) memakai inde
 ## Tag draw group kostum — koreksi
 
 Token tag terbagi dua: **status pakaian** `NTRL` (utuh) / `BRK0`–`BRK3` / `BRKS` (terlepas), dan **varian ukuran tubuh** `BAKU` / `HIN` (tanpa token ukuran = dipakai semua ukuran). Tampilan normal = grup tanpa token status atau ber-`NTRL`, plus grup tanpa token ukuran atau dengan ukuran karakter. Kostum Ninja 00_00 menyimpan torso hanya dalam varian `BAKU` dan `HIN`; aturan lama (sembunyikan BAKU/HIN) menyebabkan torso kosong. Ukuran per karakter belum dipetakan (kandidat: `Binary/Param`); viewer default `BAKU`, bisa diganti.
+
+## Material stage: lightmap dan blend terrain (viewer 0.5.0)
+
+Nama resource shader DXBC memberi arti slot material:
+- **BGS*/BGG*** (PS #62): `colorMap, speculerMap, multiMap, addMap`. Warna = colorMap(uv0) × (multiMap + addMap)(uv1) × warna vertex + spekular. Alpha test: buang jika a ≤ `m_Param[0].w` (param ke-3).
+- **MT0*/MT1*** (PS #57): tambahan `colorMap2` (uv2), `blendMap` (uv1), `speculerMap2`. Bobot lapis A: w = max(a0 − (1 − blend.x), 0) × alpha vertex; warna = A·w + B·(1 − w).
+- Vertex: warna RGBA8 tepat sebelum uv0; uv1 (bit 0x20) = UV lightmap 0–1; uv2 (bit 0x40) = UV lapis kedua.
+- `non_mul` putih / `non_add` hitam = placeholder tanpa lightmap. Lightmap tersimpan gelap (rata-rata ~0.28); viewer memakai skala 2.0 sampai exposure post-process ditemukan.
