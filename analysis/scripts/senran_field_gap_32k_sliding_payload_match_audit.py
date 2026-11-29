@@ -70,15 +70,55 @@ def scan_payload_windows(root: Path):
 
 def self_test():
     import tempfile
+    from tempfile import TemporaryDirectory
+
     data = bytes(range(256)) * 256
     with tempfile.TemporaryFile() as stream:
         stream.write(b"prefix" + data + b"suffix")
         assert sha256_range(stream, 6, TARGET_BYTES) == hashlib.sha256(data[:TARGET_BYTES]).hexdigest()
         assert sha256_range(stream, 6 + WINDOW_STEP, TARGET_BYTES) == hashlib.sha256(data[WINDOW_STEP:WINDOW_STEP + TARGET_BYTES]).hexdigest()
+
     assert payload_size({"format_name":"BC1/DXT1","width":512,"height":256,"mip_count":1}) == 65536
     assert payload_size({"format_name":"BC3/DXT5","width":256,"height":256,"mip_count":1}) == 65536
     assert payload_size({"format_name":"RGB/other (24 bpp)","width":128,"height":128,"mip_count":1}) == 49152
-    print("SELF-TEST: PASS (window hashing and BC1/BC3/RGB24 payload sizing)")
+
+    # Exercise the actual scanner: a marker at +4 KiB must be found, while
+    # a payload crossing the next candidate header must be rejected.
+    global scan_file
+    original_scan_file = scan_file
+    try:
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            sample = root / "sample.cat"
+            marker = bytes(range(256)) * 128
+            blob = bytearray(65536)
+            blob[WINDOW_STEP:WINDOW_STEP + TARGET_BYTES] = marker
+            sample.write_bytes(blob)
+
+            scan_file = lambda path: (len(blob), [{
+                "offset": 0, "header_bytes": 0, "format_name": "BC1/DXT1",
+                "width": 512, "height": 256, "mip_count": 1,
+            }])
+            result = scan_payload_windows(root)
+            windows, scanned, candidates, valid, count, formats, errors = result
+            marker_hash = hashlib.sha256(marker).hexdigest()
+            assert scanned == 1 and candidates == 1 and valid == 1
+            assert count == 9 and not errors
+            assert any(item["window_start"] == WINDOW_STEP for item in windows[marker_hash])
+            assert formats["BC1/DXT1"] == 1
+
+            scan_file = lambda path: (len(blob), [
+                {"offset": 0, "header_bytes": 0, "format_name": "BC1/DXT1",
+                 "width": 512, "height": 256, "mip_count": 1},
+                {"offset": 32768, "header_bytes": 128, "format_name": "BC1/DXT1",
+                 "width": 256, "height": 256, "mip_count": 1},
+            ])
+            result = scan_payload_windows(root)
+            assert result[3] == 0  # first payload would overlap the next header
+    finally:
+        scan_file = original_scan_file
+
+    print("SELF-TEST: PASS (range hashing, 4 KiB window detection, payload-boundary rejection, BC1/BC3/RGB24 sizing)")
     return 0
 
 
