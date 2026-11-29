@@ -197,4 +197,7 @@ Shader sistem didaftarkan per tag 4 huruf (0x1402B0ED4..): TONE #398, HSCR #403,
 Flag ON/OFF rekaman stage: +0x18C → 0x140D1730C (FXAA), +0x18D → 0x140D172DC (tone map), +0x18E → 0x140D17294 (koreksi warna), +0x18F → 0x140D17324 (HSV), +0x190 → 0x140D172D0 (bloom), +0x191 → 0x140D171CC (filter), +0x192 → 0x140D172C8 (DOF).
 Urutan di fungsi utama (0x14028DDA7..): luminance 0x1402C3BD0 ×5 → 0x1402D1780 → TONE (bila 172DC) → bloom (bila 172D0: 0x1402D3720, 0x1402D38D0, 0x1402D3C40 ×2) → DOF (bila 172C8, objek 0x141107160) → koreksi warna CLCR 0x1402D10D0 (bila 17294) → HSV 0x1402D21C0 (bila 17324) → FXAA 0x1402D2400 (bila 1730C) → 0x1402C2510 → filter 0x1402D1310 (bila 171CC).
 TONE (0x1402CD377): struct 0x14074B538 {+0 target lum, +4 lum adaptasi, +8 BaseLuma, +0xC Brightness, +0x10 Contrast}; adaptasi per frame `a += (t − a)·0.01` (0x14028E10A); m_ToneParam = (a, clamp(1 − Brightness, 0, 1), BaseLuma, Contrast). Shader: `c·= y/(x+0.001)`, `c = c(1 + c/(z+1e-7))/(1+c)`, `out = sat(0.5 + w(c − 0.5))`.
-[?] konstanta pass lain (bloom, DOF, CLCR, HSV, filter) — alamat fungsi di atas.
+- CLCR (#419, 0x1402D1151): m_Correct = (R, G, B, 1) dari struct 0x140749D38 (+8 R, +0xC G, +0x10 B = kolom CSV ×1/255, +0x14 = 1); `out = tex.rgb · cb.rgb · cb.w`.
+- HSCR (#403, 0x1402D224E): m_Correct = (H, S, V, 1) dari 0x140749C78 (+8/+0xC/+0x10 = kolom ×1/255); hue += x (wrap), saturasi ·= w·y, value ·= w·z.
+- Bloom (objek 0x141107A40): tiap pass memakai tabel vec4 di objek +0x1048 + 4·i (0x1402D3720 bright/downsample, 0x1402D38D0 GLD0, 0x1402D3C40 blur ×2); tabel diisi 0x1402D3140/0x1402D3290 dari parameter bloom 0x141108A88.. [?] rumus bobot.
+- [?] konstanta DOF (0x141107160), filter (0x1402D1310), FXAA (0x1402D2400).
