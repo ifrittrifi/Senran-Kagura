@@ -151,3 +151,26 @@ Tool: analysis/scripts/senran_postfx_extract.py → postfx.txt (viewer 0.7.3 use
 - Data: semua MTA3/WTR0/SUN0/ADSC ada di model `_a`; NRSC & VFG0 juga muncul di model non-`_a` (digambar tanpa blending, alpha test tetap).
 - Model tag FRD0/FRD2/BDS0/BDS2 (0x14013FEB0) dicek untuk pass 2 karakter; tag ini tidak ada di tabel shader 209 entri.
 - tmd0 +0x80 / +0xD4 (1 rekaman 64 B: f32 1,1,0.78…, lalu posisi) hanya di bg26 (bg06_00, bg06_00_a) [?].
+
+## Shader → GLSL [V]
+
+- `analysis/scripts/dxbc_to_glsl.py`: terjemahan langsung bytecode SM4 game (439 blob, vs_4_0/ps_4_0) ke GLSL 4.30. Register disimpan sebagai bit mentah (ivec4) karena register DXBC tanpa tipe; literal dari bit asli; cbuffer → UBO std140 `ivec4 cbN[]` binding N; tekstur+sampler → `tT_sS`; varying dihubungkan per semantic (SEMANTIC+index, komponen dirapatkan ke .x); posisi D3D z[0,1] → GL; ddy dinegasi. Semua 439 hasil lolos kompilasi Mesa llvmpipe (tools/glsl_compile_check.c, GL 4.3 core).
+- Hasil terjemahan dibuat di sisi pengguna dari exe miliknya, tidak di-commit.
+- Pemilihan shader per material (exe 0x1402BB010): tag material (+4) dinormalisasi 0x1402BB540: digit ke-4 '2'→'0', '3'→'1'; `BDS?`→`BGS?`, `FRD?`→`FRR?` (+ flag 0x140D16FE4). Kunci = (tag, mask vertex runtime) dicari di array shader 0x140DA69A0 (40 B: VS, PS?, …, +0x20 flag blend).
+- Mask vertex runtime (CTmd2 vtable +0x108 = 0x1402BAAB0) dari mask file: dasar 0x249 (POSITION, NORMAL, COLOR0, TEXCOORD0); file 0x8 → 0x279 (+TANGENT+BINORMAL); 0x100 → +COLOR1; 0x200 → +COLOR2; 0x20 → +TEXCOORD1; 0x40 → +TEXCOORD2; model ber-skin (+0x44C) → |6 (BONEWEIGHT, BONEINDICES); bit 12 dibuang.
+- Layout input D3D (tabel 0x140747400, bit 0–11): POSITION R32G32B32F, BONEWEIGHT R8G8B8A8_UNORM, BONEINDICES R8G8B8A8_UINT, NORMAL/TANGENT/BINORMAL R32G32B32F, COLOR0–2 R32G32B32A32F, TEXCOORD0–2 R32G32F (dikonversi CPU dari data file).
+- Normal file = u8×3 bias: (b − 128)/127 (cek statistik bg16_00: dot dengan normal muka CCW 0.906, panjang 1.001).
+- Tag bentuk 0/1: varian "0" menerima bayangan (shadowMap/shadowFieldMap, cbuffer Shadow), "1" tanpa bayangan (#315 vs #364, #378 vs #98).
+- Rumus stage BG* (PS #315/#364/#378/#98/#140/#217): `c = colorMap(uv0)`, buang bila `m_Param[0].w ≥ c.a`; `L = multiMap(uv1)+addMap(uv1)`; `spec = speculerMap(uv0)·|dot(V, N̂)|^P0.x·P0.y` (V = normal arah mata dari VS); BGC: + cubemap(refleksi)·P0.z·spec; `out = (c·L + spec)·vcol·m_ColorScale` → bayangan (1 bila mati) → ·FCS → fog. Tanpa clamp.
+- m_ColorScale per model = rekaman model +0x130 (default 1,1,1,1, 0x140139970).
+
+## Color cbuffer CPU [V]
+
+Init 0x1402A1B31: ColorScale 1; HighLightDirection (−0.2267, 0.3752, 0.9267, 1); FieldShadowColor (0.15, 0.25, 0.35, 1); FCS (1,1,1,1) (.w tetap 1); NearFog (FarFog sama); Fog (4000, 100000, 0.33, 0.33); HighLightColor (0.265, 0.265, 0.265, 28.09) (lalu ditimpa ColorScale oleh 0x1400B8F3F); RimParam 0x1406AC0C0.
+- Rekaman post-effect lengkap 0x180 B (semua 105 kolom CSV cocok dengan exe baris 0): +0x00 BaseLuma, +0x04 Brightness, +0x08 Contrast, +0x0C..0x14 CC RGB i32, +0x18..0x20 HSV i32, +0x24..0x34 bloom (thr, strength, width, exposure, charaRate), +0x38 shadow RGBA, +0x48 shadow xyz, +0x54 FCS xyz, +0x60 fog RGBA, +0x70 NearRate, +0x74 Far, +0x78..0xB4 filter warna 0–3 RGBA, +0xB8..0xC4 DOF FN/FX/BN/BX, +0xC8..0x154 lens flare 0–8 (pos_rate, scale, alpha, tex_id i32), +0x158/+0x15C chara light X/Y (i32 derajat, ×π/180 → 0x1411037E0), +0x160..0x16C rim light RGB + power → RimParam (Color+0xC0), +0x170..0x17C filter effect RGBA, +0x180.. int/flag (LUT id → 0x1410F4AA8, +0x184 → 0x141107150, +0x188 lens flare set, +0x18C.. ON/OFF byte).
+- Chara light (0x1400B8E70, per frame bila kamera ada): d = (cam vfunc+0x40) − (cam vfunc+0x30), d.y = 0; axis = normalize(cross(d, (0,1,0))); M = XMMatrixRotationNormal(axis, X + off.x) · RotY(Y + off.y) (0x1400B8CC0: baris (x c + z s, y, −x s + z c)); LightDirection = HighLightDirection = normalize(d·M) (vektor baris). Tanpa kamera: (1, −1, −1, 1). [?] mana eye/target di vfunc +0x30/+0x40.
+- CharaParameter = (chara+0x1A8, bloom charaRate, 0, 0) per karakter (0x14012DE16); CharaPosition = posisi karakter (0x1400CFE20); RimParam bisa ditimpa objek karakter +0x3150 (+0x2C..0x38).
+
+## Post-process (shader) [V sebagian]
+
+Shader: #398 tone (m_ToneParam: `x·= y/(x+0.001)`, Reinhard dgn white² = z+1e-7, lalu kontras `0.5 + w·(c − 0.5)` sat), #403/#419 koreksi HSV (m_Correct), #435 LUT 256×16 (RGBTable16x1, blend LutTex→LutBlend oleh cb0.x), #408 komposit glare 6 buffer (bobot 64,32,16,8,4 × cb.y, × 1/127), #400/#413 downsample, #428–437 blur, #389/#392/#393/#397 DOF, #438 filter radial, #404/#425 luminance. Struktur tone di 0x14074B528 (+0x10/+0x14 nilai adaptasi, +0x18 BaseLuma, +0x1C Brightness, +0x20 Contrast). [?] urutan pass & isi cbuffer per pass (0x14028CC00.., 0x1402D1650..).
