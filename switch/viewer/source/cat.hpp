@@ -13,12 +13,12 @@ namespace sk {
 struct Material {
     char shader[5] = {0, 0, 0, 0, 0};  // BGS0, MTA3, WTR0, ...
     int slots[8] = {-1, -1, -1, -1, -1, -1, -1, -1};  // texture indices (slot 0 = diffuse)
-    float params[16] = {};
+    float params[32] = {};  // m_Param: 32 floats (cb4 registers 4..11)
     int nslots = 0, nparams = 0;
     // Animated params: record id > 0 = key count, value = first key in the model's material
     // key array (+0x60, count +0xC4, 8 B: u16 frame, u16 flags, f32 value). 0 = constant.
-    uint32_t animStart[16] = {};
-    uint16_t animCount[16] = {};
+    uint32_t animStart[32] = {};
+    uint16_t animCount[32] = {};
 };
 
 struct SubMesh {
@@ -265,7 +265,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             mt.slots[j] = ti;
             mt.nslots = (int)j + 1;
         }
-        for (uint32_t j = 0; j < pc && j < 16; j++) {
+        for (uint32_t j = 0; j < pc && j < 32; j++) {
             if (ps + j >= npar || parOff + 8ull * (ps + j + 1) > size) break;
             memcpy(&mt.params[j], h + parOff + 8ull * (ps + j) + 4, 4);
             uint32_t pid = rd32(h + parOff + 8ull * (ps + j));

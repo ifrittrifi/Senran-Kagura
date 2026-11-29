@@ -306,9 +306,9 @@ struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float s
     // m_Param floats (params 0..15, curves per param), program for (tag, runtime vertex mask)
     char gtag[5] = {};
     GLuint slotTex[8] = {};
-    float gprm[16] = {};
-    uint32_t gaS[16] = {};
-    uint16_t gaC[16] = {};
+    float gprm[32] = {};
+    uint32_t gaS[32] = {};
+    uint16_t gaC[32] = {};
     GLuint gprog = 0;
     bool noFog = false;          // LMB PS #129: colour * m_FieldColorScale only, no fog term
 };
@@ -873,7 +873,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             if (g_gs.ok) {
                 gs::normTag(mt.shader, gs.gtag);
                 for (int k = 0; k < mt.nslots && k < 8; k++) gs.slotTex[k] = md.uvOff ? getTex(mi, mt.slots[k]) : 0;
-                for (int k = 0; k < 16; k++) {
+                for (int k = 0; k < 32; k++) {
                     gs.gprm[k] = k < mt.nparams ? mt.params[k] : 0.0f;
                     gs.gaS[k] = mt.animStart[k];
                     gs.gaC[k] = mt.animCount[k];
@@ -1707,7 +1707,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("Senran-Switch 0.8.4 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.5 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1983,7 +1983,7 @@ int main(int argc, char** argv) {
                         // evaluator 0x1402C0110 at 60 fps), m_AlphaParam.
                         float prm[52] = {};
                         prm[0] = prm[5] = prm[10] = prm[15] = 1.0f;
-                        for (int k = 0; k < 16; k++)
+                        for (int k = 0; k < 32; k++)
                             prm[16 + k] = s.gaC[k] ? sampleKeys(m.matKeys, s.gaS[k], s.gaC[k], now * 60.0f) : s.gprm[k];
                         g_gs.upload(4, prm, sizeof prm);
                         glUseProgram(s.gprog);
