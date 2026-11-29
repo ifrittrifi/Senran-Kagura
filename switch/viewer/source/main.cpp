@@ -1130,7 +1130,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.4 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.5 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1304,7 +1304,10 @@ int main(int argc, char** argv) {
                         // m_Param[1] for water is animated by the CPU (params tagged 9001; exact
                         // formula not yet found in the exe). Stream flow along -v, same visual
                         // direction as the waterfall layers: P1 = (0, -kWaterSpeed * t).
-                        float off[4] = {0.0f, -fmodf(now * kWaterSpeed, 1000.0f), 0.0f, 0.0f};
+                        // The shader scales (uv - P1) by the tile param (8 in bg00, 100 in bg07):
+                        // keep the drift constant in texture repeats per second.
+                        float sp = kWaterSpeed * 8.0f / std::max(s.tile, 1.0f);
+                        float off[4] = {0.0f, -fmodf(now * sp, 1000.0f), 0.0f, 0.0f};
                         glUniform4fv(uScroll, 1, off);
                     } else {
                         glUniform4fv(uScroll, 1, s.scroll);
