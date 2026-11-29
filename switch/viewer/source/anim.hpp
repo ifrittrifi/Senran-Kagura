@@ -52,7 +52,10 @@ struct Anim {
     }
 
     // Linear interpolation of one channel; returns false when the channel has no keys.
-    bool sample(uint32_t c, float f, float& out) const {
+    // Rotation channels (rot = true) are 16-bit angles that wrap at +-32768: interpolate along
+    // the shortest arc, otherwise a key pair like 32000 -> -32000 spins a full turn in one frame
+    // (pl09: 405 such pairs over 88 motions -> flickering hands).
+    bool sample(uint32_t c, float f, float& out, bool rot = false) const {
         const Ch& k = ch[c];
         if (!k.count) return false;
         auto key = [&](uint32_t i, uint16_t& fr, int16_t& v) {
@@ -73,7 +76,9 @@ struct Anim {
         }
         key(lo, f0, v0); key(hi, f1, v1);
         float t = (f - f0) / (float)(f1 - f0);
-        out = v0 + (v1 - v0) * t;
+        float dv = (float)v1 - (float)v0;
+        if (rot) { if (dv > 32768.0f) dv -= 65536.0f; else if (dv < -32768.0f) dv += 65536.0f; }
+        out = v0 + dv * t;
         return true;
     }
 
@@ -86,7 +91,7 @@ struct Anim {
             float v;
             for (int i = 0; i < 3; i++) {
                 if (sample(b + i, f, v)) t[i] += v / transDiv;
-                if (sample(b + 3 + i, f, v)) r[i] = v * (6.2831853f / 65535.0f);
+                if (sample(b + 3 + i, f, v, true)) r[i] = v * (6.2831853f / 65535.0f);
                 if (sample(b + 6 + i, f, v)) s[i] = v * 0.01f;
             }
         }

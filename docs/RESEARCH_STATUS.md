@@ -345,3 +345,7 @@ Kostum menyimpan `bura00_00_EE` sebagai placeholder 4×4 dengan alpha 0, sehingg
 
 - Field CAT: tmo1 di `00/01/00` = satu motion per model, urutan sama dengan daftar tmd0 (tmo1 terakhir di `00/03/00` = kamera). Contoh bg16: `05_bg16_01` (model skinned, mask 0x74B7) punya 60 frame / 20 tulang; yang lain kosong (128 byte). Viewer memutar motion ini berulang untuk model stage yang ber-skin.
 - `SUN0` (bg19 `bg19_sun`, RGB putih dengan gradasi alpha) digambar aditif.
+
+## Interpolasi rotasi tmo1
+
+Kanal rotasi i16 (×2π/65535) berputar di ±32768. Interpolasi linear harus lewat busur terpendek; pl09 punya 405 pasangan key yang melewati batas (88 motion), sebelumnya menyebabkan tangan/tulang berputar penuh satu frame (berkedip). Diperbaiki di viewer 0.6.1.
