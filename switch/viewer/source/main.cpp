@@ -33,6 +33,9 @@
 #endif
 
 static const char* kDir = "sdmc:/switch/senran-viewer";
+// m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
+static const float kFlowTimeScale = 0.5f;   // waterfall / flowing layers (MTA*)
+static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
 
 static void logf(const char* fmt, ...) {
@@ -347,7 +350,7 @@ static bool loadCat(const std::string& path, Scene& sc) {
                     // m_Param[1] = params[4..7]: uv += t * (p4, -p5), layer 2 t * (p6, -p7)
                     for (int k = 0; k < 4; k++) {
                         float v = mt.nparams > 4 + k ? mt.params[4 + k] : 0;
-                        gs.scroll[k] = (k & 1) ? -v : v;
+                        gs.scroll[k] = ((k & 1) ? -v : v) * kFlowTimeScale;
                     }
                 }
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
@@ -465,7 +468,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.2.4 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.2.5 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -569,8 +572,8 @@ int main(int argc, char** argv) {
                     if (s.mode == 2) {
                         // m_Param[1] for water is animated by the CPU (params tagged 9001; exact
                         // formula not yet found in the exe). Stream flow along -v, same visual
-                        // direction as the waterfall layers: P1 = (0, -0.05 * t).
-                        float off[4] = {0.0f, -fmodf(now * 0.05f, 1000.0f), 0.0f, 0.0f};
+                        // direction as the waterfall layers: P1 = (0, -kWaterSpeed * t).
+                        float off[4] = {0.0f, -fmodf(now * kWaterSpeed, 1000.0f), 0.0f, 0.0f};
                         glUniform4fv(uScroll, 1, off);
                     } else {
                         glUniform4fv(uScroll, 1, s.scroll);
