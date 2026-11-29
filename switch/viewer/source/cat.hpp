@@ -1,6 +1,7 @@
 // CAT container + tmd0 mesh loader (platform independent, host-testable).
 // Format notes: docs/RESEARCH_STATUS.md
 #pragma once
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -30,6 +31,11 @@ struct MeshData {
     std::vector<SubMesh> subs;
     float bmin[3], bmax[3];
     uint32_t stride = 0, mask = 0, uvOff = 0;
+    // skinning (vertex mask bit3): 4 x u8 weights + 4 x u8 bone indices per vertex
+    std::vector<uint8_t> skin;  // 8 bytes per vertex
+    struct Bone { uint32_t hash; float t[3]; int32_t parent; };
+    std::vector<Bone> bones;       // bind-pose local translation + parent
+    std::vector<float> invBind;    // 16 floats per bone, column-major
 };
 
 inline uint32_t rd32(const uint8_t* p) { uint32_t v; memcpy(&v, p, 4); return v; }
@@ -140,38 +146,113 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
         }
     }
 
+    // skin weights/indices
+    if (mask & 0x8) {
+        out.skin.resize(8ull * nvtx);
+        for (uint32_t i = 0; i < nvtx; i++)
+            memcpy(&out.skin[8ull * i], h + vb + (size_t)i * stride + 12, 8);
+    }
+    // skeleton: after the slot table (16-aligned): N inverse-bind matrices (64 B, column-major,
+    // last row 0,0,0,1) followed by N bone records (hash, f32 x3 local bind translation,
+    // i32 parent, 0). N is found by scanning the matrices.
+    {
+        uint64_t s = (slotOff + 12ull * nslot + 15) & ~15ull;
+        uint32_t n = 0;
+        while (slotOff && s + 64ull * (n + 1) <= vb) {
+            float m[16];
+            memcpy(m, h + s + 64ull * n, 64);
+            if (fabsf(m[3]) > 1e-4f || fabsf(m[7]) > 1e-4f || fabsf(m[11]) > 1e-4f ||
+                fabsf(m[15] - 1.0f) > 1e-4f)
+                break;
+            n++;
+        }
+        uint64_t b = s + 64ull * n;
+        if (n && b + 24ull * n <= vb) {
+            bool ok = true;
+            for (uint32_t i = 0; i < n && ok; i++) {
+                MeshData::Bone bn;
+                memcpy(&bn.hash, h + b + 24ull * i, 4);
+                memcpy(bn.t, h + b + 24ull * i + 4, 12);
+                memcpy(&bn.parent, h + b + 24ull * i + 16, 4);
+                if (bn.parent < -1 || bn.parent >= (int32_t)i) ok = false;
+                out.bones.push_back(bn);
+            }
+            if (ok) {
+                out.invBind.resize(16ull * n);
+                memcpy(out.invBind.data(), h + s, 64ull * n);
+            } else {
+                out.bones.clear();
+            }
+        }
+    }
+
     // submesh -> material (shader tag, texture slots, params)
     uint64_t parOff = rd64(h + 0x50);
     uint32_t npar = rd32(h + 0xBC);
-    auto matFor = [&](uint32_t s, Material& mt) -> int {
-        if (!nsub || !nref || nref % nsub || refOff + 2ull * nref > size) return -1;
-        uint32_t per = nref / nsub;
-        for (uint32_t k = 0; k < per; k++) {
-            uint16_t ref;
-            memcpy(&ref, h + refOff + 2ull * (s * per + k), 2);
-            if ((ref >> 12) != 6) continue;
-            uint32_t m = ref & 0xFFF;
-            if (m >= nmat || matOff + 20ull * (m + 1) > size) return -1;
-            const uint8_t* rec = h + matOff + 20ull * m;
-            memcpy(mt.shader, rec + 4, 4);
-            uint16_t ss, sc, ps, pc;
-            memcpy(&ss, rec + 8, 2); memcpy(&sc, rec + 10, 2);
-            memcpy(&ps, rec + 12, 2); memcpy(&pc, rec + 14, 2);
-            for (uint32_t j = 0; j < sc && j < 8; j++) {
-                if (ss + j >= nslot || slotOff + 12ull * (ss + j + 1) > size) break;
-                uint16_t ti;
-                memcpy(&ti, h + slotOff + 12ull * (ss + j) + 4, 2);
-                mt.slots[j] = ti;
-                mt.nslots = (int)j + 1;
-            }
-            for (uint32_t j = 0; j < pc && j < 16; j++) {
-                if (ps + j >= npar || parOff + 8ull * (ps + j + 1) > size) break;
-                memcpy(&mt.params[j], h + parOff + 8ull * (ps + j) + 4, 4);
-                mt.nparams = (int)j + 1;
-            }
-            return mt.slots[0];
+    auto readMat = [&](uint32_t m, Material& mt) -> int {
+        if (m >= nmat || matOff + 20ull * (m + 1) > size) return -1;
+        const uint8_t* rec = h + matOff + 20ull * m;
+        memcpy(mt.shader, rec + 4, 4);
+        uint16_t ss, sc, ps, pc;
+        memcpy(&ss, rec + 8, 2); memcpy(&sc, rec + 10, 2);
+        memcpy(&ps, rec + 12, 2); memcpy(&pc, rec + 14, 2);
+        for (uint32_t j = 0; j < sc && j < 8; j++) {
+            if (ss + j >= nslot || slotOff + 12ull * (ss + j + 1) > size) break;
+            uint16_t ti;
+            memcpy(&ti, h + slotOff + 12ull * (ss + j) + 4, 2);
+            mt.slots[j] = ti;
+            mt.nslots = (int)j + 1;
         }
-        return -1;
+        for (uint32_t j = 0; j < pc && j < 16; j++) {
+            if (ps + j >= npar || parOff + 8ull * (ps + j + 1) > size) break;
+            memcpy(&mt.params[j], h + parOff + 8ull * (ps + j) + 4, 4);
+            mt.nparams = (int)j + 1;
+        }
+        return mt.slots[0];
+    };
+
+    // Draw groups (+0x28 table, count +0xA8, 56 B each): bbox f32 x6, +24 u8 ref count,
+    // +32 u32 first ref, +40 u32 offset (0xFFFFFFFF = none) into the state string table (+0x58, length +0xC0), e.g. "NTRL",
+    // "BRK0 BAKU". The ref stream (+0x40) per group: 0x6nnn = set material n,
+    // 0x3nnn = draw submesh n with the current material, 0x1nnn = end.
+    // Normal state shows groups tagged NTRL or carrying no damage-state tag.
+    std::vector<int> subMat(nsub, -1);
+    std::vector<uint8_t> subVis(nsub, 0);
+    {
+        uint64_t grpOff = rd64(h + 0x28), strOff = rd64(h + 0x58);
+        uint32_t ngrp = rd32(h + 0xA8), strLen = rd32(h + 0xC0);
+        bool grpOk = grpOff && ngrp && grpOff + 56ull * ngrp <= size && refOff + 2ull * nref <= size;
+        auto visibleTag = [&](uint32_t so) -> bool {
+            if (!strOff || so >= strLen || strOff + strLen > size) return true;
+            std::string tag((const char*)h + strOff + so, strnlen((const char*)h + strOff + so, strLen - so));
+            if (tag.find("NTRL") != std::string::npos) return true;
+            static const char* dmg[] = {"BRK0", "BRK1", "BRK2", "BRK3", "BRKS", "BAKU", "HIN"};
+            for (auto t : dmg) if (tag.find(t) != std::string::npos) return false;
+            return true;
+        };
+        if (grpOk) {
+            for (uint32_t g = 0; g < ngrp; g++) {
+                const uint8_t* gr = h + grpOff + 56ull * g;
+                uint32_t cnt = gr[24], first = rd32(gr + 32), so = rd32(gr + 40);
+                bool vis = visibleTag(so);
+                int cur = -1;
+                for (uint32_t k = 0; k < cnt && first + k < nref; k++) {
+                    uint16_t ref;
+                    memcpy(&ref, h + refOff + 2ull * (first + k), 2);
+                    uint32_t ty = ref >> 12, ix = ref & 0xFFF;
+                    if (ty == 6) cur = (int)ix;
+                    else if (ty == 3 && ix < nsub) {
+                        if (subMat[ix] < 0) subMat[ix] = cur;
+                        if (vis) subVis[ix] = 1;
+                    }
+                }
+            }
+        } else {
+            for (uint32_t s2 = 0; s2 < nsub; s2++) subVis[s2] = 1;
+        }
+    }
+    auto matFor = [&](uint32_t s2, Material& mt) -> int {
+        return (s2 < nsub && subMat[s2] >= 0) ? readMat((uint32_t)subMat[s2], mt) : -1;
     };
 
     struct Sub { uint32_t first, count; int tex; Material mat; };
@@ -181,12 +262,14 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
         for (uint32_t s = 0; s < nsub; s++) {
             uint32_t cnt = rd32(h + sub + 16 * s), first = rd32(h + sub + 16 * s + 8);
             if ((uint64_t)first + cnt > ntri) { subs.clear(); break; }
+            total += cnt;
+            if (!subVis[s]) continue;  // damage-state variant, hidden in the normal state
             Material mt;
             int tx = matFor(s, mt);
             subs.push_back({first, cnt, tx, mt});
-            total += cnt;
         }
         if (total != ntri) subs.clear();
+        if (subs.empty() && total == ntri) subs.push_back({0, 0, -1, Material{}});
     }
     if (subs.empty()) subs.push_back({0, ntri, -1, Material{}});
 

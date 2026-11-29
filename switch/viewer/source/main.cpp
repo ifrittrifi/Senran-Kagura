@@ -7,7 +7,8 @@
 // Log:        sdmc:/switch/senran-viewer/log.txt
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
-//           L/R previous/next CAT, A textures on/off, Y wireframe, X reset camera, + exit.
+//           L/R previous/next scene, D-pad left/right motion, D-pad up pause motion,
+//           A textures on/off, Y wireframe, X reset camera, + exit.
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <glad/glad.h>
@@ -18,6 +19,8 @@
 #include <cstdarg>
 #include <cstdio>
 #include <dirent.h>
+#include <functional>
+#include <unordered_map>
 #include <string>
 #include <strings.h>
 #include <sys/stat.h>
@@ -25,6 +28,7 @@
 
 #include "cat.hpp"
 #include "tex.hpp"
+#include "anim.hpp"
 
 #ifndef GL_COMPRESSED_RGBA_S3TC_DXT1_EXT
 #define GL_COMPRESSED_RGBA_S3TC_DXT1_EXT 0x83F1
@@ -90,10 +94,24 @@ static void deinitEgl() {
 static const char* kVs = R"(#version 430 core
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec2 aUv;
+layout(location = 2) in vec4 aW;
+layout(location = 3) in uvec4 aI;
 uniform mat4 uMvp;
+uniform int uSkinned;
+uniform mat4 uBones[160];
 out vec3 vWorld;
 out vec2 vUv;
-void main() { vWorld = aPos; vUv = aUv; gl_Position = uMvp * vec4(aPos, 1.0); }
+void main() {
+    vec4 p = vec4(aPos, 1.0);
+    if (uSkinned != 0) {
+        float ws = aW.x + aW.y + aW.z + aW.w;
+        vec4 w = ws > 0.0 ? aW / ws : vec4(1, 0, 0, 0);
+        p = w.x * (uBones[aI.x] * p) + w.y * (uBones[aI.y] * p) +
+            w.z * (uBones[aI.z] * p) + w.w * (uBones[aI.w] * p);
+        p.w = 1.0;
+    }
+    vWorld = p.xyz; vUv = aUv; gl_Position = uMvp * p;
+}
 )";
 
 static const char* kFs = R"(#version 430 core
@@ -186,9 +204,13 @@ static GLuint makeProgram() {
 struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; };
 
 struct GpuMesh {
-    GLuint vao = 0, vbo = 0, ebo = 0;
+    GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0;
     GLsizei count = 0;
     std::vector<GpuSub> subs;
+    // skinning
+    std::vector<sk::MeshData::Bone> bones;
+    std::vector<float> invBind, palette;  // 16 floats per bone
+    bool skinned = false;
 };
 
 struct Scene {
@@ -197,9 +219,16 @@ struct Scene {
     uint32_t texLoaded = 0, texFailed = 0;
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
+    std::vector<sk::Anim> anims;  // character scenes: Motion/Player/plNN_act.cat
+    int anim = -1;
+    float animTime = 0;
 
     void clear() {
+        anims.clear();
+        anim = -1;
+        animTime = 0;
         for (auto& m : meshes) {
+            if (m.sbo) glDeleteBuffers(1, &m.sbo);
             glDeleteBuffers(1, &m.vbo);
             glDeleteBuffers(1, &m.ebo);
             glDeleteVertexArrays(1, &m.vao);
@@ -318,6 +347,19 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 20, (void*)12);
         glEnableVertexAttribArray(1);
+        if (!md.skin.empty() && !md.bones.empty() && md.bones.size() <= 160) {
+            glGenBuffers(1, &g.sbo);
+            glBindBuffer(GL_ARRAY_BUFFER, g.sbo);
+            glBufferData(GL_ARRAY_BUFFER, md.skin.size(), md.skin.data(), GL_STATIC_DRAW);
+            glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, 8, nullptr);
+            glEnableVertexAttribArray(2);
+            glVertexAttribIPointer(3, 4, GL_UNSIGNED_BYTE, 8, (void*)4);
+            glEnableVertexAttribArray(3);
+            g.bones = md.bones;
+            g.invBind = md.invBind;
+            g.palette.assign(16 * md.bones.size(), 0.0f);
+            g.skinned = true;
+        }
         glGenBuffers(1, &g.ebo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ebo);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, md.idx.size() * 4, md.idx.data(), GL_STATIC_DRAW);
@@ -387,9 +429,9 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             sc.bmin[k] = std::min(sc.bmin[k], md.bmin[k]);
             sc.bmax[k] = std::max(sc.bmax[k], md.bmax[k]);
         }
-        logf("  tmd0 @0x%llX mask=%04X stride=%u verts=%zu tris=%zu subs=%zu textured=%d %s",
+        logf("  tmd0 @0x%llX mask=%04X stride=%u verts=%zu tris=%zu subs=%zu textured=%d bones=%zu %s",
              (unsigned long long)off, md.mask, md.stride, md.pos.size() / 3, md.idx.size() / 3,
-             md.subs.size(), texd, err.c_str());
+             md.subs.size(), texd, md.bones.size(), err.c_str());
         n++;
     }
     fclose(f);
@@ -397,12 +439,118 @@ static int loadCatInto(const std::string& path, Scene& sc) {
     return n;
 }
 
+// tmo1 animations of a Motion CAT, named from its name list.
+static void loadAnims(const std::string& path, Scene& sc) {
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) { logf("anim: cannot open %s", path.c_str()); return; }
+    fseeko(f, 0, SEEK_END);
+    uint64_t size = (uint64_t)ftello(f);
+    sk::CatReader r(f);
+    std::vector<std::string> names;
+    std::vector<std::pair<uint64_t, uint64_t>> leaves;
+    std::function<void(uint64_t, uint64_t, int)> walk = [&](uint64_t st, uint64_t sz, int depth) {
+        std::vector<std::pair<uint32_t, uint32_t>> kids;
+        if (depth < 8 && r.node(st, sz, kids)) {
+            for (size_t i = 0; i < kids.size(); i++) {
+                if (!kids[i].second) continue;
+                uint8_t m[4];
+                r.read(st + kids[i].first, m, 4);
+                std::vector<std::pair<uint32_t, uint32_t>> sub;
+                if (i == 0 && memcmp(m, "tmo1", 4) != 0 && kids[i].second < 0x100000 &&
+                    !r.node(st + kids[i].first, kids[i].second, sub)) {
+                    std::string txt(kids[i].second, '\0');
+                    r.read(st + kids[i].first, &txt[0], txt.size());
+                    names.clear();
+                    size_t p = 0;
+                    while (p < txt.size() && txt[p]) {
+                        size_t e = txt.find(',', p);
+                        if (e == std::string::npos) break;
+                        names.push_back(txt.substr(p, e - p));
+                        p = e + 1;
+                        while (p < txt.size() && (txt[p] == '\r' || txt[p] == '\n')) p++;
+                    }
+                    continue;
+                }
+                walk(st + kids[i].first, kids[i].second, depth + 1);
+            }
+            return;
+        }
+        uint8_t m[4];
+        if (sz >= 0x60 && r.read(st, m, 4) && !memcmp(m, "tmo1", 4)) leaves.push_back({st, sz});
+    };
+    walk(0, size, 0);
+    for (size_t i = 0; i < leaves.size(); i++) {
+        std::vector<uint8_t> b(leaves[i].second);
+        if (!r.read(leaves[i].first, b.data(), b.size())) continue;
+        sk::Anim an;
+        if (!an.parse(b.data(), b.size()) || an.frames == 0) continue;
+        an.name = i < names.size() ? names[i] : ("anim" + std::to_string(i));
+        sc.anims.push_back(std::move(an));
+    }
+    fclose(f);
+    sc.anim = -1;
+    for (size_t i = 0; i < sc.anims.size(); i++)
+        if (sc.anims[i].name.find("ntrl00") != std::string::npos && sc.anims[i].name.find("_sin") == std::string::npos) { sc.anim = (int)i; break; }
+    if (sc.anim < 0 && !sc.anims.empty()) sc.anim = 0;
+    logf("anim: %s -> %zu motions, current %s", path.c_str(), sc.anims.size(),
+         sc.anim >= 0 ? sc.anims[sc.anim].name.c_str() : "-");
+}
+
+// Pose all skinned meshes. The mesh with the most bones is the body; face/hair models have
+// their own skeleton rooted at the head: their root attaches to the body bone that is the
+// parent of the first bone they share with the body (by hash), or to that same head bone
+// found for an earlier model (hair shares no bone with the body).
+static void poseScene(Scene& sc) {
+    const sk::Anim* an = (sc.anim >= 0 && sc.anim < (int)sc.anims.size()) ? &sc.anims[sc.anim] : nullptr;
+    static const sk::Anim kEmpty;
+    const sk::Anim& A = an ? *an : kEmpty;
+    float frame = an ? fmodf(sc.animTime * 60.0f, (float)an->frames + 1.0f) : 0.0f;
+    int body = -1;
+    for (size_t i = 0; i < sc.meshes.size(); i++)
+        if (sc.meshes[i].skinned && (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
+            body = (int)i;
+    if (body < 0) return;
+    auto evalChain = [&](GpuMesh& m, const float* rootParent, std::vector<float>& G) {
+        size_t nb = m.bones.size();
+        G.assign(16 * nb, 0.0f);
+        for (size_t i = 0; i < nb; i++) {
+            float L[16];
+            A.local(m.bones[i].hash, m.bones[i].t, frame, L);
+            if (m.bones[i].parent >= 0) sk::mul4(&G[16 * m.bones[i].parent], L, &G[16 * i]);
+            else if (rootParent) sk::mul4(rootParent, L, &G[16 * i]);
+            else memcpy(&G[16 * i], L, 64);
+        }
+        for (size_t i = 0; i < nb; i++) sk::mul4(&G[16 * i], &m.invBind[16 * i], &m.palette[16 * i]);
+    };
+    std::vector<float> GB, GX;
+    GpuMesh& B = sc.meshes[body];
+    evalChain(B, nullptr, GB);
+    std::unordered_map<uint32_t, int> bodyIdx;
+    for (size_t i = 0; i < B.bones.size(); i++) bodyIdx[B.bones[i].hash] = (int)i;
+    int head = -1;
+    for (size_t mi = 0; mi < sc.meshes.size(); mi++) {
+        GpuMesh& m = sc.meshes[mi];
+        if (!m.skinned || (int)mi == body) continue;
+        int attach = -1;
+        for (auto& bn : m.bones) {
+            auto it = bodyIdx.find(bn.hash);
+            if (it != bodyIdx.end()) { attach = B.bones[it->second].parent; break; }
+        }
+        if (attach < 0) attach = head;
+        else if (head < 0) head = attach;
+        evalChain(m, attach >= 0 ? &GB[16 * attach] : nullptr, GX);
+    }
+}
+
 // A scene is one CAT (stage) or several CATs drawn together (character = face + hair + costume).
 static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     sc.clear();
     for (int k = 0; k < 3; k++) { sc.bmin[k] = 1e30f; sc.bmax[k] = -1e30f; }
     int n = 0;
-    for (auto& p : paths) n += loadCatInto(p, sc);
+    for (auto& p : paths) {
+        if (p.rfind("anim:", 0) == 0) loadAnims(p.substr(5), sc);
+        else n += loadCatInto(p, sc);
+    }
     // Same uv speed looks faster on strongly stretched falls. Falling sheets (height > 1 m)
     // are matched to the world-space speed of the least stretched fall (tuned on hardware:
     // the small fall at material speed looks right, the tall one was too fast). Flat flow
@@ -487,6 +635,8 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             std::string body = model + "/Costume/Ninja/" + id + "_00_H.cat";
             if (fileExists(hair)) sc.push_back(hair);
             if (fileExists(body)) sc.push_back(body);
+            std::string act = root + "/Motion/Player/pl" + id + "_act.cat";
+            if (fileExists(act)) sc.push_back("anim:" + act);
             logf("CHARA pl%s: face%s%s", id.c_str(), sc.size() > 1 && fileExists(hair) ? " + hair" : "",
                  fileExists(body) ? " + costume Ninja" : "");
             scenes.push_back(sc);
@@ -543,7 +693,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.3.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.0 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -561,7 +711,8 @@ int main(int argc, char** argv) {
           uWire = glGetUniformLocation(prog, "uWire"),
           uUseTex = glGetUniformLocation(prog, "uUseTex"),
           uMode = glGetUniformLocation(prog, "uMode"), uTime = glGetUniformLocation(prog, "uTime"),
-          uScroll = glGetUniformLocation(prog, "uScroll"), uTile = glGetUniformLocation(prog, "uTile");
+          uScroll = glGetUniformLocation(prog, "uScroll"), uTile = glGetUniformLocation(prog, "uTile"),
+          uSkinned = glGetUniformLocation(prog, "uSkinned"), uBones = glGetUniformLocation(prog, "uBones");
     glUseProgram(prog);
     glUniform1i(glGetUniformLocation(prog, "uTex"), 0);
     glUniform1i(glGetUniformLocation(prog, "uTex2"), 1);
@@ -571,7 +722,7 @@ int main(int argc, char** argv) {
     Scene sc;
     int cur = 0;
     float eye[3], yaw = 0, pitch = 0, extent = 1;
-    bool wire = false, useTex = true;
+    bool wire = false, useTex = true, animPaused = false;
 
     auto resetCam = [&]() {
         float c[3], e[3];
@@ -598,6 +749,16 @@ int main(int argc, char** argv) {
         if (down & HidNpadButton_Y) wire = !wire;
         if (down & HidNpadButton_A) useTex = !useTex;
         if (down & HidNpadButton_X) resetCam();
+        if (!sc.anims.empty() && (down & (HidNpadButton_Left | HidNpadButton_Right))) {
+            int n = (int)sc.anims.size();
+            sc.anim = (sc.anim + ((down & HidNpadButton_Right) ? 1 : n - 1)) % n;
+            sc.animTime = 0;
+            logf("motion %d/%d %s (%u frames)", sc.anim + 1, n, sc.anims[sc.anim].name.c_str(),
+                 sc.anims[sc.anim].frames);
+        }
+        if (down & HidNpadButton_Up) animPaused = !animPaused;
+        if (!animPaused) sc.animTime += 1.0f / 60.0f;
+        poseScene(sc);
 
         HidAnalogStickState ls = padGetStickPos(&pad, 0), rs = padGetStickPos(&pad, 1);
         auto dz = [](float v) { v /= 32767.0f; return fabsf(v) < 0.12f ? 0.0f : v; };
@@ -638,6 +799,9 @@ int main(int argc, char** argv) {
             }
             for (auto& m : sc.meshes) {
                 glBindVertexArray(m.vao);
+                glUniform1i(uSkinned, m.skinned ? 1 : 0);
+                if (m.skinned)
+                    glUniformMatrix4fv(uBones, (GLsizei)m.bones.size(), GL_FALSE, m.palette.data());
                 for (auto& s : m.subs) {
                     bool tex = useTex && s.tex && !wire;
                     bool blended = tex && s.mode != 0;
