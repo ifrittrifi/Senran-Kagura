@@ -32,7 +32,8 @@ def convert(path: Path) -> str:
     sub_off = struct.unpack_from("<Q", d, 0x68)[0]
     ib = struct.unpack_from("<Q", d, 0x70)[0]
     vb = struct.unpack_from("<Q", d, 0x90)[0]
-    n_sub, n_tri, vfmt, n_vtx = struct.unpack_from("<4I", d, 0xC8)
+    n_sub, n_tri = struct.unpack_from("<2I", d, 0xC8)
+    vfmt, n_vtx = struct.unpack_from("<2I", d, 0xD8)
     if not (n_vtx and n_tri and vb and ib) or vb > len(d):
         return f"missing_fields sub={n_sub} tri={n_tri} vtx={n_vtx}"
     stride, rem = divmod(len(d) - vb, n_vtx)
