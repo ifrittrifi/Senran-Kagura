@@ -37,8 +37,8 @@
 #endif
 
 static const char* kDir = "sdmc:/switch/senran-viewer";
-static const uint32_t kMaxTexDim = 1024;          // see uploadTex()
-static const uint64_t kTexBudget = 160ull << 20;
+static uint32_t kMaxTexDim = 1024;                // see uploadTex(); raised in full-memory mode
+static uint64_t kTexBudget = 160ull << 20;
 static uint64_t g_texBytes = 0;
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
 static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
@@ -842,7 +842,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.3 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.4 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -850,8 +850,11 @@ int main(int argc, char** argv) {
     gladLoadGL();
     logf("GL %s | %s", glGetString(GL_VERSION), glGetString(GL_RENDERER));
     AppletType at = appletGetAppletType();
-    logf("applet type %d (%s)", (int)at, at == AppletType_Application || at == AppletType_SystemApplication
-         ? "full memory" : "applet mode: limited memory, launch via a game title (hold R) for more");
+    bool fullMem = at == AppletType_Application || at == AppletType_SystemApplication;
+    if (fullMem) { kMaxTexDim = 8192; kTexBudget = 2048ull << 20; }  // no reduction
+    logf("applet type %d (%s), texture cap %u", (int)at, fullMem ? "full memory"
+         : "applet mode: limited memory, launch via a game title (hold R) or a forwarder for more",
+         kMaxTexDim);
     logMemory("start");
 
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
