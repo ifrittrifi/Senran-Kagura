@@ -241,4 +241,7 @@ unlock_all_costumes = false
 unlock_all_accessories = false
 unlock_gallery = false
 unlimited_ultimate = false
+playable_enemies = false
 ```
+
+`playable_enemies` (opsional, dikerjakan setelah gameplay pemain stabil): musuh (`Model/Zako`, `Model/Boss`) dapat dipilih sebagai karakter pemain dengan memetakan animasi `Motion/Zako`/`Motion/Boss` ke kontrol pemain. Set gerakan musuh lebih sedikit daripada pemain, sehingga sebagian tombol mungkin tidak punya aksi.
