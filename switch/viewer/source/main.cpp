@@ -1090,8 +1090,10 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             std::string scl = root + "/Binary/Param/Player/plbodyscl.bin";
             if (fileExists(scl)) sc.push_back("scl:" + scl + "#" + id);
             std::string act = root + "/Motion/Player/pl" + id + "_act.cat";
-            // Characters without their own motion CAT (pl42-46, pl49-69) use the shared plcmn_act.cat
-            if (!fileExists(act)) act = root + "/Motion/Player/plcmn_act.cat";
+            // Characters without their own motion CAT (pl42-46, pl49-69): plcmn_act.cat only drives
+            // 37 base bones (audit: posed height 0.97 m, arms in T-pose), so use pl00's full set
+            // (pl36/37 already ship pl00_* motions in their own CAT).
+            if (!fileExists(act)) act = root + "/Motion/Player/pl00_act.cat";
             if (fileExists(act)) sc.push_back("anim:" + act);
             std::string vis = root + "/Motion/Player/pl" + id + "_act_vis.cat";
             if (fileExists(vis)) sc.push_back("vis:" + vis);
@@ -1292,7 +1294,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.6.4 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.6.5 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);

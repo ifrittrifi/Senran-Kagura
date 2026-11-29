@@ -263,7 +263,7 @@ def audit(root, pid, out):
         if os.path.exists(p): body_p, ctype = p, t; break
     act = os.path.join(root, "Motion", "Player", "pl%s_act.cat" % pid)
     own_act = os.path.exists(act)
-    if not own_act: act = os.path.join(root, "Motion", "Player", "plcmn_act.cat")
+    if not own_act: act = os.path.join(root, "Motion", "Player", "pl00_act.cat")
     vis = os.path.join(root, "Motion", "Player", "pl%s_act_vis.cat" % pid)
     line = ["pl%s" % pid]
     if os.path.basename(face_p) != "pl%s_00_H.cat" % pid: line.append("face=" + os.path.basename(face_p))
@@ -273,7 +273,7 @@ def audit(root, pid, out):
         probs.append("NO COSTUME in any Model/Costume/* (skipped by viewer)")
         out.append("  ".join(line) + "\n   ! " + "\n   ! ".join(probs)); return probs
     line.append("costume=" + ctype)
-    if not own_act: line.append("motion=plcmn")
+    if not own_act: line.append("motion=pl00 (fallback)")
 
     fd = read(face_p); bd = read(body_p)
     fm, bm = models(fd), models(bd)

@@ -361,3 +361,12 @@ Di setiap Field CAT `00/02/00`: `touch_yuka` (lantai), `touch_kabe` (tembok), `t
 - Indeks segitiga: u16 × 3 × 4333 mulai 55180 (diakhiri padding 2 byte).
 - Vertex: f32 × 3 × 4756 mulai 81180, Y ke atas, satuan sama dengan model stage. Normal rata-rata |y| 0.97 (lantai). Area x ±70, z −28..100.
 - Sisa setelah vertex (143480 byte): belum dipetakan (kemungkinan atribut per segitiga / grid).
+
+## Audit karakter otomatis (senran_chara_audit.py, data lengkap pengguna)
+
+- pl00–pl21, pl23–pl38: lengkap; motion default menggerakkan semua tulang utama (tulang tambahan kostum seperti fisika rok tidak dianimasikan, wajar).
+- pl42–43, pl50–69: tanpa motion sendiri; `plcmn_act.cat` hanya menggerakkan 37 tulang (tinggi berpose 0.97 m, lengan T-pose). Viewer 0.6.5 memakai `pl00_act.cat`.
+- pl50–69: kostum FreeCos hanya punya status NTRL/BRK3/BRKS; tanpa entri vis wajah (default group 0–1).
+- pl22, pl39–41, pl44–49: tidak ada kostum bernomor sendiri di Model/Costume (dilewati).
+- pl25: wajah 8 group, tabel vis 7, group ke-8 tanpa tag (disembunyikan).
+- pl08: hanya ukuran HIN; pl35: tanpa BRK0 (NTRL).
