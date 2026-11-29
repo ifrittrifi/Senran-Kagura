@@ -1,0 +1,38 @@
+name: Build Switch stage viewer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "switch/viewer/**"
+      - ".github/workflows/build-viewer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure GL portlibs
+        run: dkp-pacman -S --noconfirm --needed switch-glad switch-mesa switch-libdrm_nouveau || true
+
+      - name: Build NRO
+        run: make -C switch/viewer -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: senran-viewer
+          path: switch/viewer/senran-viewer.nro
+
+      - name: Publish to release "viewer-latest"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: viewer-latest
+          name: Stage viewer (latest build)
+          prerelease: true
+          files: switch/viewer/senran-viewer.nro
