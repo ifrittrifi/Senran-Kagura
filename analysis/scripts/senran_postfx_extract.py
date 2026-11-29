@@ -16,7 +16,7 @@ file offset 0x70B730, same row order as GameData/Debug/PostEffect.csv). The load
   +0x70 near rate, +0x74 far                 -> m_FogParameter = (max(far,1)*near, far, 0, 0)
   +0x18C...      ON/OFF bytes (FXAA, tone map, colour correction, HSV, bloom, ...)
 
-Writes postfx.txt for the Switch viewer (copy to sdmc:/switch/senran-viewer/):
+Writes postfx.txt for the Switch viewer (copy to sdmc:/switch/Senran-Switch/GameData/):
   name fcs_x fcs_y fcs_z fog_r fog_g fog_b fog_a fog_near fog_far bloom_thr bloom_str
        bloom_width bloom_exp shadow_r shadow_g shadow_b shadow_a shadowdir_x y z
        rim_r rim_g rim_b rim_power charalight_x_deg charalight_y_deg

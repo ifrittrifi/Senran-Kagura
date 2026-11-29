@@ -9,14 +9,14 @@ endif
 TOPDIR ?= $(CURDIR)
 include $(DEVKITPRO)/libnx/switch_rules
 
-TARGET      := senran-viewer
+TARGET      := Senran-Switch
 BUILD       := build
 SOURCES     := source
 DATA        :=
 INCLUDES    := source
-APP_TITLE   := Senran Kagura Stage Viewer
+APP_TITLE   := Senran-Switch
 APP_AUTHOR  := ifrittrifi
-APP_VERSION := 0.8.0
+APP_VERSION := 0.8.1
 
 ARCH     := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CFLAGS   := -g -Wall -O2 -ffunction-sections $(ARCH) $(DEFINES) $(INCLUDE) -D__SWITCH__

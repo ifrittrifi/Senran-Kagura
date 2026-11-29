@@ -26,8 +26,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: senran-viewer
-          path: switch/viewer/senran-viewer.nro
+          name: Senran-Switch
+          path: switch/viewer/Senran-Switch.nro
 
       - name: Publish to release "viewer-latest"
         uses: softprops/action-gh-release@v2
@@ -35,4 +35,4 @@ jobs:
           tag_name: viewer-latest
           name: Stage viewer (latest build)
           prerelease: true
-          files: switch/viewer/senran-viewer.nro
+          files: switch/viewer/Senran-Switch.nro

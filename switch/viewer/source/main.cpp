@@ -2,9 +2,9 @@
 // Loads every tmd0 mesh from a CAT on the SD card and renders it with a free
 // camera. Assets are read from the user's own game files; nothing is bundled.
 //
-// SD layout:  sdmc:/switch/senran-viewer/senran-viewer.nro
-//             sdmc:/switch/senran-viewer/GameData/...   same layout as the PC game GameData
-// Log:        sdmc:/switch/senran-viewer/log.txt
+// SD layout:  sdmc:/switch/Senran-Switch/Senran-Switch.nro
+//             sdmc:/switch/Senran-Switch/GameData/...   same layout as the PC game GameData
+// Log:        sdmc:/switch/Senran-Switch/log.txt
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
 //           L/R previous/next scene, D-pad left/right motion, D-pad up pause motion,
@@ -39,7 +39,7 @@
 #define GL_COMPRESSED_RGBA_S3TC_DXT5_EXT 0x83F3
 #endif
 
-static const char* kDir = "sdmc:/switch/senran-viewer";
+static const char* kDir = "sdmc:/switch/Senran-Switch";
 static uint32_t kMaxTexDim = 1024;                // see uploadTex(); raised in full-memory mode
 static uint64_t kTexBudget = 160ull << 20;
 static uint64_t g_texBytes = 0;
@@ -48,7 +48,7 @@ static const char* kStateNames[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRK
 static const float kLightScale = 1.0f;      // baked lightmaps are stored dark (game applies exposure later)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
-static gs::Lib g_gs;  // translated game shaders (sdmc:/switch/senran-viewer/glsl)
+static gs::Lib g_gs;  // translated game shaders (sdmc:/switch/Senran-Switch/GameData/glsl)
 
 static void logf(const char* fmt, ...) {
     if (!g_log) return;
@@ -1017,9 +1017,9 @@ static void loadBodyScale(const std::string& spec, Scene& sc) {
     }
 }
 
-// sdmc:/switch/senran-viewer/postfx.txt: "name fcs.xyz fog.rgba near far bloom.4 shadow.4"
+// sdmc:/switch/Senran-Switch/GameData/postfx.txt: "name fcs.xyz fog.rgba near far bloom.4 shadow.4"
 static void loadPostFx(const std::string& stage, Scene& sc) {
-    FILE* f = fopen((std::string(kDir) + "/postfx.txt").c_str(), "r");
+    FILE* f = fopen((std::string(kDir) + "/GameData/postfx.txt").c_str(), "r");
     if (!f) { logf("postfx: no postfx.txt"); return; }
     char line[512];
     while (fgets(line, sizeof line, f)) {
@@ -1274,7 +1274,7 @@ static std::vector<std::string> listDir(const std::string& dir, bool wantDirs) {
 }
 
 // Data uses the game's own layout: copy GameData (or the parts you need) as-is to
-// sdmc:/switch/senran-viewer/GameData (or sdmc:/senran/GameData, or next to the NRO).
+// sdmc:/switch/Senran-Switch/GameData (or sdmc:/senran/GameData, or next to the NRO).
 // Scenes:
 //  * GameData/Model/Field/*.cat              one stage each
 //  * GameData/Model/Playable/plNN_00/plNN_00_H.cat  one character each, drawn together with
@@ -1540,7 +1540,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.8.0 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.1 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1550,7 +1550,7 @@ int main(int argc, char** argv) {
     if (!initEgl(win)) { logf("EGL init failed"); if (g_log) fclose(g_log); return 1; }
     gladLoadGL();
     logf("GL %s | %s", glGetString(GL_VERSION), glGetString(GL_RENDERER));
-    if (g_gs.load(std::string(kDir) + "/glsl")) logf("game shaders: %zu table entries", g_gs.table.size());
+    if (g_gs.load(std::string(kDir) + "/GameData/glsl")) logf("game shaders: %zu table entries", g_gs.table.size());
     else logf("game shaders: no glsl/shader_table.txt (built-in shading)");
     AppletType at = appletGetAppletType();
     bool fullMem = at == AppletType_Application || at == AppletType_SystemApplication;
@@ -1918,7 +1918,7 @@ int main(int argc, char** argv) {
             }
             hud.text(16, 690, "L/R scene  D-pad motion/pause/body  R-stick state  L-stick mat  A tex  Y wire  X cam  ZL+ZR shot  -HUD +exit", 1.5f, 0.7f, 0.7f, 0.7f);
         }
-        // ZL + ZR: save the frame to sdmc:/switch/senran-viewer/shots/ (the system capture button
+        // ZL + ZR: save the frame to sdmc:/switch/Senran-Switch/shots/ (the system capture button
         // refuses homebrew run as an applet: "could not save")
         if (((down & HidNpadButton_ZR) && (held & HidNpadButton_ZL)) || ((down & HidNpadButton_ZL) && (held & HidNpadButton_ZR)))
             saveShot();
