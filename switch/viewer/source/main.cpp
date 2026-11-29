@@ -228,6 +228,7 @@ struct Scene {
     std::unordered_map<std::string, GLuint> texByKey;     // "path#g#e" -> GL id
     int anim = -1;
     float animTime = 0;
+    bool attachLogged = false;
 
     void clear() {
         bestByName.clear();
@@ -236,6 +237,7 @@ struct Scene {
         anims.clear();
         anim = -1;
         animTime = 0;
+        attachLogged = false;
         for (auto& m : meshes) {
             if (m.sbo) glDeleteBuffers(1, &m.sbo);
             glDeleteBuffers(1, &m.vbo);
@@ -643,6 +645,7 @@ static void poseScene(Scene& sc) {
             if (kids[i] >= 3 && (best < 0 || wy[i] > wy[best])) best = (int)i;
         return best;
     };
+    if (!sc.attachLogged) logf("  body mesh %d (%zu bones)", body, B.bones.size());
     for (size_t mi = 0; mi < sc.meshes.size(); mi++) {
         GpuMesh& m = sc.meshes[mi];
         if (!m.skinned || (int)mi == body) continue;
@@ -654,8 +657,10 @@ static void poseScene(Scene& sc) {
         if (attach < 0) attach = head;
         if (attach < 0) attach = headFallback();
         if (head < 0) head = attach;
+        if (!sc.attachLogged) logf("  attach mesh %zu (%zu bones) -> body bone %d", mi, m.bones.size(), attach);
         evalChain(m, attach >= 0 ? &GB[16 * attach] : nullptr, GX);
     }
+    sc.attachLogged = true;
 }
 
 // A scene is one CAT (stage) or several CATs drawn together (character = face + hair + costume).
@@ -749,13 +754,19 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             if (!fileExists(face)) continue;
             std::vector<std::string> sc = {face};
             std::string hair = model + "/Playable/hr" + id + "/hr" + id + "_H.cat";
-            std::string body = model + "/Costume/Ninja/" + id + "_00_H.cat";
+            // Body: first costume found for this id (Ninja, Uniform, FreeCos, NrskCos, Bura, Swim).
+            std::string body, bodyType;
+            for (const char* ty : {"Ninja", "Uniform", "FreeCos", "NrskCos", "Bura", "Swim"}) {
+                std::string c = model + "/Costume/" + ty + "/" + id + "_00_H.cat";
+                if (fileExists(c)) { body = c; bodyType = ty; break; }
+            }
+            if (body.empty()) { logf("CHARA pl%s skipped: no costume (body) for id %s", id.c_str(), id.c_str()); continue; }
             if (fileExists(hair)) sc.push_back(hair);
-            if (fileExists(body)) sc.push_back(body);
+            sc.push_back(body);
             std::string act = root + "/Motion/Player/pl" + id + "_act.cat";
             if (fileExists(act)) sc.push_back("anim:" + act);
-            logf("CHARA pl%s: face%s%s", id.c_str(), sc.size() > 1 && fileExists(hair) ? " + hair" : "",
-                 fileExists(body) ? " + costume Ninja" : "");
+            logf("CHARA pl%s: face%s + costume %s", id.c_str(), fileExists(hair) ? " + hair" : "",
+                 bodyType.c_str());
             scenes.push_back(sc);
         }
         for (auto& n : fieldCats)
@@ -810,7 +821,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.2 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
