@@ -209,7 +209,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0;
@@ -220,6 +220,9 @@ struct GpuMesh {
     std::vector<float> invBind, palette;  // 16 floats per bone
     bool skinned = false;
     bool isBody = false;  // loaded from Model/Costume (the character's body)
+    bool isFace = false;  // Model/Playable/plNN_00 (face, expression parts per draw group)
+    uint32_t ngroups = 0;
+    std::vector<uint8_t> groupVis;  // per draw group, from Motion/*_vis.cat; empty = all visible
 };
 
 struct Scene {
@@ -486,15 +489,17 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             g.palette.assign(16 * md.bones.size(), 0.0f);
             g.skinned = true;
             g.isBody = path.find("/Costume/") != std::string::npos;
+            g.isFace = path.find("/Playable/pl") != std::string::npos;
         }
         glGenBuffers(1, &g.ebo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ebo);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, md.idx.size() * 4, md.idx.data(), GL_STATIC_DRAW);
         glBindVertexArray(0);
         g.count = (GLsizei)md.idx.size();
+        g.ngroups = md.ngroups;
         int texd = 0;
         for (auto& s : md.subs) {
-            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f};
+            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group};
             const sk::Material& mt = s.mat;
             if (!memcmp(mt.shader, "WTR", 3)) {
                 gs.mode = 2;
@@ -709,16 +714,70 @@ static void poseScene(Scene& sc) {
     sc.attachLogged = true;
 }
 
+// Motion/Player/plNN_act_vis.cat: per-motion part visibility. Entry: f32 frame count,
+// u32 part count (= draw groups of the target model), 8 bytes, then one byte per frame per part.
+// "plNN_ct_face_defa" = default face: groups 0-1 shown, expression overlays (blush, tears,
+// closed-eye lines) hidden.
+static void loadFaceVis(const std::string& path, Scene& sc) {
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) { logf("vis: cannot open %s", path.c_str()); return; }
+    fseeko(f, 0, SEEK_END);
+    uint64_t size = (uint64_t)ftello(f);
+    sk::CatReader r(f);
+    std::vector<uint8_t> parts;
+    std::function<void(uint64_t, uint64_t, int)> walk = [&](uint64_t st, uint64_t sz, int depth) {
+        std::vector<std::pair<uint32_t, uint32_t>> kids;
+        if (depth > 6 || !r.node(st, sz, kids)) return;
+        std::vector<std::string> names;
+        if (!kids.empty() && kids[0].second && kids[0].second < 0x10000) {
+            std::string txt(kids[0].second, '\0');
+            if (r.read(st + kids[0].first, &txt[0], txt.size())) names = sk::parseNames(txt);
+        }
+        for (size_t i = 1; i < kids.size(); i++) {
+            if (!kids[i].second) continue;
+            if (i - 1 < names.size() && names[i - 1].find("ct_face_defa") != std::string::npos &&
+                kids[i].second >= 16) {
+                std::vector<uint8_t> b(kids[i].second);
+                if (!r.read(st + kids[i].first, b.data(), b.size())) continue;
+                float frames; uint32_t n;
+                memcpy(&frames, b.data(), 4); memcpy(&n, b.data() + 4, 4);
+                uint32_t fr = (uint32_t)frames;
+                if (n && n < 64 && fr && 16ull + (uint64_t)n * fr <= b.size()) {
+                    parts.resize(n);
+                    for (uint32_t k = 0; k < n; k++) parts[k] = b[16 + (size_t)k * fr];  // frame 0
+                }
+                return;
+            }
+            walk(st + kids[i].first, kids[i].second, depth + 1);
+        }
+    };
+    walk(0, size, 0);
+    fclose(f);
+    int applied = 0;
+    for (auto& m : sc.meshes)
+        if (m.isFace && !parts.empty() && m.ngroups == parts.size()) { m.groupVis = parts; applied++; }
+    logf("vis: %s ct_face_defa parts=%zu applied to %d face mesh(es)", path.c_str(), parts.size(), applied);
+}
+
 // A scene is one CAT (stage) or several CATs drawn together (character = face + hair + costume).
 static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     sc.clear();
     for (int k = 0; k < 3; k++) { sc.bmin[k] = 1e30f; sc.bmax[k] = -1e30f; }
     int n = 0;
     scanSceneTextures(paths, sc);
+    auto applyVis = [&]() {
+        bool any = false;
+        for (auto& p : paths) if (p.rfind("vis:", 0) == 0) { loadFaceVis(p.substr(4), sc); any = true; }
+        if (!any)  // no vis table: default face = first two draw groups
+            for (auto& m : sc.meshes)
+                if (m.isFace && m.ngroups > 2) { m.groupVis.assign(m.ngroups, 0); m.groupVis[0] = m.groupVis[1] = 1; }
+    };
     for (auto& p : paths) {
         if (p.rfind("anim:", 0) == 0) loadAnims(p.substr(5), sc);
+        else if (p.rfind("vis:", 0) == 0) continue;  // applied after all meshes are loaded
         else n += loadCatInto(p, sc);
     }
+    applyVis();
     // Same uv speed looks faster on strongly stretched falls. Falling sheets (height > 1 m)
     // are matched to the world-space speed of the least stretched fall (tuned on hardware:
     // the small fall at material speed looks right, the tall one was too fast). Flat flow
@@ -812,6 +871,8 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             sc.push_back(body);
             std::string act = root + "/Motion/Player/pl" + id + "_act.cat";
             if (fileExists(act)) sc.push_back("anim:" + act);
+            std::string vis = root + "/Motion/Player/pl" + id + "_act_vis.cat";
+            if (fileExists(vis)) sc.push_back("vis:" + vis);
             logf("CHARA pl%s: face%s + costume %s", id.c_str(), fileExists(hair) ? " + hair" : "",
                  bodyType.c_str());
             scenes.push_back(sc);
@@ -914,7 +975,7 @@ static std::string sceneLabel(const std::vector<std::string>& paths) {
     if (paths.size() == 1) return "Stage " + base(paths[0]);
     std::string out = "Chara";
     for (auto& p : paths) {
-        if (p.rfind("anim:", 0) == 0) continue;
+        if (p.rfind("anim:", 0) == 0 || p.rfind("vis:", 0) == 0) continue;
         std::string b = base(p);
         if (b.size() > 6 && b.compare(b.size() - 6, 6, "_H.cat") == 0) b = b.substr(0, b.size() - 6);
         size_t ci = p.find("/Costume/");
@@ -972,7 +1033,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.7 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.8 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1098,6 +1159,9 @@ int main(int argc, char** argv) {
                     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, boneSsbo);
                 }
                 for (auto& s : m.subs) {
+                    if (!m.groupVis.empty() && s.group >= 0 && (size_t)s.group < m.groupVis.size() &&
+                        !m.groupVis[s.group])
+                        continue;
                     bool tex = useTex && s.tex && !wire;
                     bool blended = tex && s.mode != 0;
                     if (blended != (pass == 1)) continue;

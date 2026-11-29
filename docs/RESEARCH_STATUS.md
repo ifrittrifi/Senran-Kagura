@@ -300,3 +300,8 @@ Bagian: `.text` 0x406B89 byte (VA 0x140001000), `.rdata` 0x2F6DB0, `.data` 0x57A
 **Draw group** (+0x28, jumlah +0xA8, 56 B): bbox, +24 jumlah ref, +32 ref pertama, +40 offset tag status (`NTRL`, `BRK0–3`, `BRKS`, `BAKU`, `HIN`, `INF4`). Aliran ref: `0x6nnn` set material, `0x3nnn` gambar submesh, `0x1nnn` akhir. Status normal = grup ber-`NTRL` atau tanpa tag kerusakan (kostum 00_00: 16 dari 73 submesh).
 **tmo1**: +0x0C pembagi translasi (1000), +0x18 info (u16 frame, u16 jumlah tulang ter-track), +0x38 tabel hash tulang, +0x40/+0x48 jumlah/tabel kanal (16 B: key awal, 0, jumlah key, frame akhir), +0x50/+0x58 jumlah/data key (u16 frame, i16 nilai). 9 kanal per tulang: translasi xyz (/1000, ditambahkan ke bind), rotasi xyz (× 2π/65535), skala xyz (/100). Konstanta dan urutan Euler dari exe (evaluator 0x1402A8760, matriks 0x140083D10): untuk vektor kolom R = Rz·Ry·Rx, lokal = T·R·S. `pl00_act.cat`: 133 gerakan bernama (`pl00_ntrl00`, `pl00_run`, `pl00_atk_*`, ...).
 Verifikasi: skinning C++ (viewer) = prototipe Python sampai 4 desimal; pose `pl00_ntrl00` frame 0 dengan wajah dan rambut menempel tepat di kepala.
+
+## Visibilitas bagian model (`Motion/Player/plNN_act_vis.cat`)
+
+Setiap entri: f32 jumlah frame, u32 jumlah bagian (= jumlah draw group model target), 8 byte, lalu satu byte (0/1) per frame per bagian. Entri `*_wpNN` untuk senjata, `*_hd` untuk kepala, `ct_face_defa/tear/tere/tere_tear` dan `headact_*` untuk wajah (7 bagian = 7 draw group wajah pl00). Wajah default (`ct_face_defa`): grup 0–1 tampil; grup 2–3 (blush), 4 (air mata), 5–6 (garis mata tertutup "><") disembunyikan.
+Indeks 16/32-bit: model > 65.536 vertex (mask bit 0x800, mis. bg12) memakai indeks uint32.

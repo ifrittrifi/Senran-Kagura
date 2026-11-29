@@ -21,6 +21,7 @@ struct SubMesh {
     uint32_t firstIdx, idxCount;  // into MeshData::idx
     int tex;                      // diffuse index in the model's texture group, -1 none
     Material mat;
+    int group = -1;               // first draw group drawing this submesh (for _vis tables)
 };
 
 struct MeshData {
@@ -32,6 +33,7 @@ struct MeshData {
     float bmin[3], bmax[3];
     uint32_t stride = 0, mask = 0, uvOff = 0;
     bool idx32 = false;
+    uint32_t ngroups = 0;
     // skinning (vertex mask bit3): 4 x u8 weights + 4 x u8 bone indices per vertex
     std::vector<uint8_t> skin;  // 8 bytes per vertex
     struct Bone { uint32_t hash; float t[3]; int32_t parent; };
@@ -217,12 +219,13 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
     // "BRK0 BAKU". The ref stream (+0x40) per group: 0x6nnn = set material n,
     // 0x3nnn = draw submesh n with the current material, 0x1nnn = end.
     // Normal state shows groups tagged NTRL or carrying no damage-state tag.
-    std::vector<int> subMat(nsub, -1);
+    std::vector<int> subMat(nsub, -1), subGroup(nsub, -1);
     std::vector<uint8_t> subVis(nsub, 0);
     {
         uint64_t grpOff = rd64(h + 0x28), strOff = rd64(h + 0x58);
         uint32_t ngrp = rd32(h + 0xA8), strLen = rd32(h + 0xC0);
         bool grpOk = grpOff && ngrp && grpOff + 56ull * ngrp <= size && refOff + 2ull * nref <= size;
+        out.ngroups = grpOk ? ngrp : 0;
         auto visibleTag = [&](uint32_t so) -> bool {
             if (!strOff || so >= strLen || strOff + strLen > size) return true;
             std::string tag((const char*)h + strOff + so, strnlen((const char*)h + strOff + so, strLen - so));
@@ -244,6 +247,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
                     if (ty == 6) cur = (int)ix;
                     else if (ty == 3 && ix < nsub) {
                         if (subMat[ix] < 0) subMat[ix] = cur;
+                        if (subGroup[ix] < 0) subGroup[ix] = (int)g;
                         if (vis) subVis[ix] = 1;
                     }
                 }
@@ -256,7 +260,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
         return (s2 < nsub && subMat[s2] >= 0) ? readMat((uint32_t)subMat[s2], mt) : -1;
     };
 
-    struct Sub { uint32_t first, count; int tex; Material mat; };
+    struct Sub { uint32_t first, count; int tex; Material mat; int group = -1; };
     std::vector<Sub> subs;
     if (sub && nsub && nsub < 4096 && sub + 16ull * nsub <= size) {
         uint64_t total = 0;
@@ -267,7 +271,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             if (!subVis[s]) continue;  // damage-state variant, hidden in the normal state
             Material mt;
             int tx = matFor(s, mt);
-            subs.push_back({first, cnt, tx, mt});
+            subs.push_back({first, cnt, tx, mt, subGroup[s]});
         }
         if (total != ntri) subs.clear();
         if (subs.empty() && total == ntri) subs.push_back({0, 0, -1, Material{}});
@@ -295,7 +299,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             if (v[0] >= nvtx || v[1] >= nvtx || v[2] >= nvtx) { bad++; continue; }
             out.idx.push_back(v[0]); out.idx.push_back(v[1]); out.idx.push_back(v[2]);
         }
-        out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex, s.mat});
+        out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex, s.mat, s.group});
     }
     out.idx32 = idx32;
     if (bad) err = "dropped_tris=" + std::to_string(bad);
