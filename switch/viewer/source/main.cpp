@@ -139,6 +139,10 @@ uniform float uAlphaRef;     // m_Param[0].w: discard if alpha <= ref
 uniform float uLightScale;
 uniform int uDebug;          // 1: colour by material handling
 uniform int uHasLm;          // multiMap/addMap bound (else lighting term = 1)
+uniform vec3 uFcs;           // m_FieldColorScale.xyz (stage table, exe 0x14018B166)
+uniform vec4 uFogColor;      // m_NearFogColor, a = fog strength
+uniform vec2 uFogNF;         // m_FogParameter.xy * 0.01 (near, far)
+uniform int uFogOn;
 uniform float uSasX;         // m_SasParameter.x = 0.4 + game seconds (exe 0x1402A3950)
 uniform vec4 uFls;           // FLS0 params p0..p3
 uniform float uFls4;         // FLS0 p4
@@ -250,8 +254,15 @@ void main() {
         return;
     }
     if (uSkinned != 0 && uUseTex > 0.5) { oColor = vec4(base, alpha); return; }
-    float d = length(vWorld - uEye) / max(length(uMax - uMin), 1e-3);
-    vec3 c = mix(base * l, vec3(0.55, 0.65, 0.80), clamp(d * 0.6, 0.0, 0.7));
+    // Stage PS tail (e.g. #57): c = colour * m_FieldColorScale; f = saturate((far - d) /
+    // (far - near)) from the VS (#156); fogged = mix(fogColour, c, f); out = mix(fogged, c, 1 - a).
+    vec3 c = base * l * uFcs;
+    if (uFogOn != 0) {
+        float d = length(vWorld - uEye);
+        float f = clamp((uFogNF.y - d) / max(uFogNF.y - uFogNF.x, 1e-4), 0.0, 1.0);
+        vec3 fogged = mix(uFogColor.rgb, c, f);
+        c = mix(fogged, c, 1.0 - uFogColor.a);
+    }
     oColor = vec4(c, alpha);
 }
 )";
@@ -288,6 +299,7 @@ struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float s
     float prm[8] = {};
     uint32_t aStart[8] = {};
     uint16_t aCount[8] = {};
+    bool noFog = false;          // LMB PS #129: colour * m_FieldColorScale only, no fog term
 };
 
 struct GpuMesh {
@@ -315,6 +327,9 @@ struct Scene {
     uint32_t texLoaded = 0, texFailed = 0;
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
+    // Stage post-effect record (postfx.txt from senran_postfx_extract.py)
+    bool hasFx = false;
+    float fcs[3] = {1, 1, 1}, fogColor[4] = {0, 0, 0, 0}, fogNear = 0, fogFar = 0;
     float bodyScale = 1.0f;  // plbodyscl.bin root scale for this character (logged only)
     struct BoneScl { float off[3], scl[3]; };
     std::unordered_map<uint32_t, BoneScl> boneScl;  // bone hash -> plbodyscl entry (body only)
@@ -339,6 +354,8 @@ struct Scene {
         matStats.clear();
         bodyScale = 1.0f;
         boneScl.clear();
+        hasFx = false;
+        fcs[0] = fcs[1] = fcs[2] = 1;
         anims.clear();
         stageAnims.clear();
         anim = -1;
@@ -704,6 +721,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                 }
                 // material flag -> exe blend state (table 0x140747220, docs/KNOWLEDGE_BASE.md)
                 gs.blendIdx = blendFlagFor(mt.shader);
+                gs.noFog = !memcmp(mt.shader, "LMB", 3);
             } else {
                 if (!memcmp(mt.shader, "MTA", 3)) {
                     gs.mode = 1;
@@ -908,6 +926,29 @@ static void loadBodyScale(const std::string& spec, Scene& sc) {
     }
 }
 
+// sdmc:/switch/senran-viewer/postfx.txt: "name fcs.xyz fog.rgba near far bloom.4 shadow.4"
+static void loadPostFx(const std::string& stage, Scene& sc) {
+    FILE* f = fopen((std::string(kDir) + "/postfx.txt").c_str(), "r");
+    if (!f) { logf("postfx: no postfx.txt"); return; }
+    char line[512];
+    while (fgets(line, sizeof line, f)) {
+        char name[64];
+        float v[10];
+        if (sscanf(line, "%63s %f %f %f %f %f %f %f %f %f", name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5],
+                   &v[6], &v[7], &v[8]) == 10 && stage == name) {
+            for (int k = 0; k < 3; k++) sc.fcs[k] = v[k];
+            for (int k = 0; k < 4; k++) sc.fogColor[k] = v[3 + k];
+            sc.fogNear = v[7] * 0.01f;  // VS #156: m_FogParameter.xy * 0.01
+            sc.fogFar = v[8] * 0.01f;
+            sc.hasFx = true;
+            logf("postfx %s: fcs %.2f %.2f %.2f fog %.2f %.2f %.2f a%.2f %.1f..%.1f", name, v[0], v[1], v[2],
+                 v[3], v[4], v[5], v[6], sc.fogNear, sc.fogFar);
+            break;
+        }
+    }
+    fclose(f);
+}
+
 // Pose all skinned meshes. The mesh with the most bones is the body; face/hair models have
 // their own skeleton rooted at the head: their root attaches to the body bone that is the
 // parent of the first bone they share with the body (by hash), or to that same head bone
@@ -1070,6 +1111,11 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     int n = 0;
     scanSceneTextures(paths, sc);
     sc.ninja = false;
+    for (auto& p : paths)
+        if (p.find("/Field/") != std::string::npos) {
+            std::string fn = p.substr(p.rfind('/') + 1);
+            loadPostFx(fn.substr(0, fn.find('.')), sc);
+        }
     for (auto& p : paths) if (p.find("/Costume/Ninja/") != std::string::npos) sc.ninja = true;
     auto applyVis = [&]() {
         for (auto& p : paths) if (p.rfind("vis:", 0) == 0) loadFaceVis(p.substr(4), sc);
@@ -1390,7 +1436,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.7.2 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.7.3 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1436,6 +1482,10 @@ int main(int argc, char** argv) {
     GLint uUvOfs = glGetUniformLocation(prog, "uUvOfs");
     GLint uSasX = glGetUniformLocation(prog, "uSasX");
     GLint uHasLm = glGetUniformLocation(prog, "uHasLm");
+    GLint uFcs = glGetUniformLocation(prog, "uFcs");
+    GLint uFogColor = glGetUniformLocation(prog, "uFogColor");
+    GLint uFogNF = glGetUniformLocation(prog, "uFogNF");
+    GLint uFogOn = glGetUniformLocation(prog, "uFogOn");
     GLint uFls = glGetUniformLocation(prog, "uFls");
     GLint uFls4 = glGetUniformLocation(prog, "uFls4");
     GLint uDebug = glGetUniformLocation(prog, "uDebug");
@@ -1526,6 +1576,10 @@ int main(int argc, char** argv) {
         glUniform3fv(uEye, 1, eye);
         glUniform1f(uWire, wire ? 1.0f : 0.0f);
         glUniform1i(uDebug, matDebug ? 1 : 0);
+        glUniform3fv(uFcs, 1, sc.fcs);
+        glUniform4fv(uFogColor, 1, sc.fogColor);
+        glUniform2f(uFogNF, sc.fogNear, sc.fogFar);
+        glUniform1i(uFogOn, sc.hasFx ? 1 : 0);
         glPolygonMode(GL_FRONT_AND_BACK, wire ? GL_LINE : GL_FILL);
         float now = (float)((armTicksToNs(armGetSystemTick()) / 1000000ull) % 100000000ull) / 1000.0f;
         glUniform1f(uTime, now);
@@ -1570,6 +1624,7 @@ int main(int argc, char** argv) {
                     if (s.cull && !wire) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
                     glUniform1i(uMode, tex ? s.mode : 0);
+                    glUniform1i(uFogOn, sc.hasFx && !s.noFog ? 1 : 0);
                     float uvo[2] = {0.0f, 0.0f};
                     if (s.animKind) {
                         float p[8];

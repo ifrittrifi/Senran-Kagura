@@ -113,3 +113,24 @@ Aturan: tidak ada nilai [A] yang boleh dibawa ke gameplay tanpa diganti [V]. Saa
 | Musuh | `Binary/Param/Enemy`, AI (`CBrainAI`), NaviMesh, spawn (`Placement`) |
 | Misi/menu/save | `Binary/Mission`, UI layout, teks, save (`CGameSaveCtrl`) |
 | Cheat | flag unlock di data save/kode (stage, karakter, kostum, aksesori, galeri, gauge ultimate) |
+
+## Stage post-effect record → Color cbuffer [V]
+
+Loader exe 0x14018B166 (record = 0x194 B, first at file 0x70B730, row order = Debug/PostEffect.csv):
+
+| record | target | note |
+|---|---|---|
+| +0x00 | 0x140749D4C… tone map | +0x04/+0x08 → 0x14074B544/548 |
+| +0x0C..0x14 i32 | 0x140749D40..48 | × 1/255 (0x1406A9078), colour correction RGB |
+| +0x18..0x20 i32 | 0x140749C80..88 | × 1/255, HSV |
+| +0x24..0x34 | 0x141108A88..98 | bloom thr, strength, width, exposure, chara rate |
+| +0x38..0x44 | Color+0x40 m_FieldShadowColor | RGBA |
+| +0x48..0x50 | 0x140D172E0 | shadow direction (not in cbuffer) |
+| +0x54..0x5C | Color+0x50 m_FieldColorScale.xyz | .w kept |
+| +0x60..0x6C | Color+0x70 m_NearFogColor | a = fog strength |
+| +0x70 near rate, +0x74 far | Color+0x90 m_FogParameter | (max(far,1)·near, far, 0, 0) |
+| +0x18C.. bytes | enable flags (FXAA, tonemap, cc, HSV, bloom, …) | |
+
+Stage PS tail (#93/#306/#234/#261/#123/#51): `x = c·FCS.xyz; f = saturate((0.01·far − |P−eye|)/(0.01·far − 0.01·near))` (VS #156 o10);
+`r = mix(fog.rgb, x, f); out = mix(r, x, 1 − fog.a)`. LMB #129: `out = c·FCS` (no fog). Shadow: `mix(shadow.rgb, 1, …)` with `min(1−v.z, shadow.a)`.
+Tool: analysis/scripts/senran_postfx_extract.py → postfx.txt (viewer 0.7.3 uses FCS + fog).
