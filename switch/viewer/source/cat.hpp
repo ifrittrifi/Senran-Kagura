@@ -31,6 +31,7 @@ struct MeshData {
     std::vector<SubMesh> subs;
     float bmin[3], bmax[3];
     uint32_t stride = 0, mask = 0, uvOff = 0;
+    bool idx32 = false;
     // skinning (vertex mask bit3): 4 x u8 weights + 4 x u8 bone indices per vertex
     std::vector<uint8_t> skin;  // 8 bytes per vertex
     struct Bone { uint32_t hash; float t[3]; int32_t parent; };
@@ -273,7 +274,12 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
     }
     if (subs.empty()) subs.push_back({0, ntri, -1, Material{}});
 
-    const uint8_t* i16 = h + ib;
+    // Index width: the buffer runs from +0x70 to the next table (+0x78). Models with more than
+    // 65536 vertices (mask bit 0x800, e.g. bg12 with 429k vertices) store 32-bit indices.
+    uint64_t ibEnd = rd64(h + 0x78);
+    bool idx32 = (mask & 0x800) || (ntri > 8 && ibEnd > ib && ibEnd <= size && ibEnd - ib >= 12ull * ntri);
+    if (idx32 && ib + 12ull * ntri > size) idx32 = false;
+    const uint8_t* ip = h + ib;
     out.idx.clear();
     out.idx.reserve(3ull * ntri);
     out.subs.clear();
@@ -281,13 +287,17 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
     for (auto& s : subs) {
         uint32_t startIdx = (uint32_t)out.idx.size();
         for (uint32_t t = s.first; t < s.first + s.count; t++) {
-            uint16_t a, b, c;
-            memcpy(&a, i16 + 6ull * t, 2); memcpy(&b, i16 + 6ull * t + 2, 2); memcpy(&c, i16 + 6ull * t + 4, 2);
-            if (a >= nvtx || b >= nvtx || c >= nvtx) { bad++; continue; }
-            out.idx.push_back(a); out.idx.push_back(b); out.idx.push_back(c);
+            uint32_t v[3];
+            for (int k = 0; k < 3; k++) {
+                if (idx32) memcpy(&v[k], ip + 12ull * t + 4 * k, 4);
+                else { uint16_t x; memcpy(&x, ip + 6ull * t + 2 * k, 2); v[k] = x; }
+            }
+            if (v[0] >= nvtx || v[1] >= nvtx || v[2] >= nvtx) { bad++; continue; }
+            out.idx.push_back(v[0]); out.idx.push_back(v[1]); out.idx.push_back(v[2]);
         }
         out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex, s.mat});
     }
+    out.idx32 = idx32;
     if (bad) err = "dropped_tris=" + std::to_string(bad);
     return !out.idx.empty();
 }

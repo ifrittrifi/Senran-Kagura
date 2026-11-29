@@ -102,7 +102,7 @@ layout(location = 2) in vec4 aW;
 layout(location = 3) in uvec4 aI;
 uniform mat4 uMvp;
 uniform int uSkinned;
-uniform mat4 uBones[160];
+layout(std430, binding = 0) readonly buffer Bones { mat4 uBones[]; };
 out vec3 vWorld;
 out vec2 vUv;
 void main() {
@@ -168,6 +168,10 @@ void main() {
         base = mix(deep, sky, clamp(0.15 + 0.55 * fres + 0.45 * ripple, 0.0, 1.0)) + spec * 0.9;
         alpha = 0.72 + 0.23 * fres;
         l = 1.0;
+    } else if (uUseTex > 0.5 && uMode == 3) {
+        vec4 t = texture(uTex, vUv);
+        oColor = vec4(t.rgb * t.a * 0.6, 1.0);
+        return;
     } else if (uUseTex > 0.5) {
         vec4 t = texture(uTex, vUv);
         if (t.a < 0.25) discard;
@@ -215,6 +219,7 @@ struct GpuMesh {
     std::vector<sk::MeshData::Bone> bones;
     std::vector<float> invBind, palette;  // 16 floats per bone
     bool skinned = false;
+    bool isBody = false;  // loaded from Model/Costume (the character's body)
 };
 
 struct Scene {
@@ -468,7 +473,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 20, (void*)12);
         glEnableVertexAttribArray(1);
-        if (!md.skin.empty() && !md.bones.empty() && md.bones.size() <= 160) {
+        if (!md.skin.empty() && !md.bones.empty() && md.bones.size() <= 1024) {
             glGenBuffers(1, &g.sbo);
             glBindBuffer(GL_ARRAY_BUFFER, g.sbo);
             glBufferData(GL_ARRAY_BUFFER, md.skin.size(), md.skin.data(), GL_STATIC_DRAW);
@@ -480,6 +485,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             g.invBind = md.invBind;
             g.palette.assign(16 * md.bones.size(), 0.0f);
             g.skinned = true;
+            g.isBody = path.find("/Costume/") != std::string::npos;
         }
         glGenBuffers(1, &g.ebo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ebo);
@@ -505,6 +511,11 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                     gs.tex2 = getTex(mi, mt.nslots > 3 ? mt.slots[3] : mt.slots[2]);
                     if (!gs.tex2) gs.tex2 = gs.tex;
                 }
+            } else if (!memcmp(mt.shader, "VFG", 3) || !memcmp(mt.shader, "LMB", 3) ||
+                       !memcmp(mt.shader, "LMP", 3)) {
+                // light shafts / fog volumes / lamp glow: additive, drawn after opaque geometry
+                gs.mode = 3;
+                gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
             } else {
                 if (!memcmp(mt.shader, "MTA", 3)) {
                     gs.mode = 1;
@@ -628,8 +639,13 @@ static void poseScene(Scene& sc) {
     float frame = an ? fmodf(sc.animTime * 60.0f, (float)an->frames + 1.0f) : 0.0f;
     int body = -1;
     for (size_t i = 0; i < sc.meshes.size(); i++)
-        if (sc.meshes[i].skinned && (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
+        if (sc.meshes[i].skinned && sc.meshes[i].isBody &&
+            (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
             body = (int)i;
+    if (body < 0)
+        for (size_t i = 0; i < sc.meshes.size(); i++)
+            if (sc.meshes[i].skinned && (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
+                body = (int)i;
     if (body < 0) return;
     auto evalChain = [&](GpuMesh& m, const float* rootParent, std::vector<float>& G) {
         size_t nb = m.bones.size();
@@ -670,10 +686,19 @@ static void poseScene(Scene& sc) {
     for (size_t mi = 0; mi < sc.meshes.size(); mi++) {
         GpuMesh& m = sc.meshes[mi];
         if (!m.skinned || (int)mi == body) continue;
+        // Root attaches to the body bone that is most often the parent of the bones this model
+        // shares with the body (face: eyes/jaw -> head).
         int attach = -1;
-        for (auto& bn : m.bones) {
-            auto it = bodyIdx.find(bn.hash);
-            if (it != bodyIdx.end()) { attach = B.bones[it->second].parent; break; }
+        {
+            std::unordered_map<int, int> votes;
+            for (auto& bn : m.bones) {
+                if (!bn.hash) continue;
+                auto it = bodyIdx.find(bn.hash);
+                if (it != bodyIdx.end() && B.bones[it->second].parent >= 0) votes[B.bones[it->second].parent]++;
+            }
+            int bestVotes = 0;
+            for (auto& v : votes)
+                if (v.second > bestVotes) { bestVotes = v.second; attach = v.first; }
         }
         if (attach < 0) attach = head;
         if (attach < 0) attach = headFallback();
@@ -947,7 +972,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.5 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.7 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -976,7 +1001,9 @@ int main(int argc, char** argv) {
           uUseTex = glGetUniformLocation(prog, "uUseTex"),
           uMode = glGetUniformLocation(prog, "uMode"), uTime = glGetUniformLocation(prog, "uTime"),
           uScroll = glGetUniformLocation(prog, "uScroll"), uTile = glGetUniformLocation(prog, "uTile"),
-          uSkinned = glGetUniformLocation(prog, "uSkinned"), uBones = glGetUniformLocation(prog, "uBones");
+          uSkinned = glGetUniformLocation(prog, "uSkinned");
+    GLuint boneSsbo = 0;
+    glGenBuffers(1, &boneSsbo);
     glUseProgram(prog);
     glUniform1i(glGetUniformLocation(prog, "uTex"), 0);
     glUniform1i(glGetUniformLocation(prog, "uTex2"), 1);
@@ -1065,12 +1092,19 @@ int main(int argc, char** argv) {
             for (auto& m : sc.meshes) {
                 glBindVertexArray(m.vao);
                 glUniform1i(uSkinned, m.skinned ? 1 : 0);
-                if (m.skinned)
-                    glUniformMatrix4fv(uBones, (GLsizei)m.bones.size(), GL_FALSE, m.palette.data());
+                if (m.skinned) {
+                    glBindBuffer(GL_SHADER_STORAGE_BUFFER, boneSsbo);
+                    glBufferData(GL_SHADER_STORAGE_BUFFER, m.palette.size() * 4, m.palette.data(), GL_STREAM_DRAW);
+                    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, boneSsbo);
+                }
                 for (auto& s : m.subs) {
                     bool tex = useTex && s.tex && !wire;
                     bool blended = tex && s.mode != 0;
                     if (blended != (pass == 1)) continue;
+                    if (pass == 1) {
+                        if (s.mode == 3) glBlendFunc(GL_ONE, GL_ONE);
+                        else glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                    }
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
                     glUniform1i(uMode, tex ? s.mode : 0);
                     if (s.mode == 2) {

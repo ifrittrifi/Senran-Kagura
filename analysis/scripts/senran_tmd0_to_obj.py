@@ -3,7 +3,8 @@
 
 tmd0 header fields used (verified on Playable hair hr00 and Field bg00 block 4):
   +0x68 u64  submesh table offset (16-byte records: tri_count, ?, first_tri, 0)
-  +0x70 u64  index buffer offset (uint16 triangle list)
+  +0x70 u64  index buffer offset (uint16 triangle list; uint32 when mask bit 0x800,
+             i.e. more than 65536 vertices)
   +0x90 u64  vertex buffer offset (runs to end of tmd0)
   +0xC8 u32  submesh count
   +0xCC u32  triangle count
@@ -40,9 +41,13 @@ def convert(path: Path) -> str:
     stride, rem = divmod(len(d) - vb, n_vtx)
     if rem or stride < 12:
         return f"stride_unknown vb=0x{vb:X} vtx={n_vtx} rem={rem}"
-    if ib + n_tri * 6 > len(d):
+    mask = struct.unpack_from("<H", d, 6)[0]
+    ib_end = struct.unpack_from("<Q", d, 0x78)[0]
+    idx32 = bool(mask & 0x800) or (n_tri > 8 and ib < ib_end <= len(d) and ib_end - ib >= 12 * n_tri)
+    width = 4 if idx32 else 2
+    if ib + n_tri * 3 * width > len(d):
         return "index_out_of_file"
-    idx = struct.unpack_from(f"<{n_tri * 3}H", d, ib)
+    idx = struct.unpack_from(f"<{n_tri * 3}{'I' if idx32 else 'H'}", d, ib)
     if max(idx) >= n_vtx:
         return f"index_out_of_range max={max(idx)} vtx={n_vtx}"
     uv_off = UV_OFFSET.get(stride, stride - 4)
