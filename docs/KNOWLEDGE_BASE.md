@@ -173,7 +173,7 @@ Init 0x1402A1B31: ColorScale 1; HighLightDirection (−0.2267, 0.3752, 0.9267, 1
 
 ## Post-process (shader) [V sebagian]
 
-Shader: #398 tone (m_ToneParam: `x·= y/(x+0.001)`, Reinhard dgn white² = z+1e-7, lalu kontras `0.5 + w·(c − 0.5)` sat), #403/#419 koreksi HSV (m_Correct), #435 LUT 256×16 (RGBTable16x1, blend LutTex→LutBlend oleh cb0.x), #408 komposit glare 6 buffer (bobot 64,32,16,8,4 × cb.y, × 1/127), #400/#413 downsample, #428–437 blur, #389/#392/#393/#397 DOF, #438 filter radial, #404/#425 luminance. Struktur tone di 0x14074B528 (+0x10/+0x14 nilai adaptasi, +0x18 BaseLuma, +0x1C Brightness, +0x20 Contrast). [?] urutan pass & isi cbuffer per pass (0x14028CC00.., 0x1402D1650..).
+Shader: #398 tone (lihat rumus pasti di bagian urutan pass), #403/#419 koreksi HSV (m_Correct), #435 LUT 256×16 (RGBTable16x1, blend LutTex→LutBlend oleh cb0.x), #408 komposit glare 6 buffer (bobot 64,32,16,8,4 × cb.y, × 1/127), #400/#413 downsample, #428–437 blur, #389/#392/#393/#397 DOF, #438 filter radial, #404/#425 luminance. Struktur tone di 0x14074B528 (+0x10/+0x14 nilai adaptasi, +0x18 BaseLuma, +0x1C Brightness, +0x20 Contrast). [?] urutan pass & isi cbuffer per pass (0x14028CC00.., 0x1402D1650..).
 
 ## cosinfo.bin [V struktur, ? arti sebagian]
 
@@ -197,7 +197,7 @@ Rekaman → tabel karakter 0x140BEA690 + id·0x1F70:
 Shader sistem didaftarkan per tag 4 huruf (0x1402B0ED4..): TONE #398, HSCR #403, HILM #404, CLCR (koreksi warna), BRT0 (bright pass), SBB0 #408 (komposit glare), GLD0 #386, BLH0 #400 / BLV0 (blur H/V), FXAA #410, CP00 #414 (copy), DOF0/DOF1/DOFH/DOFN #389.., LNDP, VLBL.
 Flag ON/OFF rekaman stage: +0x18C → 0x140D1730C (FXAA), +0x18D → 0x140D172DC (tone map), +0x18E → 0x140D17294 (koreksi warna), +0x18F → 0x140D17324 (HSV), +0x190 → 0x140D172D0 (bloom), +0x191 → 0x140D171CC (filter), +0x192 → 0x140D172C8 (DOF).
 Urutan di fungsi utama (0x14028DDA7..): luminance 0x1402C3BD0 ×5 → 0x1402D1780 → TONE (bila 172DC) → bloom (bila 172D0: 0x1402D3720, 0x1402D38D0, 0x1402D3C40 ×2) → DOF (bila 172C8, objek 0x141107160) → koreksi warna CLCR 0x1402D10D0 (bila 17294) → HSV 0x1402D21C0 (bila 17324) → FXAA 0x1402D2400 (bila 1730C) → 0x1402C2510 → filter 0x1402D1310 (bila 171CC).
-TONE (0x1402CD377): struct 0x14074B538 {+0 target lum, +4 lum adaptasi, +8 BaseLuma, +0xC Brightness, +0x10 Contrast}; adaptasi per frame `a += (t − a)·0.01` (0x14028E10A); m_ToneParam = (a, clamp(1 − Brightness, 0, 1), BaseLuma, Contrast). Shader: `c·= y/(x+0.001)`, `c = c(1 + c/(z+1e-7))/(1+c)`, `out = sat(0.5 + w(c − 0.5))`.
+TONE (0x1402CD377): struct 0x14074B538 {+0 target lum, +4 lum adaptasi, +8 BaseLuma, +0xC Brightness, +0x10 Contrast}; adaptasi per frame `a += (t − a)·0.01` (0x14028E10A); m_ToneParam = (a, clamp(1 − Brightness, 0, 1), BaseLuma, Contrast). Shader: `c·= y/(x+0.001)`, `t = c(1 + c/(z+1e-7))`, `c = t/(1+t)`, `out = sat(0.5 + w(c − 0.5))` (dicek: render GPU hasil terjemahan = hitungan tangan, mis. (0.6,0.3,0.9,1) → 0.7837/0.4808/0.9173/0.8701).
 - CLCR (#419, 0x1402D1151): m_Correct = (R, G, B, 1) dari struct 0x140749D38 (+8 R, +0xC G, +0x10 B = kolom CSV ×1/255, +0x14 = 1); `out = tex.rgb · cb.rgb · cb.w`.
 - HSCR (#403, 0x1402D224E): m_Correct = (H, S, V, 1) dari 0x140749C78 (+8/+0xC/+0x10 = kolom ×1/255); hue += x (wrap), saturasi ·= w·y, value ·= w·z.
 - Bloom (objek 0x141107A40): tiap pass memakai tabel vec4 di objek +0x1048 + 4·i (0x1402D3720 bright/downsample, 0x1402D38D0 GLD0, 0x1402D3C40 blur ×2); tabel diisi 0x1402D3140/0x1402D3290 dari parameter bloom 0x141108A88.. [?] rumus bobot.

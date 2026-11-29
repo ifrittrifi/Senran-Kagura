@@ -9,6 +9,7 @@ Exact translation of the game's own shader bytecode (no hand-written approximati
    same layout as D3D), read through intBitsToFloat;
  - textures + samplers become combined `sampler*` uniforms named t<T>_s<S>;
  - VS outputs / PS inputs are linked by semantic (SEMANTIC<index>), compacted to .x...;
+ - VS inputs are named a_<SEMANTIC><index> (the viewer binds attribute locations by name);
  - SV_Position (VS o) -> gl_Position with D3D depth [0,1] mapped to GL [-1,1];
    ddy is negated (GL window y points up, D3D down).
 Writes <name>.glsl plus <name>.json (inputs, outputs, cbuffers, textures, samplers).
@@ -470,8 +471,11 @@ class Translator:
                "ivec2 isel(bvec2 c, ivec2 a, ivec2 b) { return ivec2(c.x ? a.x : b.x, c.y ? a.y : b.y); }",
                "ivec3 isel(bvec3 c, ivec3 a, ivec3 b) { return ivec3(isel(c.xy, a.xy, b.xy), c.z ? a.z : b.z); }",
                "ivec4 isel(bvec4 c, ivec4 a, ivec4 b) { return ivec4(isel(c.xyz, a.xyz, b.xyz), c.w ? a.w : b.w); }"]
+        rdef_size = {c["slot"]: c["size"] for c in self.cbs.values() if c["slot"] is not None}
         for slot, size in sorted(self.cbdecl.items()):
-            out.append("layout(std140, binding = %d) uniform CB%d { ivec4 cb%d[%d]; };" % (slot, slot, slot, max(size, 1)))
+            # full RDEF size so the same block matches in VS and PS (GL requires identical blocks)
+            regs = max(size, (rdef_size.get(slot, 0) + 15) // 16, 1)
+            out.append("layout(std140, binding = %d) uniform CB%d { ivec4 cb%d[%d]; };" % (slot, slot, slot, regs))
         if self.icb is not None:
             vals = self.icb
             n = len(vals) // 4
@@ -487,7 +491,7 @@ class Translator:
                 if e["sv"]:
                     continue
                 ty = "ivec4" if e["ctype"] in (1, 2) else "vec4"
-                out.append("layout(location = %d) in %s a_%s%d;" % (e["reg"], ty, e["semantic"], e["index"]))
+                out.append("in %s a_%s%d;" % (ty, e["semantic"], e["index"]))
             for e in self.osgn:
                 if e["sv"] == 1:
                     continue

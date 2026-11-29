@@ -36,6 +36,8 @@ struct MeshData {
     std::vector<float> uv;      // uv0 per vertex
     std::vector<float> uv12;    // uv1 (lightmap / mask), uv2 (second layer) per vertex: 4 floats
     std::vector<uint8_t> col;   // vertex colour RGBA8
+    // u8x3 biased (b - 128) / 127: normal (mask 0x10), tangent + binormal (mask 0x8) [V]
+    std::vector<float> nrm, tan, bin;
     bool hasUv1 = false, hasUv2 = false;
     std::vector<uint32_t> idx;  // triangle list
     std::vector<SubMesh> subs;
@@ -156,6 +158,18 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
             out.pos[3ull * i + k] = x;
             if (x < out.bmin[k]) out.bmin[k] = x;
             if (x > out.bmax[k]) out.bmax[k] = x;
+        }
+        {
+            uint32_t no = 12 + ((mask & 0x400) ? 8 : 0);
+            auto dec = [&](uint32_t o, std::vector<float>& dst) {
+                if (o + 3 > stride) return;
+                if (dst.empty()) dst.assign(3ull * nvtx, 0.0f);
+                for (int k = 0; k < 3; k++) dst[3ull * i + k] = ((int)v[o + k] - 128) / 127.0f;
+            };
+            if (mask & 0x10) {
+                dec(no, out.nrm);
+                if (mask & 0x8) { dec(no + 4, out.tan); dec(no + 8, out.bin); }
+            }
         }
         if (hasUv) {
             int16_t uv[2];

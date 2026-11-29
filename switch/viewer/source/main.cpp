@@ -31,6 +31,7 @@
 #include "tex.hpp"
 #include "anim.hpp"
 #include "font.h"
+#include "gameshader.hpp"
 
 #ifndef GL_COMPRESSED_RGBA_S3TC_DXT1_EXT
 #define GL_COMPRESSED_RGBA_S3TC_DXT1_EXT 0x83F1
@@ -47,6 +48,7 @@ static const char* kStateNames[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRK
 static const float kLightScale = 1.0f;      // baked lightmaps are stored dark (game applies exposure later)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
+static gs::Lib g_gs;  // translated game shaders (sdmc:/switch/senran-viewer/glsl)
 
 static void logf(const char* fmt, ...) {
     if (!g_log) return;
@@ -300,6 +302,14 @@ struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float s
     uint32_t aStart[8] = {};
     uint16_t aCount[8] = {};
     int tableFlag = 0;           // shader-table flag of the material tag (blend state in the _a pass)
+    // game shader path (gameshader.hpp): normalised tag, texture per material slot (register tj),
+    // m_Param floats (params 0..15, curves per param), program for (tag, runtime vertex mask)
+    char gtag[5] = {};
+    GLuint slotTex[8] = {};
+    float gprm[16] = {};
+    uint32_t gaS[16] = {};
+    uint16_t gaC[16] = {};
+    GLuint gprog = 0;
     bool noFog = false;          // LMB PS #129: colour * m_FieldColorScale only, no fog term
 };
 
@@ -312,6 +322,8 @@ struct GpuMesh {
     std::vector<float> invBind, palette;  // 16 floats per bone
     bool skinned = false;
     bool isBody = false;  // loaded from Model/Costume (the character's body)
+    GLuint gvao = 0, nbo = 0, tbo = 0, bbo = 0;  // game shader vertex layout (fixed locations)
+    uint32_t rmask = 0;                          // runtime vertex mask (exe 0x1402BAAB0)
     int fieldPass = 0;    // Field model pass from its name (exe 0x14015E3C6): "_o" 1, "_a" 2, else 0
     bool field = false;   // mesh from a Field CAT (posed by poseStage, never attached to a body)
     int stageAnim = -1;   // Field CATs: index into Scene::stageAnims (node animation, e.g. bg16 lava)
@@ -333,6 +345,10 @@ struct Scene {
     // Stage post-effect record (postfx.txt from senran_postfx_extract.py)
     bool hasFx = false;
     float fcs[3] = {1, 1, 1}, fogColor[4] = {0, 0, 0, 0}, fogNear = 0, fogFar = 0;
+    // exe defaults (0x1402A1B31 / 0x1400B8E50) until a postfx.txt record is read
+    float shadowCol[4] = {0.15f, 0.25f, 0.35f, 1.0f}, shadowDir[3] = {0, -1, 0}, rim[4] = {0, 0, 0, 0};
+    float charaLight[2] = {6.0831857f, 0.62831855f};  // radians
+    float fogRaw[2] = {4000.0f, 100000.0f};            // m_FogParameter.xy as in the cbuffer
     float bodyScale = 1.0f;  // plbodyscl.bin root scale for this character (logged only)
     struct BoneScl { float off[3], scl[3]; };
     std::unordered_map<uint32_t, BoneScl> boneScl;  // bone hash -> plbodyscl entry (body only)
@@ -359,6 +375,10 @@ struct Scene {
         boneScl.clear();
         hasFx = false;
         fcs[0] = fcs[1] = fcs[2] = 1;
+        shadowCol[0] = 0.15f; shadowCol[1] = 0.25f; shadowCol[2] = 0.35f; shadowCol[3] = 1.0f;
+        shadowDir[0] = 0; shadowDir[1] = -1; shadowDir[2] = 0;
+        rim[0] = rim[1] = rim[2] = rim[3] = 0;
+        charaLight[0] = 6.0831857f; charaLight[1] = 0.62831855f;
         anims.clear();
         stageAnims.clear();
         anim = -1;
@@ -692,6 +712,46 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, md.idx.size() * 4, md.idx.data(), GL_STATIC_DRAW);
         glBindVertexArray(0);
         g.count = (GLsizei)md.idx.size();
+        // Game shader vertex layout: fixed attribute locations (gameshader.hpp, exe input layout
+        // table 0x140747400). Missing attributes read the GL default (0,0,0,1) like D3D.
+        g.rmask = gs::runtimeMask(md.mask, !md.skin.empty() && !md.bones.empty());
+        if (g_gs.ok) {
+            glGenVertexArrays(1, &g.gvao);
+            glBindVertexArray(g.gvao);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ebo);
+            glBindBuffer(GL_ARRAY_BUFFER, g.vbo);
+            glVertexAttribPointer(gs::A_POS, 3, GL_FLOAT, GL_FALSE, 20, nullptr);
+            glEnableVertexAttribArray(gs::A_POS);
+            glVertexAttribPointer(gs::A_TEX0, 2, GL_FLOAT, GL_FALSE, 20, (void*)12);
+            glEnableVertexAttribArray(gs::A_TEX0);
+            glBindBuffer(GL_ARRAY_BUFFER, g.vbo2);
+            glVertexAttribPointer(gs::A_TEX1, 2, GL_FLOAT, GL_FALSE, 16, nullptr);
+            glEnableVertexAttribArray(gs::A_TEX1);
+            glVertexAttribPointer(gs::A_TEX2, 2, GL_FLOAT, GL_FALSE, 16, (void*)8);
+            glEnableVertexAttribArray(gs::A_TEX2);
+            glBindBuffer(GL_ARRAY_BUFFER, g.cbo);
+            glVertexAttribPointer(gs::A_COL0, 4, GL_UNSIGNED_BYTE, GL_TRUE, 4, nullptr);  // R32G32B32A32F = u8/255
+            glEnableVertexAttribArray(gs::A_COL0);
+            if (g.sbo) {
+                glBindBuffer(GL_ARRAY_BUFFER, g.sbo);
+                glVertexAttribPointer(gs::A_WGT, 4, GL_UNSIGNED_BYTE, GL_TRUE, 8, nullptr);
+                glEnableVertexAttribArray(gs::A_WGT);
+                glVertexAttribIPointer(gs::A_IDX, 4, GL_UNSIGNED_BYTE, 8, (void*)4);
+                glEnableVertexAttribArray(gs::A_IDX);
+            }
+            auto vec3buf = [&](const std::vector<float>& v, GLuint& b, int loc) {
+                if (v.empty()) return;
+                glGenBuffers(1, &b);
+                glBindBuffer(GL_ARRAY_BUFFER, b);
+                glBufferData(GL_ARRAY_BUFFER, v.size() * 4, v.data(), GL_STATIC_DRAW);
+                glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 12, nullptr);
+                glEnableVertexAttribArray(loc);
+            };
+            vec3buf(md.nrm, g.nbo, gs::A_NRM);
+            vec3buf(md.tan, g.tbo, gs::A_TAN);
+            vec3buf(md.bin, g.bbo, gs::A_BIN);
+            glBindVertexArray(0);
+        }
         g.ngroups = md.ngroups;
         g.groupTags = md.groupTags;
         g.matKeys = md.matKeys;
@@ -810,6 +870,22 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             // stage geometry: thin walls otherwise show their inner faces / z-fight. Grass and
             // leaves (BGG*) and skinned characters stay double-sided.
             gs.tableFlag = blendFlagFor(mt.shader);
+            if (g_gs.ok) {
+                gs::normTag(mt.shader, gs.gtag);
+                for (int k = 0; k < mt.nslots && k < 8; k++) gs.slotTex[k] = md.uvOff ? getTex(mi, mt.slots[k]) : 0;
+                for (int k = 0; k < 16; k++) {
+                    gs.gprm[k] = k < mt.nparams ? mt.params[k] : 0.0f;
+                    gs.gaS[k] = mt.animStart[k];
+                    gs.gaC[k] = mt.animCount[k];
+                }
+                const gs::Entry* e = g_gs.find(gs.gtag, g.rmask);
+                if (e) {
+                    gs.gprog = g_gs.program(e->vs, e->ps);
+                    if (!gs.gprog) logf("    game shader %s %X (%d/%d) failed: %s", gs.gtag, g.rmask, e->vs, e->ps, g_gs.lastErr.c_str());
+                } else {
+                    logf("    game shader %s %X: no table entry", gs.gtag, g.rmask);
+                }
+            }
             gs.cull = (gs.mode == 0 || gs.mode == 4 || gs.mode == 5) && md.bones.empty() && memcmp(mt.shader, "BGG", 3) != 0;
             texd += gs.tex != 0;
             logf("    sub %s slots=%d tex=%d mode=%d params=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f", mt.shader[0] ? mt.shader : "----",
@@ -955,6 +1031,16 @@ static void loadPostFx(const std::string& stage, Scene& sc) {
             for (int k = 0; k < 4; k++) sc.fogColor[k] = v[3 + k];
             sc.fogNear = v[7] * 0.01f;  // VS #156: m_FogParameter.xy * 0.01
             sc.fogFar = v[8] * 0.01f;
+            sc.fogRaw[0] = v[7]; sc.fogRaw[1] = v[8];
+            float e[17];
+            if (sscanf(line, "%*s %*f %*f %*f %*f %*f %*f %*f %*f %*f %*f %*f %*f %*f %f %f %f %f %f %f %f %f %f %f %f %f %f",
+                       &e[0], &e[1], &e[2], &e[3], &e[4], &e[5], &e[6], &e[7], &e[8], &e[9], &e[10], &e[11], &e[12]) == 13) {
+                for (int k = 0; k < 4; k++) sc.shadowCol[k] = e[k];
+                for (int k = 0; k < 3; k++) sc.shadowDir[k] = e[4 + k];
+                for (int k = 0; k < 4; k++) sc.rim[k] = e[7 + k];
+                sc.charaLight[0] = e[11] * 0.017453292f;
+                sc.charaLight[1] = e[12] * 0.017453292f;
+            }
             sc.hasFx = true;
             logf("postfx %s: fcs %.2f %.2f %.2f fog %.2f %.2f %.2f a%.2f %.1f..%.1f", name, v[0], v[1], v[2],
                  v[3], v[4], v[5], v[6], sc.fogNear, sc.fogFar);
@@ -1454,7 +1540,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.7.3 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.8.0 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1464,6 +1550,8 @@ int main(int argc, char** argv) {
     if (!initEgl(win)) { logf("EGL init failed"); if (g_log) fclose(g_log); return 1; }
     gladLoadGL();
     logf("GL %s | %s", glGetString(GL_VERSION), glGetString(GL_RENDERER));
+    if (g_gs.load(std::string(kDir) + "/glsl")) logf("game shaders: %zu table entries", g_gs.table.size());
+    else logf("game shaders: no glsl/shader_table.txt (built-in shading)");
     AppletType at = appletGetAppletType();
     bool fullMem = at == AppletType_Application || at == AppletType_SystemApplication;
     if (fullMem) { kMaxTexDim = 8192; kTexBudget = 2048ull << 20; }  // no reduction
@@ -1604,6 +1692,66 @@ int main(int argc, char** argv) {
         // m_SasParameter.x: starts at 0.4, += frame delta * game speed / 60 each frame (exe
         // 0x1402A3950, constants 0x1406AC0D0 / 0x1406A90C0) = 0.4 + elapsed game seconds.
         glUniform1f(uSasX, 0.4f + fmodf(now, 3600.0f));
+        if (g_gs.ok) {
+            // Constants (b0): D3D-style projection (z in [0,1]; the translated VS maps it to GL)
+            Mat4 view = lookDir(eye, yaw, pitch);
+            Mat4 pd = perspective(1.0f, 1280.0f / 720.0f, extent * 0.0005f, extent * 4.0f);
+            float zn = extent * 0.0005f, zf = extent * 4.0f;
+            pd.m[10] = zf / (zn - zf);
+            pd.m[14] = zn * zf / (zn - zf);
+            Mat4 vp = mul(pd, view);
+            float cst[60] = {};
+            gs::rows(vp.m, cst);
+            gs::rows(view.m, cst + 16);
+            gs::rows(pd.m, cst + 32);
+            const float fw[3] = {cosf(pitch) * sinf(yaw), sinf(pitch), -cosf(pitch) * cosf(yaw)};
+            cst[48] = eye[0]; cst[49] = eye[1]; cst[50] = eye[2]; cst[51] = 1.0f;
+            cst[52] = fw[0]; cst[53] = fw[1]; cst[54] = fw[2];
+            g_gs.upload(0, cst, sizeof cst);
+            // Chara light (exe 0x1400B8E70): d = horizontal view direction, axis = cross(d, up),
+            // M = RotationNormal(axis, X) * RotY(Y) (row vectors), dir = normalize(d * M).
+            float d[3] = {fw[0], 0.0f, fw[2]};
+            float ax[3] = {-d[2], 0.0f, d[0]};
+            float al = sqrtf(ax[0] * ax[0] + ax[2] * ax[2]);
+            float ldir[3] = {1, -1, -1};
+            if (al > 1e-6f) {
+                ax[0] /= al; ax[2] /= al;
+                float a = sc.charaLight[0], c = cosf(a), sn = sinf(a), t = 1 - c;
+                float x = ax[0], y = ax[1], z = ax[2];
+                float R[3][3] = {{c + t * x * x, t * x * y + sn * z, t * x * z - sn * y},
+                                 {t * x * y - sn * z, c + t * y * y, t * y * z + sn * x},
+                                 {t * x * z + sn * y, t * y * z - sn * x, c + t * z * z}};
+                float b = sc.charaLight[1], cb = cosf(b), sb = sinf(b);
+                float M[3][3];
+                for (int r = 0; r < 3; r++) {  // row * RotY: (x c + z s, y, -x s + z c)
+                    M[r][0] = R[r][0] * cb + R[r][2] * sb;
+                    M[r][1] = R[r][1];
+                    M[r][2] = -R[r][0] * sb + R[r][2] * cb;
+                }
+                for (int k = 0; k < 3; k++) ldir[k] = d[0] * M[0][k] + d[1] * M[1][k] + d[2] * M[2][k];
+                float ll = sqrtf(ldir[0] * ldir[0] + ldir[1] * ldir[1] + ldir[2] * ldir[2]);
+                if (ll > 0) for (float& v : ldir) v /= ll;
+            }
+            // Color (b5), see docs/KNOWLEDGE_BASE.md "Color cbuffer CPU"
+            float col[52] = {};
+            for (int k = 0; k < 4; k++) col[k] = 1.0f;                       // m_ColorScale
+            col[4] = ldir[0]; col[5] = ldir[1]; col[6] = ldir[2]; col[7] = 1;  // m_LightDirection
+            col[8] = ldir[0]; col[9] = ldir[1]; col[10] = ldir[2]; col[11] = 1;  // m_HighLightDirection
+            for (int k = 0; k < 4; k++) col[12 + k] = 1.0f;                  // m_HighLightColor = ColorScale
+            for (int k = 0; k < 4; k++) col[16 + k] = sc.shadowCol[k];       // m_FieldShadowColor
+            col[20] = sc.fcs[0]; col[21] = sc.fcs[1]; col[22] = sc.fcs[2]; col[23] = 1;  // m_FieldColorScale
+            for (int k = 0; k < 4; k++) col[28 + k] = col[32 + k] = sc.fogColor[k];  // Near/FarFogColor
+            if (!sc.hasFx) col[31] = col[35] = 0.0f;                         // no record: fog off (viewer)
+            col[36] = sc.fogRaw[0]; col[37] = sc.fogRaw[1];                   // m_FogParameter
+            col[40] = 0.4f + fmodf(now, 3600.0f); col[41] = 0.3f; col[42] = 0.3f; col[43] = 2.5f;  // m_SasParameter
+            for (int k = 0; k < 4; k++) col[48 + k] = sc.rim[k];              // m_RimParam
+            g_gs.upload(5, col, sizeof col);
+            // Shadow (b2): shadows off (m_ExShadowParam = 0), m_ShadowDir from the stage table
+            float sh[148] = {};
+            sh[112] = sc.shadowDir[0]; sh[113] = sc.shadowDir[1]; sh[114] = sc.shadowDir[2];
+            g_gs.upload(2, sh, sizeof sh);
+            g_gs.bindAll();
+        }
         for (int pass = 0; pass < 2; pass++) {  // opaque, then blended
             if (pass == 1) {
                 glEnable(GL_BLEND);
@@ -1611,6 +1759,7 @@ int main(int argc, char** argv) {
                 glDepthMask(GL_FALSE);
             }
             for (auto& m : sc.meshes) {
+                bool gBonesUp = false;
                 glBindVertexArray(m.vao);
                 glUniform1i(uSkinned, m.skinned ? 1 : 0);
                 if (m.skinned) {
@@ -1634,7 +1783,10 @@ int main(int argc, char** argv) {
                     if (s.sizeBits && !(s.sizeBits & bs)) continue;  // other body-size variant
                     if (s.stateBits && !(s.stateBits & (1u << cs))) continue;  // other clothing state
                     bool tex = useTex && s.tex && !wire;
-                    bool blended = m.field ? m.fieldPass == 2 : tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
+                    bool game = s.gprog && useTex && !wire && !matDebug && m.gvao;
+                    bool blended = m.field ? m.fieldPass == 2
+                                 : game ? s.tableFlag != 0 && s.tableFlag != 8
+                                 : tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
                     if (blended != (pass == 1)) continue;
                     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                     if (pass == 1) {
@@ -1644,6 +1796,46 @@ int main(int argc, char** argv) {
                         } else {
                             applyBlend(s.mode == 3 ? s.blendIdx : 0);
                         }
+                    }
+                    if (game) {
+                        // Game shader: CTmd2Shader slot 6 (0x14002A990) = cull back, front CCW.
+                        glEnable(GL_CULL_FACE);
+                        glCullFace(GL_BACK);
+                        glFrontFace(GL_CCW);
+                        if (!gBonesUp && m.skinned) {
+                            std::vector<float> rowsBuf(16 * std::min<size_t>(m.bones.size(), 255));
+                            for (size_t b = 0; b * 16 < rowsBuf.size(); b++) gs::rows(&m.palette[16 * b], &rowsBuf[16 * b]);
+                            g_gs.upload(1, rowsBuf.data(), rowsBuf.size() * 4);
+                        }
+                        gBonesUp = true;
+                        // Param cbuffer: m_ModelMatrix (identity: positions are already in model
+                        // space / skinned), m_Param = material params (curves evaluated, exe
+                        // evaluator 0x1402C0110 at 60 fps), m_AlphaParam.
+                        float prm[52] = {};
+                        prm[0] = prm[5] = prm[10] = prm[15] = 1.0f;
+                        for (int k = 0; k < 16; k++)
+                            prm[16 + k] = s.gaC[k] ? sampleKeys(m.matKeys, s.gaS[k], s.gaC[k], now * 60.0f) : s.gprm[k];
+                        g_gs.upload(4, prm, sizeof prm);
+                        glUseProgram(s.gprog);
+                        auto sl = g_gs.screenLoc.find(s.gprog);
+                        if (sl != g_gs.screenLoc.end() && sl->second >= 0) glUniform2f(sl->second, 1280.0f, 720.0f);
+                        for (int k = 0; k < 8; k++) {
+                            glActiveTexture(GL_TEXTURE0 + k);
+                            glBindTexture(GL_TEXTURE_2D, s.slotTex[k] ? s.slotTex[k] : g_gs.white);
+                            glBindSampler(k, g_gs.sampler);
+                        }
+                        for (int k : {14, 15}) {
+                            glActiveTexture(GL_TEXTURE0 + k);
+                            glBindTexture(GL_TEXTURE_2D, g_gs.white);
+                            glBindSampler(k, g_gs.sampler);
+                        }
+                        glActiveTexture(GL_TEXTURE0);
+                        glBindVertexArray(m.gvao);
+                        glDrawElements(GL_TRIANGLES, s.count, GL_UNSIGNED_INT, (void*)(uintptr_t)(s.first * 4u));
+                        glBindVertexArray(m.vao);
+                        glUseProgram(prog);
+                        for (int k = 0; k < 16; k++) glBindSampler(k, 0);
+                        continue;
                     }
                     if (s.cull && !wire) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);

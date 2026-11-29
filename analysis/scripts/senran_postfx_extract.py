@@ -18,7 +18,8 @@ file offset 0x70B730, same row order as GameData/Debug/PostEffect.csv). The load
 
 Writes postfx.txt for the Switch viewer (copy to sdmc:/switch/senran-viewer/):
   name fcs_x fcs_y fcs_z fog_r fog_g fog_b fog_a fog_near fog_far bloom_thr bloom_str
-       bloom_width bloom_exp shadow_r shadow_g shadow_b shadow_a
+       bloom_width bloom_exp shadow_r shadow_g shadow_b shadow_a shadowdir_x y z
+       rim_r rim_g rim_b rim_power charalight_x_deg charalight_y_deg
 
 Usage (Termux):
   python senran_postfx_extract.py <SKBurstReNewal.exe> <GameData/Debug/PostEffect.csv> postfx.txt
@@ -54,7 +55,9 @@ def main():
         fcs = f(0x54, 3); fog = f(0x60, 4); near_rate, far = f(0x70, 2)
         bloom = f(0x24, 4); shadow = f(0x38, 4)
         near = max(far, 1.0) * near_rate
-        vals = list(fcs) + list(fog) + [near, far] + list(bloom) + list(shadow)
+        sdir = f(0x48, 3); rim = f(0x160, 4)
+        cl = struct.unpack_from("<2i", exe, o + 0x158)
+        vals = list(fcs) + list(fog) + [near, far] + list(bloom) + list(shadow) + list(sdir) + list(rim) + list(cl)
         out.append(name + " " + " ".join("%.6g" % v for v in vals))
     open(sys.argv[3], "w").write("\n".join(out) + "\n")
     print("%d records -> %s" % (len(out), sys.argv[3]))
