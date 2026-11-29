@@ -111,3 +111,7 @@ Analisis: [senran_field_gap_bc1_payload_match_findings.md](../analysis/reports/s
 | 36 | Eksekusi pencocokan gap 32 KiB dengan payload DDS | Selesai untuk subset payload tepat 32 KiB; investigasi gap berlanjut | 96 CAT Field dipindai; 6.648 kandidat DDS diperiksa; 96 gap diparsing; 85 memenuhi syarat; 139 hash irisan dibandingkan dengan 214 payload tepat 32 KiB (89 hash unik). Tidak ada kecocokan SHA-256. Laporan hanya mencatat BC1/DXT1, sehingga dukungan model format lain belum terkonfirmasi dalam hasil aktual. |
 
 Temuan: [senran_field_gap_32k_all_format_payload_match_findings.md](../analysis/reports/senran_field_gap_32k_all_format_payload_match_findings.md). Laporan mentah: [senran_field_gap_32k_all_format_payload_match_audit.txt](../analysis/reports/senran_field_gap_32k_all_format_payload_match_audit.txt).
+
+| 37 | Persiapan pencocokan sliding-window payload 32 KiB | Skrip dan rencana tersedia; menunggu self-test dan pemindaian lokal | Jendela 32 KiB di dalam payload tervalidasi berukuran minimal 32 KiB akan di-hash setiap 4 KiB, lalu dibandingkan dengan slot gap. Metode memperluas payload size yang diuji, tetapi tidak mencakup seluruh offset byte atau fragmen lebih pendek dari 32 KiB. |
+
+Skrip: [senran_field_gap_32k_sliding_payload_match_audit.py](../scripts/senran_field_gap_32k_sliding_payload_match_audit.py). Rencana: [senran_field_gap_32k_sliding_payload_match_plan.md](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
