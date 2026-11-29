@@ -304,3 +304,11 @@ Bagian: `.text` 0x406B89 byte (VA 0x140001000), `.rdata` 0x2F6DB0, `.data` 0x57A
 - Tag shader material ada sebagai string (`BGG0–2`, `BGS0/1`, `CSB0`, `FLS0`, `HRH0`, `MT00/01/10/11`, `MTA0/1`, `VFG0`, `WTR0`).
 - Renderer membandingkan tag `WTR0` dan `FLW0` (0x14013C628, 0x14013C95A, 0x14013CB57, 0x140142427) untuk pass khusus air (mengatur viewport/rentang depth sendiri lewat 0x140289F60).
 - Nilai 9000/18000/27000 juga muncul di kode input (POV DirectInput 0x1402C66E9) — tidak terkait. Penanganan parameter material ber-id 9001 belum ditemukan (tidak ada konstanta 0x2329 langsung; kemungkinan id dipecah, mis. 9·1000 + 1).
+
+## Skeleton dan animasi — terpetakan (pl00: wajah, rambut, kostum Ninja 00_00, Motion/Player/pl00_act)
+
+**Skeleton (di tmd0)**: setelah tabel slot (rata 16 byte) ada N matriks inverse-bind (64 B, column-major) lalu N record tulang 24 B: hash u32, translasi lokal bind f32×3, parent i32, 0. Kostum: 134 tulang; wajah 74; rambut 65. Wajah dan rambut punya root sendiri (identitas) yang menempel ke tulang kepala tubuh (indeks 8 pada kostum; ditemukan lewat 3 tulang wajah yang hash-nya sama dengan tubuh).
+**Vertex skinned** (mask bit3): +0x0C bobot u8×4 (jumlah 255), +0x10 indeks tulang u8×4.
+**Draw group** (+0x28, jumlah +0xA8, 56 B): bbox, +24 jumlah ref, +32 ref pertama, +40 offset tag status (`NTRL`, `BRK0–3`, `BRKS`, `BAKU`, `HIN`, `INF4`). Aliran ref: `0x6nnn` set material, `0x3nnn` gambar submesh, `0x1nnn` akhir. Status normal = grup ber-`NTRL` atau tanpa tag kerusakan (kostum 00_00: 16 dari 73 submesh).
+**tmo1**: +0x0C pembagi translasi (1000), +0x18 info (u16 frame, u16 jumlah tulang ter-track), +0x38 tabel hash tulang, +0x40/+0x48 jumlah/tabel kanal (16 B: key awal, 0, jumlah key, frame akhir), +0x50/+0x58 jumlah/data key (u16 frame, i16 nilai). 9 kanal per tulang: translasi xyz (/1000, ditambahkan ke bind), rotasi xyz (× 2π/65535), skala xyz (/100). Konstanta dan urutan Euler dari exe (evaluator 0x1402A8760, matriks 0x140083D10): untuk vektor kolom R = Rz·Ry·Rx, lokal = T·R·S. `pl00_act.cat`: 133 gerakan bernama (`pl00_ntrl00`, `pl00_run`, `pl00_atk_*`, ...).
+Verifikasi: skinning C++ (viewer) = prototipe Python sampai 4 desimal; pose `pl00_ntrl00` frame 0 dengan wajah dan rambut menempel tepat di kepala.
