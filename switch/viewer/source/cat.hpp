@@ -9,11 +9,19 @@
 
 namespace sk {
 
+struct SubMesh {
+    uint32_t firstIdx, idxCount;  // into MeshData::idx
+    int tex;                      // diffuse index in the model's texture group, -1 none
+};
+
 struct MeshData {
     std::string name;
     std::vector<float> pos;     // xyz per vertex
+    std::vector<float> uv;      // uv0 per vertex
     std::vector<uint32_t> idx;  // triangle list
+    std::vector<SubMesh> subs;
     float bmin[3], bmax[3];
+    uint32_t stride = 0, mask = 0, uvOff = 0;
 };
 
 inline uint32_t rd32(const uint8_t* p) { uint32_t v; memcpy(&v, p, 4); return v; }
@@ -70,74 +78,154 @@ private:
     FILE* f_;
 };
 
-// tmd0: +0x68 submesh table, +0x70 u16 index buffer, +0x90 vertex buffer,
-// +0xC8 submesh count, +0xCC triangle count, +0xDC vertex count.
-// Submesh record (16 bytes): tri_count, vtx_info, first_tri, 0.
-// Indices are rebased per submesh with the vertex base from vtx_info when the
-// model has more than 65536 vertices (see base_vertex()).
-inline uint32_t base_vertex(uint32_t vtx_info) { (void)vtx_info; return 0; }
+// tmd0 header (see docs/RESEARCH_STATUS.md):
+//  +0x06 u16 vertex attribute mask   +0x40 u16 refs (3 per submesh, type<<12|idx)
+//  +0x48 material records (20 B)     +0x68 submesh table (16 B)
+//  +0x70 u16 index buffer            +0x78 texture table (12 B)  +0x88 slot table (12 B)
+//  +0x90 vertex buffer
+//  +0xB4 ref count  +0xB8 material count  +0xC8 submesh count  +0xCC triangle count
+//  +0xD0 texture count  +0xD8 slot count  +0xDC vertex count
+// Vertex: pos f32x3, [mask bit3: weights+indices 8B], [bit4: normal 4B],
+//         [bit10: tangent+binormal 8B], color 4B, uv0 s16x2/1024, [uv1], [uv2].
+inline uint32_t uv0Offset(uint32_t mask) {
+    return 12 + ((mask & 0x8) ? 8 : 0) + ((mask & 0x10) ? 4 : 0) + ((mask & 0x400) ? 8 : 0) + 4;
+}
 
 inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out,
                       std::string& err) {
     if (size < 0xE0) { err = "short"; return false; }
-    uint8_t h[0xE0];
-    if (!r.read(start, h, sizeof h)) { err = "read"; return false; }
-    uint64_t sub = rd64(h + 0x68), ib = rd64(h + 0x70), vb = rd64(h + 0x90);
-    uint32_t nsub = rd32(h + 0xC8), ntri = rd32(h + 0xCC), nvtx = rd32(h + 0xDC);
+    std::vector<uint8_t> hd((size_t)size);
+    if (!r.read(start, hd.data(), hd.size())) { err = "read"; return false; }
+    const uint8_t* h = hd.data();
+    uint32_t mask = (uint32_t)h[6] | ((uint32_t)h[7] << 8);
+    uint64_t refOff = rd64(h + 0x40), matOff = rd64(h + 0x48), sub = rd64(h + 0x68),
+             ib = rd64(h + 0x70), slotOff = rd64(h + 0x88), vb = rd64(h + 0x90);
+    uint32_t nref = rd32(h + 0xB4), nmat = rd32(h + 0xB8), nsub = rd32(h + 0xC8),
+             ntri = rd32(h + 0xCC), nslot = rd32(h + 0xD8), nvtx = rd32(h + 0xDC);
     if (!ntri || !nvtx || !ib || !vb || vb >= size) { err = "fields"; return false; }
     if ((size - vb) % nvtx) { err = "stride"; return false; }
     uint32_t stride = (uint32_t)((size - vb) / nvtx);
     if (stride < 12 || ib + 6ull * ntri > size) { err = "layout"; return false; }
+    uint32_t uvo = uv0Offset(mask);
+    bool hasUv = uvo + 4 <= stride;
+    out.stride = stride; out.mask = mask; out.uvOff = hasUv ? uvo : 0;
 
-    std::vector<uint8_t> vbuf((size_t)(size - vb));
-    if (!r.read(start + vb, vbuf.data(), vbuf.size())) { err = "vread"; return false; }
     out.pos.resize(3ull * nvtx);
+    out.uv.assign(2ull * nvtx, 0.0f);
     for (int k = 0; k < 3; k++) { out.bmin[k] = 1e30f; out.bmax[k] = -1e30f; }
     for (uint32_t i = 0; i < nvtx; i++) {
+        const uint8_t* v = h + vb + (size_t)i * stride;
         float p[3];
-        memcpy(p, &vbuf[(size_t)i * stride], 12);
+        memcpy(p, v, 12);
         for (int k = 0; k < 3; k++) {
-            float v = p[k];
-            if (!(v == v) || v > 1e6f || v < -1e6f) v = 0;  // NaN/garbage guard
-            out.pos[3ull * i + k] = v;
-            if (v < out.bmin[k]) out.bmin[k] = v;
-            if (v > out.bmax[k]) out.bmax[k] = v;
+            float x = p[k];
+            if (!(x == x) || x > 1e6f || x < -1e6f) x = 0;
+            out.pos[3ull * i + k] = x;
+            if (x < out.bmin[k]) out.bmin[k] = x;
+            if (x > out.bmax[k]) out.bmax[k] = x;
+        }
+        if (hasUv) {
+            int16_t uv[2];
+            memcpy(uv, v + uvo, 4);
+            out.uv[2ull * i] = uv[0] / 1024.0f;
+            out.uv[2ull * i + 1] = uv[1] / 1024.0f;
         }
     }
 
-    std::vector<uint16_t> i16(3ull * ntri);
-    if (!r.read(start + ib, i16.data(), i16.size() * 2)) { err = "iread"; return false; }
+    // submesh -> material -> first slot -> texture index
+    auto texFor = [&](uint32_t s) -> int {
+        if (!nsub || !nref || nref % nsub || refOff + 2ull * nref > size) return -1;
+        uint32_t per = nref / nsub;
+        for (uint32_t k = 0; k < per; k++) {
+            uint16_t ref;
+            memcpy(&ref, h + refOff + 2ull * (s * per + k), 2);
+            if ((ref >> 12) != 6) continue;
+            uint32_t m = ref & 0xFFF;
+            if (m >= nmat || matOff + 20ull * (m + 1) > size) return -1;
+            uint16_t slotStart;
+            memcpy(&slotStart, h + matOff + 20ull * m + 8, 2);
+            if (slotStart >= nslot || slotOff + 12ull * (slotStart + 1) > size) return -1;
+            uint16_t ti;
+            memcpy(&ti, h + slotOff + 12ull * slotStart + 4, 2);
+            return ti;
+        }
+        return -1;
+    };
 
-    struct Sub { uint32_t first, count, base; };
+    struct Sub { uint32_t first, count; int tex; };
     std::vector<Sub> subs;
     if (sub && nsub && nsub < 4096 && sub + 16ull * nsub <= size) {
-        std::vector<uint8_t> st(16ull * nsub);
-        if (r.read(start + sub, st.data(), st.size())) {
-            uint64_t total = 0;
-            for (uint32_t s = 0; s < nsub; s++) {
-                uint32_t cnt = rd32(&st[16 * s]), info = rd32(&st[16 * s + 4]),
-                         first = rd32(&st[16 * s + 8]);
-                if ((uint64_t)first + cnt > ntri) { subs.clear(); break; }
-                subs.push_back({first, cnt, base_vertex(info)});
-                total += cnt;
-            }
-            if (total != ntri) subs.clear();
+        uint64_t total = 0;
+        for (uint32_t s = 0; s < nsub; s++) {
+            uint32_t cnt = rd32(h + sub + 16 * s), first = rd32(h + sub + 16 * s + 8);
+            if ((uint64_t)first + cnt > ntri) { subs.clear(); break; }
+            subs.push_back({first, cnt, texFor(s)});
+            total += cnt;
         }
+        if (total != ntri) subs.clear();
     }
-    if (subs.empty()) subs.push_back({0, ntri, 0});
+    if (subs.empty()) subs.push_back({0, ntri, -1});
 
+    const uint8_t* i16 = h + ib;
     out.idx.clear();
     out.idx.reserve(3ull * ntri);
+    out.subs.clear();
     uint32_t bad = 0;
-    for (auto& s : subs)
+    for (auto& s : subs) {
+        uint32_t startIdx = (uint32_t)out.idx.size();
         for (uint32_t t = s.first; t < s.first + s.count; t++) {
-            uint32_t a = i16[3 * t] + s.base, b = i16[3 * t + 1] + s.base,
-                     c = i16[3 * t + 2] + s.base;
+            uint16_t a, b, c;
+            memcpy(&a, i16 + 6ull * t, 2); memcpy(&b, i16 + 6ull * t + 2, 2); memcpy(&c, i16 + 6ull * t + 4, 2);
             if (a >= nvtx || b >= nvtx || c >= nvtx) { bad++; continue; }
             out.idx.push_back(a); out.idx.push_back(b); out.idx.push_back(c);
         }
+        out.subs.push_back({startIdx, (uint32_t)out.idx.size() - startIdx, s.tex});
+    }
     if (bad) err = "dropped_tris=" + std::to_string(bad);
     return !out.idx.empty();
+}
+
+// Texture group = type-0 node {names, bundle|GNF}. Bundle: hdr=0xC+4n, n, total,
+// offsets[n] relative to hdr. Entries are DDS files (or a GNF with n textures).
+struct TexGroup {
+    uint64_t off = 0, size = 0;  // the bundle or GNF leaf
+    bool gnf = false;
+    std::vector<std::pair<uint64_t, uint64_t>> entries;  // bundle entries (abs offset, size)
+};
+
+inline bool parseBundle(CatReader& r, uint64_t off, uint64_t size, TexGroup& g) {
+    uint8_t h[16];
+    if (size < 16 || !r.read(off, h, 16)) return false;
+    uint32_t hdr = rd32(h), n = rd32(h + 4), total = rd32(h + 8), first = rd32(h + 12);
+    if (!n || n > 4096 || hdr != 0x0C + 4 * n || total != size || first != 0) return false;
+    std::vector<uint8_t> t(4ull * n);
+    if (!r.read(off + 0x0C, t.data(), t.size())) return false;
+    g = TexGroup{off, size, false, {}};
+    for (uint32_t i = 0; i < n; i++) {
+        uint64_t a = hdr + rd32(&t[4 * i]);
+        uint64_t b = (i + 1 < n) ? hdr + rd32(&t[4 * (i + 1)]) : total;
+        if (a > b || b > size) return false;
+        g.entries.push_back({off + a, b - a});
+    }
+    return true;
+}
+
+// Collect tmd0 leaves and texture groups in file order.
+inline void collect(CatReader& r, uint64_t start, uint64_t size,
+                    std::vector<std::pair<uint64_t, uint64_t>>& meshes,
+                    std::vector<TexGroup>& groups, int depth = 0) {
+    std::vector<std::pair<uint32_t, uint32_t>> kids;
+    if (depth < 10 && r.node(start, size, kids)) {
+        for (auto& k : kids)
+            if (k.second) collect(r, start + k.first, k.second, meshes, groups, depth + 1);
+        return;
+    }
+    uint8_t m[4];
+    if (size < 16 || !r.read(start, m, 4)) return;
+    if (!memcmp(m, "tmd0", 4)) { meshes.push_back({start, size}); return; }
+    if (!memcmp(m, "GNF ", 4)) { groups.push_back(TexGroup{start, size, true, {}}); return; }
+    TexGroup g;
+    if (parseBundle(r, start, size, g)) groups.push_back(std::move(g));
 }
 
 }  // namespace sk

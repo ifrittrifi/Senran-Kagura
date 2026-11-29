@@ -7,7 +7,7 @@
 // Log:        sdmc:/switch/senran-viewer/log.txt
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
-//           L/R previous/next CAT, Y wireframe, X reset camera, + exit.
+//           L/R previous/next CAT, A textures on/off, Y wireframe, X reset camera, + exit.
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <glad/glad.h>
@@ -24,6 +24,13 @@
 #include <vector>
 
 #include "cat.hpp"
+#include "tex.hpp"
+
+#ifndef GL_COMPRESSED_RGBA_S3TC_DXT1_EXT
+#define GL_COMPRESSED_RGBA_S3TC_DXT1_EXT 0x83F1
+#define GL_COMPRESSED_RGBA_S3TC_DXT3_EXT 0x83F2
+#define GL_COMPRESSED_RGBA_S3TC_DXT5_EXT 0x83F3
+#endif
 
 static const char* kDir = "sdmc:/switch/senran-viewer";
 static FILE* g_log = nullptr;
@@ -79,13 +86,18 @@ static void deinitEgl() {
 // ------------------------------------------------------------------ GL
 static const char* kVs = R"(#version 430 core
 layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec2 aUv;
 uniform mat4 uMvp;
 out vec3 vWorld;
-void main() { vWorld = aPos; gl_Position = uMvp * vec4(aPos, 1.0); }
+out vec2 vUv;
+void main() { vWorld = aPos; vUv = aUv; gl_Position = uMvp * vec4(aPos, 1.0); }
 )";
 
 static const char* kFs = R"(#version 430 core
 in vec3 vWorld;
+in vec2 vUv;
+uniform sampler2D uTex;
+uniform float uUseTex;
 uniform vec3 uMin;
 uniform vec3 uMax;
 uniform vec3 uEye;
@@ -97,6 +109,12 @@ void main() {
     float l = 0.30 + 0.70 * abs(dot(n, normalize(vec3(0.35, 0.85, 0.40))));
     float h = clamp((vWorld.y - uMin.y) / max(uMax.y - uMin.y, 1e-3), 0.0, 1.0);
     vec3 base = mix(vec3(0.45, 0.50, 0.42), vec3(0.85, 0.80, 0.70), h);
+    if (uUseTex > 0.5) {
+        vec4 t = texture(uTex, vUv);
+        if (t.a < 0.25) discard;
+        base = t.rgb;
+        l = 0.55 + 0.45 * l;
+    }
     float d = length(vWorld - uEye) / max(length(uMax - uMin), 1e-3);
     vec3 c = mix(base * l, vec3(0.55, 0.65, 0.80), clamp(d * 0.6, 0.0, 0.7));
     oColor = vec4(c, 1.0);
@@ -128,13 +146,18 @@ static GLuint makeProgram() {
     return p;
 }
 
+struct GpuSub { GLuint first; GLsizei count; GLuint tex; };
+
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0;
     GLsizei count = 0;
+    std::vector<GpuSub> subs;
 };
 
 struct Scene {
     std::vector<GpuMesh> meshes;
+    std::vector<GLuint> textures;
+    uint32_t texLoaded = 0, texFailed = 0;
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
 
@@ -145,9 +168,48 @@ struct Scene {
             glDeleteVertexArrays(1, &m.vao);
         }
         meshes.clear();
+        if (!textures.empty()) glDeleteTextures((GLsizei)textures.size(), textures.data());
+        textures.clear();
         tris = verts = 0;
+        texLoaded = texFailed = 0;
     }
 };
+
+static GLuint uploadTex(const sk::TexImage& t) {
+    GLenum cf = 0, fmt = 0, type = GL_UNSIGNED_BYTE;
+    switch (t.fmt) {
+        case sk::TexFmt::BC1: cf = GL_COMPRESSED_RGBA_S3TC_DXT1_EXT; break;
+        case sk::TexFmt::BC2: cf = GL_COMPRESSED_RGBA_S3TC_DXT3_EXT; break;
+        case sk::TexFmt::BC3: cf = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT; break;
+        case sk::TexFmt::BC4: cf = GL_COMPRESSED_RED_RGTC1; break;
+        case sk::TexFmt::BC5: cf = GL_COMPRESSED_RG_RGTC2; break;
+        case sk::TexFmt::BC7: cf = GL_COMPRESSED_RGBA_BPTC_UNORM; break;
+        case sk::TexFmt::RGBA8: fmt = GL_BGRA; break;
+        case sk::TexFmt::BGR8: fmt = GL_BGR; break;
+        default: return 0;
+    }
+    GLuint id;
+    glGenTextures(1, &id);
+    glBindTexture(GL_TEXTURE_2D, id);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    for (size_t l = 0; l < t.mips.size(); l++) {
+        uint32_t w = std::max(1u, t.w >> l), h = std::max(1u, t.h >> l);
+        if (cf)
+            glCompressedTexImage2D(GL_TEXTURE_2D, (GLint)l, cf, w, h, 0,
+                                   (GLsizei)t.mips[l].size(), t.mips[l].data());
+        else
+            glTexImage2D(GL_TEXTURE_2D, (GLint)l, fmt == GL_BGR ? GL_RGB8 : GL_RGBA8, w, h, 0,
+                         fmt, type, t.mips[l].data());
+    }
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)t.mips.size() - 1);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                    t.mips.size() > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    if (glGetError() != GL_NO_ERROR) { glDeleteTextures(1, &id); return 0; }
+    return id;
+}
 
 static bool loadCat(const std::string& path, Scene& sc) {
     sc.clear();
@@ -157,45 +219,97 @@ static bool loadCat(const std::string& path, Scene& sc) {
     uint64_t size = (uint64_t)ftello(f);
     sk::CatReader r(f);
     for (int k = 0; k < 3; k++) { sc.bmin[k] = 1e30f; sc.bmax[k] = -1e30f; }
+
+    std::vector<std::pair<uint64_t, uint64_t>> meshList;
+    std::vector<sk::TexGroup> groups;
+    sk::collect(r, 0, size, meshList, groups);
+    logf("%s: tmd0=%zu texture groups=%zu", path.c_str(), meshList.size(), groups.size());
+
+    // texture cache: (group, index) -> GL id
+    std::vector<std::vector<GLuint>> cache(groups.size());
+    std::vector<uint8_t> gnfBuf;
+    int gnfBufGroup = -1;
+    auto getTex = [&](size_t gi, int ti) -> GLuint {
+        if (gi >= groups.size() || ti < 0) return 0;
+        auto& g = groups[gi];
+        auto& c = cache[gi];
+        if (c.size() <= (size_t)ti) c.resize(ti + 1, (GLuint)-1);
+        if (c[ti] != (GLuint)-1) return c[ti];
+        sk::TexImage img;
+        bool ok = false;
+        if (g.gnf) {
+            if (gnfBufGroup != (int)gi) {
+                gnfBuf.resize(g.size);
+                if (!r.read(g.off, gnfBuf.data(), gnfBuf.size())) gnfBuf.clear();
+                gnfBufGroup = (int)gi;
+            }
+            auto list = sk::parseGnf(gnfBuf.data(), gnfBuf.size());
+            if ((size_t)ti < list.size()) ok = sk::decodeGnf(gnfBuf.data(), gnfBuf.size(), list[ti], img);
+        } else if ((size_t)ti < g.entries.size()) {
+            std::vector<uint8_t> b(g.entries[ti].second);
+            if (r.read(g.entries[ti].first, b.data(), b.size()))
+                ok = sk::decodeDds(b.data(), b.size(), img);
+        }
+        GLuint id = ok ? uploadTex(img) : 0;
+        if (id) { sc.textures.push_back(id); sc.texLoaded++; }
+        else { sc.texFailed++; logf("    texture g%zu #%d not loaded (%s)", gi, ti, ok ? "upload" : "decode"); }
+        c[ti] = id;
+        return id;
+    };
+
     int n = 0, failed = 0;
-    r.walk(0, size, [&](uint64_t off, uint64_t len, const uint8_t* magic) {
-        if (memcmp(magic, "tmd0", 4) != 0) return;
+    for (size_t mi = 0; mi < meshList.size(); mi++) {
+        uint64_t off = meshList[mi].first, len = meshList[mi].second;
         sk::MeshData md;
         std::string err;
         if (!sk::load_tmd0(r, off, len, md, err)) {
             failed++;
-            logf("  tmd0 @0x%llX size=0x%llX FAILED %s", (unsigned long long)off,
-                 (unsigned long long)len, err.c_str());
-            return;
+            logf("  tmd0 @0x%llX FAILED %s", (unsigned long long)off, err.c_str());
+            continue;
+        }
+        std::vector<float> vtx(5 * (md.pos.size() / 3));
+        for (size_t v = 0; v < md.pos.size() / 3; v++) {
+            memcpy(&vtx[5 * v], &md.pos[3 * v], 12);
+            vtx[5 * v + 3] = md.uv[2 * v];
+            vtx[5 * v + 4] = md.uv[2 * v + 1];
         }
         GpuMesh g;
         glGenVertexArrays(1, &g.vao);
         glBindVertexArray(g.vao);
         glGenBuffers(1, &g.vbo);
         glBindBuffer(GL_ARRAY_BUFFER, g.vbo);
-        glBufferData(GL_ARRAY_BUFFER, md.pos.size() * 4, md.pos.data(), GL_STATIC_DRAW);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 12, nullptr);
+        glBufferData(GL_ARRAY_BUFFER, vtx.size() * 4, vtx.data(), GL_STATIC_DRAW);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 20, nullptr);
         glEnableVertexAttribArray(0);
+        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 20, (void*)12);
+        glEnableVertexAttribArray(1);
         glGenBuffers(1, &g.ebo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ebo);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, md.idx.size() * 4, md.idx.data(), GL_STATIC_DRAW);
         glBindVertexArray(0);
         g.count = (GLsizei)md.idx.size();
-        sc.meshes.push_back(g);
+        int texd = 0;
+        for (auto& s : md.subs) {
+            GLuint t = md.uvOff ? getTex(mi, s.tex) : 0;
+            texd += t != 0;
+            g.subs.push_back({s.firstIdx, (GLsizei)s.idxCount, t});
+        }
+        sc.meshes.push_back(std::move(g));
         sc.tris += md.idx.size() / 3;
         sc.verts += md.pos.size() / 3;
         for (int k = 0; k < 3; k++) {
             sc.bmin[k] = std::min(sc.bmin[k], md.bmin[k]);
             sc.bmax[k] = std::max(sc.bmax[k], md.bmax[k]);
         }
-        logf("  tmd0 @0x%llX verts=%zu tris=%zu %s", (unsigned long long)off,
-             md.pos.size() / 3, md.idx.size() / 3, err.c_str());
+        logf("  tmd0 @0x%llX mask=%04X stride=%u verts=%zu tris=%zu subs=%zu textured=%d %s",
+             (unsigned long long)off, md.mask, md.stride, md.pos.size() / 3, md.idx.size() / 3,
+             md.subs.size(), texd, err.c_str());
         n++;
-    });
+    }
     fclose(f);
-    logf("%s: meshes=%d failed=%d verts=%llu tris=%llu bbox=(%.1f %.1f %.1f)-(%.1f %.1f %.1f)",
+    logf("%s: meshes=%d failed=%d verts=%llu tris=%llu textures=%u (failed %u)",
          path.c_str(), n, failed, (unsigned long long)sc.verts, (unsigned long long)sc.tris,
-         sc.bmin[0], sc.bmin[1], sc.bmin[2], sc.bmax[0], sc.bmax[1], sc.bmax[2]);
+         sc.texLoaded, sc.texFailed);
     if (n == 0) { for (int k = 0; k < 3; k++) { sc.bmin[k] = -1; sc.bmax[k] = 1; } }
     return n > 0;
 }
@@ -287,7 +401,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.1.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.2.0 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -302,14 +416,17 @@ int main(int argc, char** argv) {
     GLuint prog = makeProgram();
     GLint uMvp = glGetUniformLocation(prog, "uMvp"), uMin = glGetUniformLocation(prog, "uMin"),
           uMax = glGetUniformLocation(prog, "uMax"), uEye = glGetUniformLocation(prog, "uEye"),
-          uWire = glGetUniformLocation(prog, "uWire");
+          uWire = glGetUniformLocation(prog, "uWire"),
+          uUseTex = glGetUniformLocation(prog, "uUseTex");
+    glUseProgram(prog);
+    glUniform1i(glGetUniformLocation(prog, "uTex"), 0);
 
     std::vector<std::string> cats = listCats(argc > 0 ? argv[0] : nullptr);
     logf("CAT files found: %zu", cats.size());
     Scene sc;
     int cur = 0;
     float eye[3], yaw = 0, pitch = 0, extent = 1;
-    bool wire = false;
+    bool wire = false, useTex = true;
 
     auto resetCam = [&]() {
         float c[3], e[3];
@@ -334,6 +451,7 @@ int main(int argc, char** argv) {
             load();
         }
         if (down & HidNpadButton_Y) wire = !wire;
+        if (down & HidNpadButton_A) useTex = !useTex;
         if (down & HidNpadButton_X) resetCam();
 
         HidAnalogStickState ls = padGetStickPos(&pad, 0), rs = padGetStickPos(&pad, 1);
@@ -365,9 +483,16 @@ int main(int argc, char** argv) {
         glUniform3fv(uEye, 1, eye);
         glUniform1f(uWire, wire ? 1.0f : 0.0f);
         glPolygonMode(GL_FRONT_AND_BACK, wire ? GL_LINE : GL_FILL);
+        glActiveTexture(GL_TEXTURE0);
         for (auto& m : sc.meshes) {
             glBindVertexArray(m.vao);
-            glDrawElements(GL_TRIANGLES, m.count, GL_UNSIGNED_INT, nullptr);
+            for (auto& s : m.subs) {
+                bool tex = useTex && s.tex && !wire;
+                glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
+                glBindTexture(GL_TEXTURE_2D, tex ? s.tex : 0);
+                glDrawElements(GL_TRIANGLES, s.count, GL_UNSIGNED_INT,
+                               (void*)(uintptr_t)(s.first * 4u));
+            }
         }
         eglSwapBuffers(s_display, s_surface);
     }
