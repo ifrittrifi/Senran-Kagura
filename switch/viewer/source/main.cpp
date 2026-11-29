@@ -209,7 +209,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0;
@@ -499,7 +499,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
         g.ngroups = md.ngroups;
         int texd = 0;
         for (auto& s : md.subs) {
-            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group};
+            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}, 0.0f, 0.0f, s.group, false};
             const sk::Material& mt = s.mat;
             if (!memcmp(mt.shader, "WTR", 3)) {
                 gs.mode = 2;
@@ -553,6 +553,10 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                 }
                 gs.height = yhi - ylo;
             }
+            // Back-face culling (front = CCW; verified against stored vertex normals) for opaque
+            // stage geometry: thin walls otherwise show their inner faces / z-fight. Grass and
+            // leaves (BGG*) and skinned characters stay double-sided.
+            gs.cull = gs.mode == 0 && md.bones.empty() && memcmp(mt.shader, "BGG", 3) != 0;
             texd += gs.tex != 0;
             logf("    sub %s slots=%d tex=%d mode=%d params=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f", mt.shader[0] ? mt.shader : "----",
                  mt.nslots, s.tex, gs.mode, mt.params[0], mt.params[1], mt.params[2], mt.params[3],
@@ -725,33 +729,19 @@ static void loadFaceVis(const std::string& path, Scene& sc) {
     uint64_t size = (uint64_t)ftello(f);
     sk::CatReader r(f);
     std::vector<uint8_t> parts;
-    std::function<void(uint64_t, uint64_t, int)> walk = [&](uint64_t st, uint64_t sz, int depth) {
-        std::vector<std::pair<uint32_t, uint32_t>> kids;
-        if (depth > 6 || !r.node(st, sz, kids)) return;
-        std::vector<std::string> names;
-        if (!kids.empty() && kids[0].second && kids[0].second < 0x10000) {
-            std::string txt(kids[0].second, '\0');
-            if (r.read(st + kids[0].first, &txt[0], txt.size())) names = sk::parseNames(txt);
-        }
-        for (size_t i = 1; i < kids.size(); i++) {
-            if (!kids[i].second) continue;
-            if (i - 1 < names.size() && names[i - 1].find("ct_face_defa") != std::string::npos &&
-                kids[i].second >= 16) {
-                std::vector<uint8_t> b(kids[i].second);
-                if (!r.read(st + kids[i].first, b.data(), b.size())) continue;
-                float frames; uint32_t n;
-                memcpy(&frames, b.data(), 4); memcpy(&n, b.data() + 4, 4);
-                uint32_t fr = (uint32_t)frames;
-                if (n && n < 64 && fr && 16ull + (uint64_t)n * fr <= b.size()) {
-                    parts.resize(n);
-                    for (uint32_t k = 0; k < n; k++) parts[k] = b[16 + (size_t)k * fr];  // frame 0
-                }
-                return;
+    uint64_t lo = 0, ls = 0;
+    if (sk::findNamedLeaf(r, 0, size, "ct_face_defa", lo, ls) && ls >= 16) {
+        std::vector<uint8_t> b(ls);
+        if (r.read(lo, b.data(), b.size())) {
+            float frames; uint32_t n;
+            memcpy(&frames, b.data(), 4); memcpy(&n, b.data() + 4, 4);
+            uint32_t fr = (uint32_t)frames;
+            if (n && n < 64 && fr && 16ull + (uint64_t)n * fr <= b.size()) {
+                parts.resize(n);
+                for (uint32_t k = 0; k < n; k++) parts[k] = b[16 + (size_t)k * fr];  // frame 0
             }
-            walk(st + kids[i].first, kids[i].second, depth + 1);
         }
-    };
-    walk(0, size, 0);
+    }
     fclose(f);
     int applied = 0;
     for (auto& m : sc.meshes)
@@ -766,11 +756,13 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     int n = 0;
     scanSceneTextures(paths, sc);
     auto applyVis = [&]() {
-        bool any = false;
-        for (auto& p : paths) if (p.rfind("vis:", 0) == 0) { loadFaceVis(p.substr(4), sc); any = true; }
-        if (!any)  // no vis table: default face = first two draw groups
-            for (auto& m : sc.meshes)
-                if (m.isFace && m.ngroups > 2) { m.groupVis.assign(m.ngroups, 0); m.groupVis[0] = m.groupVis[1] = 1; }
+        for (auto& p : paths) if (p.rfind("vis:", 0) == 0) loadFaceVis(p.substr(4), sc);
+        for (auto& m : sc.meshes)  // no usable vis table: default face = first two draw groups
+            if (m.isFace && m.groupVis.empty() && m.ngroups > 2) {
+                m.groupVis.assign(m.ngroups, 0);
+                m.groupVis[0] = m.groupVis[1] = 1;
+                logf("vis: default face groups 0-1 of %u", m.ngroups);
+            }
     };
     for (auto& p : paths) {
         if (p.rfind("anim:", 0) == 0) loadAnims(p.substr(5), sc);
@@ -1033,7 +1025,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.8 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.9 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1090,6 +1082,9 @@ int main(int argc, char** argv) {
     load();
 
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glCullFace(GL_BACK);
+    glFrontFace(GL_CCW);
     while (appletMainLoop()) {
         padUpdate(&pad);
         u64 down = padGetButtonsDown(&pad), held = padGetButtons(&pad);
@@ -1169,6 +1164,7 @@ int main(int argc, char** argv) {
                         if (s.mode == 3) glBlendFunc(GL_ONE, GL_ONE);
                         else glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
                     }
+                    if (s.cull && !wire) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
                     glUniform1i(uMode, tex ? s.mode : 0);
                     if (s.mode == 2) {
@@ -1191,6 +1187,7 @@ int main(int argc, char** argv) {
             }
         }
         glDisable(GL_BLEND);
+        glDisable(GL_CULL_FACE);
         glDepthMask(GL_TRUE);
         if (showHud) {
             char line[256];

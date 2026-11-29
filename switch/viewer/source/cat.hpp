@@ -385,4 +385,33 @@ inline void collect(CatReader& r, uint64_t start, uint64_t size,
     if (parseBundle(r, start, size, g)) groups.push_back(std::move(g));
 }
 
+// Find a named leaf in a CAT (type-0 nodes: child 0 = name list, child i = names[i-1]).
+// Returns false if not found. Matches when the name contains `needle`.
+inline bool findNamedLeaf(CatReader& r, uint64_t start, uint64_t size, const std::string& needle,
+                          uint64_t& outOff, uint64_t& outSize, int depth = 0) {
+    std::vector<std::pair<uint32_t, uint32_t>> kids;
+    if (depth > 8 || !r.node(start, size, kids)) return false;
+    std::vector<std::string> names;
+    size_t first = 0;
+    if (!kids.empty() && kids[0].second && kids[0].second < 0x10000) {
+        std::vector<std::pair<uint32_t, uint32_t>> sub;
+        if (!r.node(start + kids[0].first, kids[0].second, sub)) {
+            std::string txt(kids[0].second, '\0');
+            if (r.read(start + kids[0].first, &txt[0], txt.size())) names = parseNames(txt);
+            first = 1;
+        }
+    }
+    for (size_t i = first; i < kids.size(); i++) {
+        if (!kids[i].second) continue;
+        if (first && i - 1 < names.size() && names[i - 1].find(needle) != std::string::npos) {
+            outOff = start + kids[i].first;
+            outSize = kids[i].second;
+            return true;
+        }
+        if (findNamedLeaf(r, start + kids[i].first, kids[i].second, needle, outOff, outSize, depth + 1))
+            return true;
+    }
+    return false;
+}
+
 }  // namespace sk
