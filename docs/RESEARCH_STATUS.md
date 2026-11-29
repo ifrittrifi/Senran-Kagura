@@ -274,3 +274,14 @@ bg26 (`bg06_00`: 176.126 vertex, 137.566 segitiga, 19 submesh; `bg06_00_a`, `bg0
 `senran-viewer` 0.1.1 (EGL + OpenGL 4.3 core, Mesa 20.1 / NV120) berjalan di Switch dan memuat CAT langsung dari SD: 13 CAT Field (bg00–bg10, bg00_divide, bg01_01) — seluruh tmd0 termuat, **0 gagal** (contoh bg00: 16 mesh, 407.895 vertex, 380.505 segitiga; bg03: 33 mesh, 579.102 vertex). Belum bertekstur; pewarnaan dari normal geometri. [Log](../analysis/reports/switch_viewer_v0.1.1_log.txt).
 
 Langkah berikut: binding submesh → material → tekstur. Petunjuk dari header tmd0: +0x40 berisi 3 referensi u16 per submesh (`0x6xxx`, `0x3xxx`, `0x1xxx`; 12 bit indeks + 4 bit tipe), +0x48 record material 20 byte (hash, tag shader `BGS0`/`HRH0`/`CSB0`, dua pasang start/count, 0xFFFFFFFF), +0x50 parameter float. Hash material belum cocok dengan CRC32/FNV/DJB2/SDBM/Murmur3 dari nama tekstur/material.
+
+## Material dan tekstur tmd0 — terpetakan (bg00, 16 model)
+
+- Grup tekstur ke-i di bagian tekstur CAT ↔ tmd0 ke-i (bg00: 16 ↔ 16). Urutan nama dalam grup = urutan entri bundle = indeks tabel tekstur tmd0 (16/16 cocok).
+- +0x40: 3 referensi u16 per submesh (`tipe<<12 | indeks`); tipe 6 = indeks material, tipe 3 = indeks submesh, tipe 1 = 0.
+- +0x48: record material 20 byte: hash, tag shader (`BGS0`, `BGS3`, `BGG3`, `MT00`, `MTA3`, `FLS0`, `VFG0`, `WTR0`, `HRH0`, `CSB0`), u16 slotStart, u16 slotCount, u16 paramStart, u16 paramCount, 0xFFFFFFFF.
+- +0x50: parameter material (u32, float32) per entri.
+- +0x78: tabel tekstur 12 byte (hash, u16 indeks, u16 lebar, u16 tinggi, u16 flag); +0x88: slot 12 byte (hash, u16 indeks tekstur, 1, 0xFFFF, 0). Slot pertama material = diffuse; slot kedua umumnya `_mul`/`non_add`.
+- +0x06 u16 = mask atribut vertex: bit3 bobot+indeks tulang (8 B), bit4 normal (4 B), bit10 tangent+binormal (8 B), warna (4 B), lalu UV0 (s16/1024, bisa > 1 untuk tekstur berulang), bit5 UV1 (atlas `_mul`), bit6 UV2. Terbukti: 0x50B7 → stride 28, 0x50F7 → 32, 0x50BF → 36, 0x749F → 40; overlay UV0 pada atlas `bg00_komono01` dan UV1 pada `bg00_komono01_mul` tepat.
+
+Viewer 0.2.0 memakai pemetaan ini untuk menampilkan stage bertekstur (DDS dan GNF).
