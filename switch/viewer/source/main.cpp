@@ -360,6 +360,10 @@ struct Scene {
     // (e.g. skin00_EE) while the character CAT holds the real 1024x1024 texture.
     struct TexRef { std::string path; int group = -1, entry = -1; uint64_t pixels = 0; };
     std::unordered_map<std::string, TexRef> bestByName;
+    // Character texture overrides (exe 0x140130A60): model path -> texture name -> candidate
+    // sources {cat path, texture name}, first one holding the name wins.
+    std::unordered_map<std::string, std::unordered_map<std::string,
+        std::vector<std::pair<std::string, std::string>>>> texOverride;
     std::unordered_map<std::string, uint64_t> pixelsAt;   // "path#g#e" -> w*h
     std::unordered_map<std::string, GLuint> texByKey;     // "path#g#e" -> GL id
     int anim = -1;
@@ -368,6 +372,7 @@ struct Scene {
 
     void clear() {
         bestByName.clear();
+        texOverride.clear();
         pixelsAt.clear();
         texByKey.clear();
         matStats.clear();
@@ -472,7 +477,8 @@ static std::string texKey(const std::string& path, int g, int e) {
 // Pre-scan: texture names and sizes of every CAT in the scene.
 static void scanSceneTextures(const std::vector<std::string>& paths, Scene& sc) {
     for (auto& pathIn : paths) {
-        if (pathIn.rfind("anim:", 0) == 0 || pathIn.rfind("vis:", 0) == 0 || pathIn.rfind("scl:", 0) == 0) continue;
+        if (pathIn.rfind("anim:", 0) == 0 || pathIn.rfind("vis:", 0) == 0 || pathIn.rfind("scl:", 0) == 0 ||
+            pathIn.rfind("ovr:", 0) == 0) continue;
         // "tex:" = texture source only (no meshes): Costume/Bura for the bura00_00_EE placeholder
         const std::string path = pathIn.rfind("tex:", 0) == 0 ? pathIn.substr(4) : pathIn;
         FILE* f = fopen(path.c_str(), "rb");
@@ -596,41 +602,45 @@ static int loadCatInto(const std::string& path, Scene& sc) {
     auto getTex = [&](size_t gi, int ti) -> GLuint {
         if (gi >= groups.size() || ti < 0) return 0;
         auto& g = groups[gi];
-        // Field models bind their own pack's texture: tmd0 texture table entry i (+0x78, 12 B:
-        // u32 name CRC (table 0x14060FCC0, init = strlen), u16 index) = own texture group entry i
-        // for every field model checked; the exe only swaps textures for characters (explicit
-        // name lists, 0x140130A60). So the larger-copy substitution below is characters only.
-        if ((size_t)ti < g.names.size() && path.find("/Field/") == std::string::npos) {
-            auto it = sc.bestByName.find(g.names[ti]);
-            uint64_t own = sc.pixelsAt[texKey(path, (int)gi, ti)];
-            if (it != sc.bestByName.end() && it->second.pixels > own &&
-                !(it->second.path == path && it->second.group == (int)gi && it->second.entry == ti)) {
-                const auto& b = it->second;
-                std::string key = texKey(b.path, b.group, b.entry);
-                auto hit = sc.texByKey.find(key);
-                if (hit != sc.texByKey.end()) return hit->second;
-                GLuint id = 0;
-                FILE* f2 = fopen(b.path.c_str(), "rb");
-                if (f2) {
-                    fseeko(f2, 0, SEEK_END);
-                    uint64_t sz2 = (uint64_t)ftello(f2);
-                    sk::CatReader r2(f2);
-                    std::vector<std::pair<uint64_t, uint64_t>> ml2;
-                    std::vector<sk::TexGroup> gs2;
-                    sk::collect(r2, 0, sz2, ml2, gs2);
-                    sk::TexImage img;
-                    if ((size_t)b.group < gs2.size() && decodeGroupEntry(r2, gs2[b.group], b.entry, img))
-                        id = uploadTex(img);
-                    fclose(f2);
-                }
-                if (id) {
-                    sc.textures.push_back(id);
-                    sc.texLoaded++;
-                    logf("    texture %s: using %llux larger copy from %s", g.names[ti].c_str(),
-                         (unsigned long long)(own ? b.pixels / own : 0), b.path.c_str());
-                    sc.texByKey[key] = id;
-                    return id;
-                }
+        // tmd0 texture table entry i (+0x78, 12 B: u32 name CRC (table 0x14060FCC0, init =
+        // strlen), u16 index) = own texture group entry i. Only characters get replacements, from
+        // the exe's explicit name lists (0x140130A60); everything else binds its own texture.
+        if ((size_t)ti < g.names.size()) {
+            auto mo = sc.texOverride.find(path);
+            if (mo != sc.texOverride.end()) {
+                auto o = mo->second.find(g.names[ti]);
+                if (o != mo->second.end())
+                    for (auto& src : o->second) {
+                        std::string key = src.first + "#" + src.second;
+                        auto hit = sc.texByKey.find(key);
+                        if (hit != sc.texByKey.end()) { if (hit->second) return hit->second; continue; }
+                        GLuint id = 0;
+                        FILE* f2 = fopen(src.first.c_str(), "rb");
+                        if (f2) {
+                            fseeko(f2, 0, SEEK_END);
+                            uint64_t sz2 = (uint64_t)ftello(f2);
+                            sk::CatReader r2(f2);
+                            std::vector<std::pair<uint64_t, uint64_t>> ml2;
+                            std::vector<sk::TexGroup> gs2;
+                            sk::collect(r2, 0, sz2, ml2, gs2);
+                            // exe 0x1400645E0: first texture group of the file holding the name
+                            for (auto& g2 : gs2) {
+                                auto nit = std::find(g2.names.begin(), g2.names.end(), src.second);
+                                if (nit == g2.names.end()) continue;
+                                sk::TexImage img;
+                                if (decodeGroupEntry(r2, g2, (int)(nit - g2.names.begin()), img)) id = uploadTex(img);
+                                break;
+                            }
+                            fclose(f2);
+                        }
+                        sc.texByKey[key] = id;
+                        if (id) {
+                            sc.textures.push_back(id);
+                            sc.texLoaded++;
+                            logf("    texture %s <- %s from %s", g.names[ti].c_str(), src.second.c_str(), src.first.c_str());
+                            return id;
+                        }
+                    }
             }
         }
         auto& c = cache[gi];
@@ -1274,7 +1284,16 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
                 logf("vis: default face groups 0-1 of %u", m.ngroups);
             }
     };
+    for (auto& p : paths)
+        if (p.rfind("ovr:", 0) == 0) {  // ovr:model|name|source cat|source name
+            std::vector<std::string> f;
+            size_t q = 4, e;
+            while ((e = p.find('|', q)) != std::string::npos) { f.push_back(p.substr(q, e - q)); q = e + 1; }
+            f.push_back(p.substr(q));
+            if (f.size() == 4) sc.texOverride[f[0]][f[1]].push_back({f[2], f[3]});
+        }
     for (auto& p : paths) {
+        if (p.rfind("ovr:", 0) == 0) continue;
         if (p.rfind("anim:", 0) == 0) loadAnims(p.substr(5), sc);
         else if (p.rfind("scl:", 0) == 0) loadBodyScale(p.substr(4), sc);
         else if (p.rfind("vis:", 0) == 0) continue;  // applied after all meshes are loaded
@@ -1379,7 +1398,23 @@ static int hairIndex(int c, int h) {
 }
 static int costumeFile(int v) { return 0x6F7 + 580 * (v / 290) + v % 290; }
 
-struct CharaFiles { std::string face, skin, uni, ninja; std::vector<std::string> hair; std::string act, vis; };
+struct CharaFiles {
+    std::string face, skin, uni, ninja, buraUni, buraNinja;
+    std::vector<std::string> hair;
+    std::string act, vis;
+};
+// Bura texture pack for a costume + underwear (exe 0x1400A9090, H): u <= 0x77 -> 0x124B, else
+// 0x3B0B (u -= 0x78); + 20 * k + u % 20, k = cosinfo second table [cos % 290] (8 B entries,
+// default 1 past entry 0x121).
+static int buraFile(const std::vector<uint8_t>& cos, uint32_t n, int c, int u) {
+    if (u < 0 || c < 0) return -1;
+    int base = 0x124B;
+    if (u > 0x77) { base = 0x3B0B; u -= 0x78; }
+    int m = c % 290, k = 1;
+    size_t t = 16 + 56ull * n + 8ull * m;
+    if (m <= 0x121 && t + 4 <= cos.size()) memcpy(&k, &cos[t], 4);
+    return base + 20 * k + u % 20;
+}
 static bool charaFromExe(const std::string& root, int id, CharaFiles& out) {
     static FNames fn;
     static std::vector<uint8_t> cos;
@@ -1416,6 +1451,9 @@ static bool charaFromExe(const std::string& root, int id, CharaFiles& out) {
     out.skin = path(0x2492 + 2 * (5 * id));
     out.uni = path(costumeFile(r[0]));
     out.ninja = path(costumeFile(r[1]));
+    // E+8 = rec+4 (underwear with the uniform), E+0xC = rec+6 (with the shinobi costume)
+    out.buraUni = path(buraFile(cos, cnt, r[0], r[2]));
+    out.buraNinja = path(buraFile(cos, cnt, r[1], r[3]));
     for (int k = 0; k < 3; k++) {
         if (r[24 + k] == -1) continue;
         std::string h = path(0x5CB + hairIndex(id, r[24 + k]));
@@ -1452,12 +1490,30 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
                 if (charaFromExe(root, atoi(id.c_str()), cf) && fileExists(cf.face)) {
                     std::vector<std::string> sc = {cf.face};
                     for (auto& h : cf.hair) if (fileExists(h)) sc.push_back(h);
-                    if (fileExists(cf.skin)) sc.push_back(cf.skin);
                     // battle start = uniform (E+0); shinobi costume (E+4) only after transformation
                     std::string body = fileExists(cf.uni) ? cf.uni : cf.ninja;
                     if (fileExists(body)) sc.push_back(body);
-                    std::string bura = model + "/Costume/Bura/00_00_H.cat";
-                    if (fileExists(bura)) sc.push_back("tex:" + bura);
+                    // Texture replacements, exe 0x140130A60 in its order (later ones win):
+                    //  costumes: skin00_EE, skin00_nml_EE, skin00_outline_EE, name00_00_EE,
+                    //   name01_00_EE <- face pack (0x282+id); bura00_00_EE, bura00_00_nml_EE,
+                    //   bura00_00_outline_EE, wetbura00_EE <- Bura pack (0x1400A9090);
+                    //   skin00_EE, skin00_outline_EE <- skin pack sknNN (overrides the face pack)
+                    //  face: plNN_face00_EE, plNN_face00_outline_EE, skin00_EE, skin00_outline_EE <- skin pack
+                    //  hair slot k: hair00_EE / hair00_nml_EE <- face pack hairN_EE / hairN_nml_EE,
+                    //   N = E+0x1C+4k (0 in the default equipment, 0x1400A3A90)
+                    auto ovr = [&](const std::string& tgt, const std::string& nm, const std::string& src, const std::string& sn) {
+                        if (!tgt.empty() && fileExists(src)) sc.push_back("ovr:" + tgt + "|" + nm + "|" + src + "|" + sn);
+                    };
+                    const std::string pfx = "pl" + id;
+                    for (auto* cos : {&cf.uni, &cf.ninja}) {
+                        const std::string& bp = cos == &cf.uni ? cf.buraUni : cf.buraNinja;
+                        for (const char* nm : {"skin00_EE", "skin00_outline_EE"}) { ovr(*cos, nm, cf.skin, nm); ovr(*cos, nm, cf.face, nm); }
+                        for (const char* nm : {"skin00_nml_EE", "name00_00_EE", "name01_00_EE"}) ovr(*cos, nm, cf.face, nm);
+                        for (const char* nm : {"bura00_00_EE", "bura00_00_nml_EE", "bura00_00_outline_EE", "wetbura00_EE"}) ovr(*cos, nm, bp, nm);
+                    }
+                    for (const std::string nm : {pfx + "_face00_EE", pfx + "_face00_outline_EE", std::string("skin00_EE"), std::string("skin00_outline_EE")})
+                        ovr(cf.face, nm, cf.skin, nm);
+                    for (auto& h : cf.hair) { ovr(h, "hair00_EE", cf.face, "hair00_EE"); ovr(h, "hair00_nml_EE", cf.face, "hair00_nml_EE"); }
                     std::string scl = root + "/Binary/Param/Player/plbodyscl.bin";
                     if (fileExists(scl)) sc.push_back("scl:" + scl + "#" + id);
                     // own motions first (their ntrl00 is picked), then the common set (0x2750)
@@ -1617,7 +1673,7 @@ static std::string sceneLabel(const std::vector<std::string>& paths) {
     std::string out = "Chara";
     for (auto& p : paths) {
         if (p.rfind("anim:", 0) == 0 || p.rfind("vis:", 0) == 0 || p.rfind("tex:", 0) == 0 ||
-            p.rfind("scl:", 0) == 0) continue;
+            p.rfind("scl:", 0) == 0 || p.rfind("ovr:", 0) == 0) continue;
         std::string b = base(p);
         if (b.size() > 6 && b.compare(b.size() - 6, 6, "_H.cat") == 0) b = b.substr(0, b.size() - 6);
         size_t ci = p.find("/Costume/");
@@ -1711,7 +1767,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("Senran-Switch 0.8.7 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("Senran-Switch 0.8.8 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
