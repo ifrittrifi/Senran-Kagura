@@ -54,3 +54,10 @@ Sumber: daftar file lengkap dari Termux (9.733 file). Ukuran dalam MB. Status me
 | `effect` | 138 | 110.9 | cat×138 | Belum — efek partikel (api, dll.) |
 | `sound` | 255 | 1572.2 | acb×140, awb×111, bin×2, acf×1 | Format standar CRI (ACB/AWB/ACF), belum diuji |
 | `system/font` | 6 | 29.7 | bin×3, lds×3 | Belum |
+
+### Catatan nama file tidak standar (Model/Playable)
+
+- Wajah: `pl20_00`, `pl22_00`–`pl24_00`, `pl27_00`–`pl32_00` berisi `pl00_00_H.cat` (bukan `plNN_00_H.cat`).
+- Rambut: `hr20`, `hr22`–`hr24`, `hr27`–`hr32`, `hr67`, `hr69`–`hr71`, `hr74`–`hr79` berisi `hr00_H.cat`.
+- Tanpa kostum di folder mana pun: pl39–41, pl44–49 (motion tersedia untuk 39–41, 47, 48).
+- Tanpa motion sendiri: pl42–46, pl49–69 (memakai `Motion/Player/plcmn_act.cat`).

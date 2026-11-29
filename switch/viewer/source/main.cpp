@@ -1026,8 +1026,16 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
         for (auto& n : playable) {
             if (n.size() < 7 || n.compare(0, 2, "pl") != 0 || n.compare(4, 3, "_00") != 0) continue;
             std::string id = n.substr(2, 2);
+            // Face: plNN_00/plNN_00_H.cat; some folders hold a differently named file
+            // (pl20, pl22-24, pl27-32: plNN_00/pl00_00_H.cat).
             std::string face = model + "/Playable/" + n + "/" + n + "_H.cat";
-            if (!fileExists(face)) continue;
+            if (!fileExists(face))
+                for (auto& ff : listDir(model + "/Playable/" + n, false))
+                    if (ff.size() > 6 && ff.compare(ff.size() - 6, 6, "_H.cat") == 0) {
+                        face = model + "/Playable/" + n + "/" + ff;
+                        break;
+                    }
+            if (!fileExists(face)) { logf("CHARA %s skipped: no face CAT", n.c_str()); continue; }
             std::vector<std::string> sc = {face};
             // Hair: hrNN/hrNN_H.cat, but some folders hold a differently named file (hr67/hr00_H.cat).
             std::string hair = model + "/Playable/hr" + id + "/hr" + id + "_H.cat";
@@ -1255,7 +1263,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.6.2 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.6.3 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
