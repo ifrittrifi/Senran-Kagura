@@ -174,3 +174,19 @@ Init 0x1402A1B31: ColorScale 1; HighLightDirection (−0.2267, 0.3752, 0.9267, 1
 ## Post-process (shader) [V sebagian]
 
 Shader: #398 tone (m_ToneParam: `x·= y/(x+0.001)`, Reinhard dgn white² = z+1e-7, lalu kontras `0.5 + w·(c − 0.5)` sat), #403/#419 koreksi HSV (m_Correct), #435 LUT 256×16 (RGBTable16x1, blend LutTex→LutBlend oleh cb0.x), #408 komposit glare 6 buffer (bobot 64,32,16,8,4 × cb.y, × 1/127), #400/#413 downsample, #428–437 blur, #389/#392/#393/#397 DOF, #438 filter radial, #404/#425 luminance. Struktur tone di 0x14074B528 (+0x10/+0x14 nilai adaptasi, +0x18 BaseLuma, +0x1C Brightness, +0x20 Contrast). [?] urutan pass & isi cbuffer per pass (0x14028CC00.., 0x1402D1650..).
+
+## cosinfo.bin [V struktur, ? arti sebagian]
+
+Loader 0x1400A2783 (fname 0x382F `Binary/Param/Player/cosinfo.bin`): `u32 1, u32 0, u32 N (70), u32 M (290)`, lalu N rekaman 0x38 B (satu per karakter, indeks = ID karakter), lalu M × 8 B.
+Rekaman → tabel karakter 0x140BEA690 + id·0x1F70:
+- +0x00..+0x06 s16×4 → +0x34/+0x38/+0x3C/+0x40 (+0x34 dipakai memilih file fisika, 0x140177437 → 0x140180710).
+- +0x08 s16×10 item aksesori (−1 kosong; 0..3999 → slot item v mod 800; 4000..4499 → 800 + (v−4000) mod 100; data dari tabel item 0x140CF2E48, rekaman 48 B), +0x1C s16×10 nilai per item → +0x60 + 0x1C·k.
+- +0x30/+0x32/+0x34 s16 → slot 0/1/2 (+0x44/+0x48/+0x4C, divalidasi 0x1400A3600).
+[?] arti tiap angka (ID kostum/rambut/wajah), tabel 290 × 8 B.
+
+## Fisika (Binary/physics) [? sebagian]
+
+- Kelas CParticlePhysics (vtable 0x14064BC18), data statis CStaticPhysicsData. Pemilihan file per kostum 0x14016D583.. (fname 0x2A89.. cate/hr, 0x2B24 Uniform, 0x2B4C Ninja, 0x2B7E Freecos, 0x2C14 NrskCos, 0x2C46 Acc).
+- yure_*.bin: `u32 100, u32 0x37FBA882, u32 partikel (hr_00: 67), u32 link (98, runtime 48 B), u32 18, u32 off1 (0x75C), u32 off2 (0xA80)`, rekaman mulai +0x9C memuat hash tulang (CRC tulang, mis. head 0x09D5BED7) + float. Parser 0x140177070 (fungsi sangat besar, stack 0x1C6A0) belum didekode.
+- collision_*.bin: `u32 jumlah, rekaman…` (dibaca 0x140176C90).
+- BustInfo.bin, adjust_paramator.bin, category_list.bin: belum didekode.
