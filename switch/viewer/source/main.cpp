@@ -37,6 +37,9 @@
 #endif
 
 static const char* kDir = "sdmc:/switch/senran-viewer";
+static const uint32_t kMaxTexDim = 1024;          // see uploadTex()
+static const uint64_t kTexBudget = 160ull << 20;
+static uint64_t g_texBytes = 0;
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
 static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
@@ -256,9 +259,6 @@ struct Scene {
 // Texture memory budget: large stages (bg03 ~160 MB of textures) exhausted memory when
 // launched as an applet. Mip levels above kMaxTexDim are skipped; once a scene passes
 // kTexBudget the cap drops to 512.
-static const uint32_t kMaxTexDim = 1024;
-static const uint64_t kTexBudget = 160ull << 20;
-static uint64_t g_texBytes = 0;
 
 static void logMemory(const char* tag) {
     u64 total = 0, used = 0;
