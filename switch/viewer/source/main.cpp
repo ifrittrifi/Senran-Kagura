@@ -246,7 +246,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; float mpu, height; int group; bool cull; uint8_t sizeBits; GLuint mul = 0, add = 0, blend = 0; float alphaRef = 0.25f; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0, sbo = 0, vbo2 = 0, cbo = 0;
