@@ -285,3 +285,7 @@ Langkah berikut: binding submesh → material → tekstur. Petunjuk dari header 
 - +0x06 u16 = mask atribut vertex: bit3 bobot+indeks tulang (8 B), bit4 normal (4 B), bit10 tangent+binormal (8 B), warna (4 B), lalu UV0 (s16/1024, bisa > 1 untuk tekstur berulang), bit5 UV1 (atlas `_mul`), bit6 UV2. Terbukti: 0x50B7 → stride 28, 0x50F7 → 32, 0x50BF → 36, 0x749F → 40; overlay UV0 pada atlas `bg00_komono01` dan UV1 pada `bg00_komono01_mul` tepat.
 
 Viewer 0.2.0 memakai pemetaan ini untuk menampilkan stage bertekstur (DDS dan GNF).
+
+## GameData/Binary/shader
+
+Hanya berisi tabel parameter: `filed_param.bin` (40.792 byte, 99 entri parameter stage — kandidat cahaya/fog per stage), `hair_color_param.bin`, `hair_object_param.bin`. Shader terkompilasi tidak ada di folder ini; diduga tertanam di `SKBurstReNewal.exe` sebagai blob DXBC. Alat: [senran_exe_shader_extract.py](../analysis/scripts/senran_exe_shader_extract.py).
