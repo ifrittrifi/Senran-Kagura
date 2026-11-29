@@ -187,6 +187,14 @@ Rekaman → tabel karakter 0x140BEA690 + id·0x1F70:
 ## Fisika (Binary/physics) [? sebagian]
 
 - Kelas CParticlePhysics (vtable 0x14064BC18), data statis CStaticPhysicsData. Pemilihan file per kostum 0x14016D583.. (fname 0x2A89.. cate/hr, 0x2B24 Uniform, 0x2B4C Ninja, 0x2B7E Freecos, 0x2C14 NrskCos, 0x2C46 Acc).
-- yure_*.bin: `u32 100, u32 0x37FBA882, u32 partikel (hr_00: 67), u32 link (98, runtime 48 B), u32 18, u32 off1 (0x75C), u32 off2 (0xA80)`, rekaman mulai +0x9C memuat hash tulang (CRC tulang, mis. head 0x09D5BED7) + float. Parser 0x140177070 (fungsi sangat besar, stack 0x1C6A0) belum didekode.
+- yure_*.bin [V struktur, dicek data hr_00]: `u32 100, u32 0x37FBA882, u32 N partikel (67), u32 L link (98), u32 C rantai (18), u32 offPartikel (0x75C), u32 offLink (0xA80)`; +0x1C u32×32 kategori per rantai (−1 = kosong); +0x9C 4 blok parameter × 0x1B0 (tiap blok: s16 +0/+2/+4, u32 +8, u32 +0x144..+0x150, byte +0x154/+0x155/+0x1AC..+0x1AF, 3 sub-blok × 0x68 mulai +0x1D; dibaca 0x140178390..0x14017871D); partikel 12 B {u32 hash tulang, u32 flag (0/1/0x100), u32 0} = (offLink−offPartikel)/12; link 16 B {s16 rantai_a, s16 sendi_a, s16 rantai_b, s16 sendi_b, u32 tipe (0/1), u32} = (ukuran−offLink)/16. Parser 0x140177070 (stack 0x1C6A0); [?] arti angka di blok parameter dan solver per frame.
 - collision_*.bin: `u32 jumlah, rekaman…` (dibaca 0x140176C90).
 - BustInfo.bin, adjust_paramator.bin, category_list.bin: belum didekode.
+
+## Post-process: urutan pass [V]
+
+Shader sistem didaftarkan per tag 4 huruf (0x1402B0ED4..): TONE #398, HSCR #403, HILM #404, CLCR (koreksi warna), BRT0 (bright pass), SBB0 #408 (komposit glare), GLD0 #386, BLH0 #400 / BLV0 (blur H/V), FXAA #410, CP00 #414 (copy), DOF0/DOF1/DOFH/DOFN #389.., LNDP, VLBL.
+Flag ON/OFF rekaman stage: +0x18C → 0x140D1730C (FXAA), +0x18D → 0x140D172DC (tone map), +0x18E → 0x140D17294 (koreksi warna), +0x18F → 0x140D17324 (HSV), +0x190 → 0x140D172D0 (bloom), +0x191 → 0x140D171CC (filter), +0x192 → 0x140D172C8 (DOF).
+Urutan di fungsi utama (0x14028DDA7..): luminance 0x1402C3BD0 ×5 → 0x1402D1780 → TONE (bila 172DC) → bloom (bila 172D0: 0x1402D3720, 0x1402D38D0, 0x1402D3C40 ×2) → DOF (bila 172C8, objek 0x141107160) → koreksi warna CLCR 0x1402D10D0 (bila 17294) → HSV 0x1402D21C0 (bila 17324) → FXAA 0x1402D2400 (bila 1730C) → 0x1402C2510 → filter 0x1402D1310 (bila 171CC).
+TONE (0x1402CD377): struct 0x14074B538 {+0 target lum, +4 lum adaptasi, +8 BaseLuma, +0xC Brightness, +0x10 Contrast}; adaptasi per frame `a += (t − a)·0.01` (0x14028E10A); m_ToneParam = (a, clamp(1 − Brightness, 0, 1), BaseLuma, Contrast). Shader: `c·= y/(x+0.001)`, `c = c(1 + c/(z+1e-7))/(1+c)`, `out = sat(0.5 + w(c − 0.5))`.
+[?] konstanta pass lain (bloom, DOF, CLCR, HSV, filter) — alamat fungsi di atas.
