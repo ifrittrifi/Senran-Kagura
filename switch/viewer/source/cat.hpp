@@ -286,7 +286,13 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
                     else if (ty == 3 && ix < nsub) {
                         if (subMat[ix] < 0) subMat[ix] = cur;
                         if (subGroup[ix] < 0) subGroup[ix] = (int)g;
+                        // a submesh can be drawn by several groups: union of their states/sizes,
+                        // 0 (= all) as soon as one group carries no token
                         if (!subVis[ix]) { subVis[ix] = 1; subSize[ix] = szb; subState[ix] = stb; }
+                        else {
+                            subState[ix] = (subState[ix] && stb) ? (uint8_t)(subState[ix] | stb) : 0;
+                            subSize[ix] = (subSize[ix] && szb) ? (uint8_t)(subSize[ix] | szb) : 0;
+                        }
                     }
                 }
             }

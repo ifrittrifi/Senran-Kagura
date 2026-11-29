@@ -44,7 +44,7 @@ static uint64_t kTexBudget = 160ull << 20;
 static uint64_t g_texBytes = 0;
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
 static const char* kStateNames[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRKS"};
-static const float kLightScale = 2.0f;      // baked lightmaps are stored dark (game applies exposure later)
+static const float kLightScale = 1.2f;      // baked lightmaps are stored dark (game applies exposure later)
 static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
@@ -198,7 +198,8 @@ void main() {
         base = min(diff * lm * vCol.rgb * uLightScale, vec3(1.0));
         l = 1.0;
     } else if (uUseTex > 0.5 && uMode == 3) {
-        vec4 t = texture(uTex, vUv);
+        // light shafts / glows: vertex alpha carries the fade-out gradient
+        vec4 t = texture(uTex, vUv) * vCol;
         oColor = vec4(t.rgb * t.a * 0.6, 1.0);
         return;
     } else if (uUseTex > 0.5) {
@@ -261,6 +262,7 @@ struct GpuMesh {
     bool isFace = false;  // Model/Playable/plNN_00 (face, expression parts per draw group)
     uint32_t ngroups = 0;
     std::vector<std::string> groupTags;
+    uint8_t stateMask = 0;  // union of clothing states this model has (0 = none tagged)
     std::vector<uint8_t> groupVis;  // per draw group, from Motion/*_vis.cat; empty = all visible
 };
 
@@ -638,6 +640,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             logf("    sub %s slots=%d tex=%d mode=%d params=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f", mt.shader[0] ? mt.shader : "----",
                  mt.nslots, s.tex, gs.mode, mt.params[0], mt.params[1], mt.params[2], mt.params[3],
                  mt.params[4], mt.params[5], mt.params[6], mt.params[7]);
+            g.stateMask |= gs.stateBits;
             g.subs.push_back(gs);
         }
         sc.meshes.push_back(std::move(g));
@@ -1124,7 +1127,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.2 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.3 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -1269,12 +1272,18 @@ int main(int argc, char** argv) {
                     glBufferData(GL_SHADER_STORAGE_BUFFER, m.palette.size() * 4, m.palette.data(), GL_STREAM_DRAW);
                     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, boneSsbo);
                 }
+                // Costumes without the selected state (FreeCos etc. carry only NTRL) fall back to
+                // NTRL, else to their first state.
+                int cs = clothState;
+                if (m.stateMask && !(m.stateMask & (1u << cs))) {
+                    cs = (m.stateMask & 1) ? 0 : __builtin_ctz(m.stateMask);
+                }
                 for (auto& s : m.subs) {
                     if (!m.groupVis.empty() && s.group >= 0 && (size_t)s.group < m.groupVis.size() &&
                         !m.groupVis[s.group])
                         continue;
                     if (s.sizeBits && !(s.sizeBits & bodySize)) continue;  // other body-size variant
-                    if (s.stateBits && !(s.stateBits & (1u << clothState))) continue;  // other clothing state
+                    if (s.stateBits && !(s.stateBits & (1u << cs))) continue;  // other clothing state
                     bool tex = useTex && s.tex && !wire;
                     bool blended = tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
                     if (blended != (pass == 1)) continue;
