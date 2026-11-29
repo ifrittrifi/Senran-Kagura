@@ -237,3 +237,12 @@ Alat rekursif [senran_cat_container_tree.py](../analysis/scripts/senran_cat_cont
 ## Pohon container GameData/Model — run v1
 
 4.038 CAT, 0 error, seluruh top-level terbaca sebagai container. Struktur berulang: node `type=1` (tabel di +0x0C) membungkus node `type=0` (tabel di +0x14) yang anak pertamanya adalah record nama. Bagian Field bg00: [0] model `tmd0`, [1] `tmo1` ×16, [2] data `03 00 00 00` (kandidat collision/navmesh), [3] `tmo1`, [4] paket tekstur. Run v1 salah memilih tabel +0x08 pada node tekstur (hanya membaca record nama 0x100 byte), sehingga DDS tidak muncul sebagai leaf. Walker diperbaiki: memilih layout tabel dengan cakupan byte terbesar, mencatat `type` (+0x00) dan 32 byte awal tiap leaf. [Laporan v1](../analysis/reports/senran_model_cat_container_tree_v1.txt).
+
+## Pohon container v2 — format tekstur teridentifikasi
+
+4.038 CAT, 0 error. Aturan container: `type=1` tabel +0x0C, `type=0` tabel +0x14 dengan anak pertama daftar nama (`nama,\r\n`).
+- **Bundle tekstur** (5.967 leaf): `+0x00 hdr = 0x0C + 4×count`, `+0x04 count`, `+0x08 total`, `+0x0C offsets[count]` relatif ke akhir header. Isi: file `DDS ` lengkap (Field/Costume) atau record lain.
+- **GNF (tekstur PS4 Orbis)**: 772 di Playable, 84 di Field (mis. bg12 dan CAT Field tanpa DDS), 7 Obj, 4 Item. Header `GNF `, `0xF8`, versi 2, jumlah tekstur, descriptor T# 32 byte, data mulai 0x100. Contoh descriptor: format GNM 35 (BC1), tile mode 13 (1D thin), type 9 (2D). Tekstur karakter Playable mayoritas GNF → butuh untiling.
+- Leaf lain: `mtl.csv` (daftar material `.bin`), record `03 00 00 00 …` (kandidat collision/data stage), `tmo1` (kandidat animasi/motion).
+
+Alat ekstraksi pertama [senran_cat_extract.py](../analysis/scripts/senran_cat_extract.py): menulis DDS/GNF/tmd0/tmo1/bin ke folder output dengan nama dari daftar nama, untiling GNF tile mode 13 (Morton 8×8) ke DDS, opsi PNG via Pillow. Self-test sintetis (untiling BC1 64×32) lulus. [Laporan v2](../analysis/reports/senran_model_cat_container_tree_v2.txt).
