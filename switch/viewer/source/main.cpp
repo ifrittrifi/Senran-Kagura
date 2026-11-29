@@ -275,6 +275,7 @@ struct Scene {
     uint32_t texLoaded = 0, texFailed = 0;
     float bmin[3] = {0, 0, 0}, bmax[3] = {1, 1, 1};
     uint64_t tris = 0, verts = 0;
+    float bodyScale = 1.0f;  // plbodyscl.bin root scale for this character
     bool ninja = false;  // body costume is Model/Costume/Ninja (face iris variant NNJ)
     std::map<std::string, std::pair<int, int>> matStats;  // shader tag -> (subs, render mode)
     std::vector<sk::Anim> anims;  // character scenes: Motion/Player/plNN_act.cat
@@ -293,6 +294,7 @@ struct Scene {
         pixelsAt.clear();
         texByKey.clear();
         matStats.clear();
+        bodyScale = 1.0f;
         anims.clear();
         anim = -1;
         animTime = 0;
@@ -385,7 +387,7 @@ static std::string texKey(const std::string& path, int g, int e) {
 // Pre-scan: texture names and sizes of every CAT in the scene.
 static void scanSceneTextures(const std::vector<std::string>& paths, Scene& sc) {
     for (auto& pathIn : paths) {
-        if (pathIn.rfind("anim:", 0) == 0 || pathIn.rfind("vis:", 0) == 0) continue;
+        if (pathIn.rfind("anim:", 0) == 0 || pathIn.rfind("vis:", 0) == 0 || pathIn.rfind("scl:", 0) == 0) continue;
         // "tex:" = texture source only (no meshes): Costume/Bura for the bura00_00_EE placeholder
         const std::string path = pathIn.rfind("tex:", 0) == 0 ? pathIn.substr(4) : pathIn;
         FILE* f = fopen(path.c_str(), "rb");
@@ -724,6 +726,23 @@ static void loadAnims(const std::string& path, Scene& sc) {
          sc.anim >= 0 ? sc.anims[sc.anim].name.c_str() : "-");
 }
 
+// Binary/Param/Player/plbodyscl.bin: u32 header size (16), 16 name offsets, then per character
+// (pl00..) 16 bones x {f32 offset[3], f32 scale[3]} (384 bytes) from 0x44. Bone 0 = "offset"
+// (whole body), 7 head, 8/9 bust_R00/L00. Only the whole-body scale is applied for now
+// (bone-name hashes of the skeleton are not decoded yet).
+static void loadBodyScale(const std::string& spec, Scene& sc) {
+    size_t h = spec.rfind('#');
+    if (h == std::string::npos) return;
+    int id = atoi(spec.c_str() + h + 1);
+    FILE* f = fopen(spec.substr(0, h).c_str(), "rb");
+    if (!f) return;
+    float v[6];
+    if (fseeko(f, 0x44 + 384ll * id, SEEK_SET) == 0 && fread(v, 4, 6, f) == 6 && v[4] > 0.5f && v[4] < 1.5f)
+        sc.bodyScale = v[4];
+    fclose(f);
+    logf("body scale pl%02d: %.3f", id, sc.bodyScale);
+}
+
 // Pose all skinned meshes. The mesh with the most bones is the body; face/hair models have
 // their own skeleton rooted at the head: their root attaches to the body bone that is the
 // parent of the first bone they share with the body (by hash), or to that same head bone
@@ -803,6 +822,13 @@ static void poseScene(Scene& sc) {
         evalChain(m, attach >= 0 ? &GB[16 * attach] : nullptr, GX);
     }
     sc.attachLogged = true;
+    // Character height from Binary/Param/Player/plbodyscl.bin ("offset" bone scale)
+    if (sc.bodyScale != 1.0f)
+        for (auto& m : sc.meshes)
+            if (m.skinned)
+                for (size_t k = 0; k < m.palette.size(); k += 16)
+                    for (int c = 0; c < 16; c++)
+                        if ((c & 3) != 3) m.palette[k + c] *= sc.bodyScale;  // rows x,y,z of each column
 }
 
 // Motion/Player/plNN_act_vis.cat: per-motion part visibility. Entry: f32 frame count,
@@ -866,6 +892,7 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
     };
     for (auto& p : paths) {
         if (p.rfind("anim:", 0) == 0) loadAnims(p.substr(5), sc);
+        else if (p.rfind("scl:", 0) == 0) loadBodyScale(p.substr(4), sc);
         else if (p.rfind("vis:", 0) == 0) continue;  // applied after all meshes are loaded
         else if (p.rfind("tex:", 0) == 0) continue;  // textures only (scanSceneTextures)
         else n += loadCatInto(p, sc);
@@ -975,6 +1002,8 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
             // texture is in Model/Costume/Bura/00_00_H.cat (default underwear design 00, colour 00).
             std::string bura = model + "/Costume/Bura/00_00_H.cat";
             if (fileExists(bura)) sc.push_back("tex:" + bura);
+            std::string scl = root + "/Binary/Param/Player/plbodyscl.bin";
+            if (fileExists(scl)) sc.push_back("scl:" + scl + "#" + id);
             std::string act = root + "/Motion/Player/pl" + id + "_act.cat";
             if (fileExists(act)) sc.push_back("anim:" + act);
             std::string vis = root + "/Motion/Player/pl" + id + "_act_vis.cat";
@@ -1081,7 +1110,8 @@ static std::string sceneLabel(const std::vector<std::string>& paths) {
     if (paths.size() == 1) return "Stage " + base(paths[0]);
     std::string out = "Chara";
     for (auto& p : paths) {
-        if (p.rfind("anim:", 0) == 0 || p.rfind("vis:", 0) == 0 || p.rfind("tex:", 0) == 0) continue;
+        if (p.rfind("anim:", 0) == 0 || p.rfind("vis:", 0) == 0 || p.rfind("tex:", 0) == 0 ||
+            p.rfind("scl:", 0) == 0) continue;
         std::string b = base(p);
         if (b.size() > 6 && b.compare(b.size() - 6, 6, "_H.cat") == 0) b = b.substr(0, b.size() - 6);
         size_t ci = p.find("/Costume/");
@@ -1139,7 +1169,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.7 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.8 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);

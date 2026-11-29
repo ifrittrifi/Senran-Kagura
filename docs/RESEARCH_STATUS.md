@@ -335,3 +335,8 @@ Model wajah pl34 punya 9 draw group, tetapi entri `ct_face_defa` di `_vis.cat` h
 ## Tekstur pakaian dalam (bura)
 
 Kostum menyimpan `bura00_00_EE` sebagai placeholder 4×4 dengan alpha 0, sehingga bagian bra/pakaian dalam (contoh pl25 group 18/20, BRK0) terbuang oleh alpha test. Tekstur aslinya ada di `Model/Costume/Bura/00_00_H.cat` (desain 00, warna 00). Viewer 0.5.6 ikut memindai CAT itu untuk resolusi tekstur berdasarkan nama.
+
+## Binary/Param/Player (awal)
+
+- `plbodyscl.bin`: header 16 byte + 16 offset nama tulang (`offset, hips_AS00, hips_AS01, lback, uback, thorax, neck, head, bust_R00, bust_L00, elbow_*_AS00, groin_*_AS00, knee_*_AS00`), lalu per karakter pl00–pl69 (70 entri) 16 × {f32 offset[3], f32 scale[3]} = 384 byte mulai 0x44. Contoh: pl00 tinggi 0.94, pl25 1.06, pl24 bust 0.65/0.65/0.60. Viewer 0.5.8 menerapkan skala seluruh badan; skala per tulang menunggu algoritma hash nama tulang (belum cocok dengan CRC32/FNV/djb2/sdbm/x65599/OAAT).
+- `cosinfo.bin`: header (1, 0, 70, 290); 70 record karakter × 56 byte, lalu 290 entri × 8 byte (per kostum). Arti field belum dipetakan.
