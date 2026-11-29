@@ -45,7 +45,6 @@ static uint64_t g_texBytes = 0;
 // m_SasParameter.x time unit is not yet known; tuned on hardware against the game.
 static const char* kStateNames[] = {"NTRL", "BRK0", "BRK1", "BRK2", "BRK3", "BRKS"};
 static const float kLightScale = 1.0f;      // baked lightmaps are stored dark (game applies exposure later)
-static const float kFlowTimeScale = 1.0f;   // waterfall / flowing layers (MTA*)
 static const float kWaterSpeed = 0.08f;     // water surface drift (WTR*), uv per second
 static FILE* g_log = nullptr;
 
@@ -139,6 +138,9 @@ uniform sampler2D uBlendMap; // MT* blendMap (uv1)
 uniform float uAlphaRef;     // m_Param[0].w: discard if alpha <= ref
 uniform float uLightScale;
 uniform int uDebug;          // 1: colour by material handling
+uniform float uSasX;         // m_SasParameter.x = 0.4 + game seconds (exe 0x1402A3950)
+uniform vec4 uFls;           // FLS0 params p0..p3
+uniform float uFls4;         // FLS0 p4
 uniform int uSkinned;        // characters: textures carry painted (toon) shading -> unlit, no fog
 uniform float uUseTex;
 uniform int uMode;        // 0 opaque, 1 flowing alpha (MTA*), 2 water (WTR*)
@@ -160,14 +162,34 @@ void main() {
     float alpha = 1.0;
     vec3 V = normalize(uEye - vWorld);
     if (uUseTex > 0.5 && uMode == 1) {
-        // Game shader (e.g. VS #46): t = 1 + m_SasParameter.x,
-        // uv0 += t * (P1.x, -P1.y), layer2 offset = t * (P1.z, -P1.w).
-        vec4 a = texture(uTex, vUv + uScroll.xy * uTime);
-        vec4 b = texture(uTex, vUv + uScroll.zw * uTime);
-        vec4 t = max(a, b);
-        if (t.a < 0.02) discard;
-        base = t.rgb;
-        alpha = t.a;
+        // MTA* VS #156/#78/#255/#260: t = 1 + m_SasParameter.x; uvA = uv + t*(P1.x, -P1.y),
+        // uvB = uv + t*(P1.z, -P1.w). PS #93/#313: (colorMap(uvA) * (multi+add)(uv1)
+        // + colorMap2(uvB)) * vertex colour * 0.5; alpha test m_Param[0].w.
+        float t = 1.0 + uSasX;
+        vec2 uvA = vUv + t * vec2(uScroll.x, -uScroll.y);
+        vec2 uvB = vUv + t * vec2(uScroll.z, -uScroll.w);
+        vec4 c0 = texture(uTex, uvA);
+        if (c0.a <= uAlphaRef) discard;
+        vec3 lm = texture(uMulMap, vUv12.xy).rgb + texture(uAddMap, vUv12.xy).rgb;
+        vec4 c2 = texture(uTex2, uvB);
+        base = (c0.rgb * lm + c2.rgb) * vCol.rgb * 0.5;
+        alpha = (c0.a + c2.a) * vCol.a * 0.5;
+        l = 1.0;
+    } else if (uUseTex > 0.5 && uMode == 6) {
+        // FLS0 PS #102: two flow-mapped layers. time = p0 * m_SasParameter.x, cycles p2 / p4,
+        // strengths p1 / p3; layer 1 on uv1; out = mix(L0, L1, L1.a * vertex alpha).
+        float tt = uFls.x * uSasX;
+        float ph0 = tt / uFls.z, ph1 = tt / uFls4;
+        float z0 = fract(ph0 * 0.5), y0 = fract(ph0 * 0.5 + 0.5);
+        float w0 = z0 > 0.5 ? 2.0 * (1.0 - z0) : 2.0 * z0;
+        vec2 f0 = (texture(uMulMap, vUv).xy * 2.0 - 1.0) * uFls.y;
+        vec4 L0 = mix(texture(uTex, vUv + f0 * y0), texture(uTex, vUv + f0 * z0), w0);
+        float z1 = fract(ph1 * 0.5), y1 = fract(ph1 * 0.5 + 0.5);
+        float w1 = z1 > 0.5 ? 2.0 * (1.0 - z1) : 2.0 * z1;
+        vec2 f1 = (texture(uAddMap, vUv12.xy).xy * 2.0 - 1.0) * uFls.w;
+        vec4 L1 = mix(texture(uTex2, vUv12.xy + f1 * y1), texture(uTex2, vUv12.xy + f1 * z1), w1);
+        vec4 o = mix(L0, L1, L1.a * vCol.a);
+        base = o.rgb;
         l = 1.0;
     } else if (uUseTex > 0.5 && uMode == 2) {
         // Game shader (water VS #374 / PS #227): two normal maps,
@@ -216,7 +238,8 @@ void main() {
         // 0 fallback = magenta, 1 flow = cyan, 2 water = blue, 3 additive = yellow,
         // 4 lightmapped = green, 5 terrain blend = orange
         vec3 mc = uMode == 1 ? vec3(0, 1, 1) : uMode == 2 ? vec3(0.1, 0.3, 1) : uMode == 3 ? vec3(1, 1, 0)
-                : uMode == 4 ? vec3(0.2, 1, 0.2) : uMode == 5 ? vec3(1, 0.55, 0) : vec3(1, 0, 1);
+                : uMode == 4 ? vec3(0.2, 1, 0.2) : uMode == 5 ? vec3(1, 0.55, 0)
+                : uMode == 6 ? vec3(0.6, 0.3, 1) : vec3(1, 0, 1);
         if (uUseTex < 0.5) mc = vec3(0.5);
         oColor = vec4(mc * (0.35 + 0.65 * dot(base * l, vec3(0.333))), alpha);
         return;
@@ -639,8 +662,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                     if (!gs.tex2) gs.tex2 = gs.tex;
                 }
             } else if (!memcmp(mt.shader, "VFG", 3) || !memcmp(mt.shader, "LMB", 3) ||
-                       !memcmp(mt.shader, "LMP", 3) || !memcmp(mt.shader, "AD", 2) ||
-                       !memcmp(mt.shader, "SUN", 3)) {
+                       !memcmp(mt.shader, "LMP", 3) || !memcmp(mt.shader, "AD", 2)) {
                 // AD* (ADSC: sun / moon halo, black background) are additive as well
                 // light shafts / fog volumes / lamp glow: additive, drawn after opaque geometry
                 gs.mode = 3;
@@ -648,17 +670,27 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             } else {
                 if (!memcmp(mt.shader, "MTA", 3)) {
                     gs.mode = 1;
-                    // m_Param[1] = params[4..7]: uv += t * (p4, -p5), layer 2 t * (p6, -p7)
-                    for (int k = 0; k < 4; k++) {
-                        float v = mt.nparams > 4 + k ? mt.params[4 + k] : 0;
-                        gs.scroll[k] = ((k & 1) ? -v : v) * kFlowTimeScale;
+                    // m_Param[1] = params[4..7] (raw; the shader applies t and the signs)
+                    for (int k = 0; k < 4; k++) gs.scroll[k] = mt.nparams > 4 + k ? mt.params[4 + k] : 0;
+                    gs.alphaRef = mt.nparams > 3 ? mt.params[3] : 0.0f;
+                    if (md.uvOff) {
+                        gs.mul = getTex(mi, mt.nslots > 2 ? mt.slots[2] : -1);
+                        gs.add = getTex(mi, mt.nslots > 3 ? mt.slots[3] : -1);
+                        gs.tex2 = getTex(mi, mt.nslots > 4 ? mt.slots[4] : -1);
                     }
+                } else if (!memcmp(mt.shader, "FLS", 3) && md.uvOff && mt.nslots >= 4) {
+                    gs.mode = 6;  // slots: colorMap, flowMap, colorMap1, flowMap1
+                    gs.mul = getTex(mi, mt.slots[1]);
+                    gs.tex2 = getTex(mi, mt.slots[2]);
+                    gs.add = getTex(mi, mt.slots[3]);
+                    for (int k = 0; k < 5; k++) gs.prm[k] = k < mt.nparams ? mt.params[k] : 1.0f;
                 }
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
                 // Lightmapped stage materials: slots colorMap, speculerMap, multiMap, addMap
                 // [, colorMap2, blendMap, speculerMap2 for MT*].
                 bool bg = !memcmp(mt.shader, "BG", 2) || (!memcmp(mt.shader, "MT", 2) && mt.shader[2] != 'A') ||
-                          !memcmp(mt.shader, "NRS", 3);  // NRS*: PS #306/#215, same lighting as BGS
+                          !memcmp(mt.shader, "NRS", 3) ||  // NRS*: PS #306/#215, same lighting as BGS
+                          !memcmp(mt.shader, "SUN", 3);    // SUN0: table -> VS #47 / PS #315 (= BGS0)
                 if (gs.mode == 0 && gs.tex && bg && md.bones.empty() && md.hasUv1 && mt.nslots >= 4) {
                     gs.mul = getTex(mi, mt.slots[2]);
                     gs.add = getTex(mi, mt.slots[3]);
@@ -1018,22 +1050,6 @@ static bool loadScene(const std::vector<std::string>& paths, Scene& sc) {
         else n += loadCatInto(p, sc);
     }
     applyVis();
-    // Same uv speed looks faster on strongly stretched falls. Falling sheets (height > 1 m)
-    // are matched to the world-space speed of the least stretched fall (tuned on hardware:
-    // the small fall at material speed looks right, the tall one was too fast). Flat flow
-    // sheets keep the material speed.
-    float minMpu = 0;
-    for (auto& m : sc.meshes)
-        for (auto& gsb : m.subs)
-            if (gsb.mode == 1 && gsb.height > 1.0f && gsb.mpu > 0 && (minMpu == 0 || gsb.mpu < minMpu))
-                minMpu = gsb.mpu;
-    for (auto& m : sc.meshes)
-        for (auto& gsb : m.subs)
-            if (gsb.mode == 1 && gsb.height > 1.0f && gsb.mpu > 0) {
-                float k = minMpu / gsb.mpu;
-                for (int c = 0; c < 4; c++) gsb.scroll[c] *= k;
-                logf("  fall sheet: h=%.1f %.2f m/uv -> speed x%.2f", gsb.height, gsb.mpu, k);
-            }
     logf("scene: files=%zu meshes=%d verts=%llu tris=%llu textures=%u (failed %u) "
          "bbox=(%.2f %.2f %.2f)-(%.2f %.2f %.2f)",
          paths.size(), n, (unsigned long long)sc.verts, (unsigned long long)sc.tris, sc.texLoaded,
@@ -1337,7 +1353,7 @@ static void saveShot() {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.7.0 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.7.1 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
@@ -1381,6 +1397,9 @@ int main(int argc, char** argv) {
     glUniform1f(glGetUniformLocation(prog, "uLightScale"), kLightScale);
     GLint uAlphaRef = glGetUniformLocation(prog, "uAlphaRef");
     GLint uUvOfs = glGetUniformLocation(prog, "uUvOfs");
+    GLint uSasX = glGetUniformLocation(prog, "uSasX");
+    GLint uFls = glGetUniformLocation(prog, "uFls");
+    GLint uFls4 = glGetUniformLocation(prog, "uFls4");
     GLint uDebug = glGetUniformLocation(prog, "uDebug");
 
     std::vector<std::vector<std::string>> cats = listScenes(argc > 0 ? argv[0] : nullptr);
@@ -1472,6 +1491,9 @@ int main(int argc, char** argv) {
         glPolygonMode(GL_FRONT_AND_BACK, wire ? GL_LINE : GL_FILL);
         float now = (float)((armTicksToNs(armGetSystemTick()) / 1000000ull) % 100000000ull) / 1000.0f;
         glUniform1f(uTime, now);
+        // m_SasParameter.x: starts at 0.4, += frame delta * game speed / 60 each frame (exe
+        // 0x1402A3950, constants 0x1406AC0D0 / 0x1406A90C0) = 0.4 + elapsed game seconds.
+        glUniform1f(uSasX, 0.4f + fmodf(now, 3600.0f));
         for (int pass = 0; pass < 2; pass++) {  // opaque, then blended
             if (pass == 1) {
                 glEnable(GL_BLEND);
@@ -1525,9 +1547,13 @@ int main(int argc, char** argv) {
                         glUniform4fv(uScroll, 1, z);
                     }
                     glUniform2fv(uUvOfs, 1, uvo);
+                    if (s.mode == 6) {
+                        glUniform4f(uFls, s.prm[0], s.prm[1], s.prm[2] != 0 ? s.prm[2] : 1.0f, s.prm[3]);
+                        glUniform1f(uFls4, s.prm[4] != 0 ? s.prm[4] : 1.0f);
+                    }
                     glUniform1f(uTile, s.tile);
-                    glUniform1f(uAlphaRef, s.mode >= 4 ? s.alphaRef : 0.25f);
-                    if (tex && s.mode >= 4) {
+                    glUniform1f(uAlphaRef, (s.mode >= 4 || s.mode == 1) ? s.alphaRef : 0.25f);
+                    if (tex && (s.mode >= 4 || s.mode == 1)) {
                         glActiveTexture(GL_TEXTURE2);
                         glBindTexture(GL_TEXTURE_2D, s.mul);
                         glActiveTexture(GL_TEXTURE3);
@@ -1568,12 +1594,12 @@ int main(int argc, char** argv) {
                     hud.text(16, 122, "magenta=not implemented  green=lightmap  orange=terrain blend", 1.5f, 1, 0.5f, 1);
                     hud.text(16, 144, "cyan=flow  blue=water  yellow=additive  grey=no texture", 1.5f, 0.6f, 1, 1);
                     int y = 172;
-                    static const char* mn[] = {"NOT IMPL", "flow", "water", "additive", "lightmap", "blend"};
+                    static const char* mn[] = {"NOT IMPL", "flow", "water", "additive", "lightmap", "blend", "flowmap"};
                     for (auto& kv : sc.matStats) {
                         if (y > 660) break;
                         int md = kv.second.second;
                         snprintf(line, sizeof line, "%s x%d  %s", kv.first.c_str(), kv.second.first,
-                                 md >= 0 && md <= 5 ? mn[md] : "?");
+                                 md >= 0 && md <= 6 ? mn[md] : "?");
                         hud.text(16, y, line, 1.5f, md == 0 ? 1.0f : 0.6f, md == 0 ? 0.3f : 1.0f, md == 0 ? 1.0f : 0.6f);
                         y += 20;
                     }

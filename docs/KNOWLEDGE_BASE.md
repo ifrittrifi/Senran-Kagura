@@ -57,7 +57,10 @@ Aturan: tidak ada nilai [A] yang boleh dibawa ke gameplay tanpa diganti [V]. Saa
 | V | WTR0 VS #235/PS #234: normal `t2((uv − P1.xy)·9)`, `t3((uv − P1.zw)·9)`, P1 = m_Param[1] (kurva) |
 | V | MTA VS #156: `uv0 = uv + (1 + m_SasParameter.x)·(P1.x, −P1.y)`, lapis 2 `(P1.z, −P1.w)` |
 | V | FLS0 PS #102: flow map dua fase, waktu `m_Param[0].x × m_SasParameter.x`, siklus p2/p4, kekuatan p1/p3 |
-| V | cbuffer global di exe: `Param` 0x1411A37A0 (208 B), `Color` 0x1411A36D0 (208 B); `m_SasParameter` = Color+0xA0 = 0x1411A3770, nilai awal (0.4, 0.3, 0.3, 2.5) dari 0x1406AC0D0 (init 0x1402A18FA); setter 0x1402A3860 |
+| V | Unggah cbuffer (exe 0x1402A2200…): bit dirty 0x140D17B5C — 0x4 slot 2, 0x8 slot 3 (sumber 0x140DA5980), 0x10 slot 4 `Param` (0x1411A37A0), 0x20 slot 5 **`Color` dari 0x140DA5A20** |
+| V | `m_SasParameter` = 0x140DA5AC0; nilai awal (0.4, 0.3, 0.3, 2.5); tiap frame `x += delta_frame × kecepatan_game × (1/60)` (exe 0x1402A3950, 0x140083C80, 0x1401A92B0); delta_frame = 1.0 pada 60 fps (timer 0x14074B1A0, target 0x3C), kecepatan_game 0x14070BB3C = 1.0 (0.1 saat slow motion). Jadi `Sas.x = 0.4 + detik permainan` |
+| V | Blok 0x1411A36D0 (salinan Color lain, bit 0x4) tidak dipakai shader slot 5 |
+| ? | Arti flag tabel shader (disimpan di record program +0x20, exe 0x1402B2E40): belum diketahui pengaruhnya ke blend |
 | V | Flag tabel shader: SUN0 flag 0 (opaque + alpha test, **bukan aditif**); ADSC/ADTR/BAD0/BAR0 = 1; SBSC/BAR1 = 2; LMB/NEB = 6; PRN0 = 9 |
 
 ## 5. Collision
@@ -73,9 +76,9 @@ Aturan: tidak ada nilai [A] yang boleh dibawa ke gameplay tanpa diganti [V]. Saa
 | Lokasi | Asumsi | Pengganti yang dicari |
 |---|---|---|
 | main.cpp `kLightScale` 1.0 | pengali lightmap | m_FieldColorScale / exposure post-process per stage |
-| main.cpp mode 1 (MTA) | `uScroll = param × waktu(detik)`, plus normalisasi kecepatan air terjun tinggi (hasil uji) | nilai `m_SasParameter.x` per frame |
+| main.cpp blend MTA/WTR/aditif | MTA dan WTR digambar alpha blend, VFG/LMB/LMP/AD* aditif | arti flag tabel shader |
 | main.cpp mode 3 | aditif `rgb × a × 0.6` | blend state per flag tabel shader |
-| main.cpp SUN0 | digambar aditif | tabel exe: opaque + alpha test (koreksi diperlukan) |
+| main.cpp SUN0 | sekarang = rumus BGS (VS #47 / PS #315), blend mengikuti BGS | arti flag tabel shader |
 | main.cpp karakter | tanpa pencahayaan, tanpa fog | shader SKC0/CSB0 (#202/#369) |
 | main.cpp fog | warna dan jarak tetap | m_NearFogColor/m_FarFogColor/m_FogParameter per stage |
 | main.cpp status pakaian | default BRK0, fallback NTRL | status awal pertarungan dari kode game |
@@ -88,7 +91,6 @@ Aturan: tidak ada nilai [A] yang boleh dibawa ke gameplay tanpa diganti [V]. Saa
 
 | Pertanyaan | Petunjuk di exe |
 |---|---|
-| Siapa yang mengubah `m_SasParameter` per frame (air terjun MTA, langit FLS0) | penulis 0x1411A3770 (hanya init + setter 0x1402A3860 tanpa pemanggil langsung); cari salinan blok Color atau buffer Color lain |
 | Parameter warna/fog/cahaya per stage | `filed_param` / `CFieldCtrl` / `CField` (vtable 0x14062C9F8) |
 | Arti kolom `cosinfo.bin` | `CDressingRoomChara`, `CPlayerCtrl::Create`, `TLoadStaticData` |
 | Format penuh `touch_*` dan cara uji tabrak | `Engine\Touch\CChkPolyTch.cpp` (vtable 0x140623478), `CPolyTouch::SetBuffer`, `CIndivPolyTch::SetBuffer` |
