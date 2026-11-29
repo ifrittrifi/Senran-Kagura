@@ -107,14 +107,15 @@ private:
 };
 
 // tmd0 header (see docs/RESEARCH_STATUS.md):
-//  +0x06 u16 vertex attribute mask   +0x40 u16 refs (3 per submesh, type<<12|idx)
+//  +0x06 u16 vertex attribute mask (bit 0x400 = skin weights+indices at +12, bit 0x8 = tangent
+//  after the normal; checked on all 59 local tmd0: weights sum to 255 exactly when 0x400 is set)   +0x40 u16 refs (3 per submesh, type<<12|idx)
 //  +0x48 material records (20 B)     +0x68 submesh table (16 B)
 //  +0x70 u16 index buffer            +0x78 texture table (12 B)  +0x88 slot table (12 B)
 //  +0x90 vertex buffer
 //  +0xB4 ref count  +0xB8 material count  +0xC8 submesh count  +0xCC triangle count
 //  +0xD0 texture count  +0xD8 slot count  +0xDC vertex count
-// Vertex: pos f32x3, [mask bit3: weights+indices 8B], [bit4: normal 4B],
-//         [bit10: tangent+binormal 8B], color 4B, uv0 s16x2/1024, [uv1], [uv2].
+// Vertex: pos f32x3, [bit10 0x400: weights u8x4 + indices u8x4], [bit4: normal 4B],
+//         [bit3: tangent 8B], color 4B, uv0 s16x2/1024, [uv1], [uv2].
 inline uint32_t uv0Offset(uint32_t mask) {
     return 12 + ((mask & 0x8) ? 8 : 0) + ((mask & 0x10) ? 4 : 0) + ((mask & 0x400) ? 8 : 0) + 4;
 }
@@ -177,7 +178,7 @@ inline bool load_tmd0(CatReader& r, uint64_t start, uint64_t size, MeshData& out
     }
 
     // skin weights/indices
-    if (mask & 0x8) {
+    if (mask & 0x400) {
         out.skin.resize(8ull * nvtx);
         for (uint32_t i = 0; i < nvtx; i++)
             memcpy(&out.skin[8ull * i], h + vb + (size_t)i * stride + 12, 8);
@@ -411,13 +412,16 @@ inline std::vector<std::string> parseNames(const std::string& txt) {
 
 // Collect tmd0 leaves and texture groups in file order. A type-0 node whose first child is
 // a name list and that yields exactly one texture group gives that group its names.
+// meshNames (optional) gets one entry per mesh: the name from a sibling name list
+// (Field CATs: 00/00/00 = "bg16_00,bg16_00_a,..." + one tmd0 per name), else "".
 inline void collect(CatReader& r, uint64_t start, uint64_t size,
                     std::vector<std::pair<uint64_t, uint64_t>>& meshes,
-                    std::vector<TexGroup>& groups, int depth = 0) {
+                    std::vector<TexGroup>& groups, int depth = 0,
+                    std::vector<std::string>* meshNames = nullptr) {
     std::vector<std::pair<uint32_t, uint32_t>> kids;
     if (depth < 10 && r.node(start, size, kids)) {
         std::vector<std::string> names;
-        size_t before = groups.size();
+        size_t before = groups.size(), meshBefore = meshes.size();
         for (size_t i = 0; i < kids.size(); i++) {
             auto& k = kids[i];
             if (!k.second) continue;
@@ -434,15 +438,21 @@ inline void collect(CatReader& r, uint64_t start, uint64_t size,
                     names.clear();
                 }
             }
-            collect(r, start + k.first, k.second, meshes, groups, depth + 1);
+            collect(r, start + k.first, k.second, meshes, groups, depth + 1, meshNames);
         }
         if (!names.empty() && groups.size() == before + 1 && groups.back().names.empty())
             groups.back().names = names;
+        if (meshNames && !names.empty() && meshes.size() - meshBefore == names.size())
+            for (size_t i = 0; i < names.size(); i++) (*meshNames)[meshBefore + i] = names[i];
         return;
     }
     uint8_t m[4];
     if (size < 16 || !r.read(start, m, 4)) return;
-    if (!memcmp(m, "tmd0", 4)) { meshes.push_back({start, size}); return; }
+    if (!memcmp(m, "tmd0", 4)) {
+        meshes.push_back({start, size});
+        if (meshNames) meshNames->resize(meshes.size());
+        return;
+    }
     if (!memcmp(m, "GNF ", 4)) { groups.push_back(TexGroup{start, size, true, {}, {}}); return; }
     TexGroup g;
     if (parseBundle(r, start, size, g)) groups.push_back(std::move(g));

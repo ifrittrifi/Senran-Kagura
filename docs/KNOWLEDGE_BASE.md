@@ -134,3 +134,20 @@ Loader exe 0x14018B166 (record = 0x194 B, first at file 0x70B730, row order = De
 Stage PS tail (#93/#306/#234/#261/#123/#51): `x = c·FCS.xyz; f = saturate((0.01·far − |P−eye|)/(0.01·far − 0.01·near))` (VS #156 o10);
 `r = mix(fog.rgb, x, f); out = mix(r, x, 1 − fog.a)`. LMB #129: `out = c·FCS` (no fog). Shadow: `mix(shadow.rgb, 1, …)` with `min(1−v.z, shadow.a)`.
 Tool: analysis/scripts/senran_postfx_extract.py → postfx.txt (viewer 0.7.3 uses FCS + fog).
+
+## Animasi node stage (tmo1 float) [V]
+
+- tmo1 +0x08 u16 flag → format key (exe 0x1402A8F60, loader 0x1402A75F0): bit1 = key 16 B, bit0 = key 8 B `{u16 frame, u16, f32}`, selain itu 4 B `{u16 frame, i16}`. Karakter: flag 0x20/0x70 (4 B). Stage: 0x11/0x21/0x31 (8 B).
+- Evaluator float 0x1402A8670: nilai mentah (translasi delta di atas bind, rotasi radian, skala default 1), **tanpa interpolasi**: key dengan frame terbesar ≤ (int)frame, key terakhir bila frame ≥ frame terakhir (0x1402AC4B0). Evaluator i16 0x1402A8760: T / pembagi(+0x0C), R × 2π/65535 (0x1406AB6C0), S × 0.01 (default 100).
+- Translasi karakter = delta di atas bind (data: bust bone key 0 vs bind −0.06).
+- Mask vertex tmd0: **bit 0x400 = bobot+indeks skin (8 B di +12)**, bit 0x8 = tangent setelah normal. Dicek di 59 tmd0: bobot berjumlah 255 tepat bila 0x400. bg16_01 / bg19_07..11 ternyata ber-skin (mask 0x74B7).
+- bg16_01 (lava): bone 1 T = (0, 52.55→52.60, 243.83→243.94), bone 2–19 rantai riak kecil; bg19: roda gigi (R 0..2π), naik-turun T ±0.5.
+- [A] periode: frame 0..frames (61 key untuk 60 frame) → wrap frames+1, seperti player exe (0x1402C1340: time > frames → 0).
+
+## Pass model field [V]
+
+- CField 0x14015E3C6: nama model mengandung `_o` → pass 1, else `_a` → pass 2, else pass 0. `_s` = sky (indeks di CField +0x6E8 / +0x6EC (`_s` + `_o`) / +0x6F0 (`_s` + `_a`)); matriks sky di-reset identitas tiap update (0x14015E790), tidak mengikuti kamera.
+- Pass 0/1: blend state 8 (off) dipaksa (0x14014086B). Pass 2: +0xC4 = 1 → blend state = flag tabel shader per material (0x1402BB192), depth write [?].
+- Data: semua MTA3/WTR0/SUN0/ADSC ada di model `_a`; NRSC & VFG0 juga muncul di model non-`_a` (digambar tanpa blending, alpha test tetap).
+- Model tag FRD0/FRD2/BDS0/BDS2 (0x14013FEB0) dicek untuk pass 2 karakter; tag ini tidak ada di tabel shader 209 entri.
+- tmd0 +0x80 / +0xD4 (1 rekaman 64 B: f32 1,1,0.78…, lalu posisi) hanya di bg26 (bg06_00, bg06_00_a) [?].

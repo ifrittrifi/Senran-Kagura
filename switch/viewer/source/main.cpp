@@ -299,6 +299,7 @@ struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float s
     float prm[8] = {};
     uint32_t aStart[8] = {};
     uint16_t aCount[8] = {};
+    int tableFlag = 0;           // shader-table flag of the material tag (blend state in the _a pass)
     bool noFog = false;          // LMB PS #129: colour * m_FieldColorScale only, no fog term
 };
 
@@ -311,6 +312,8 @@ struct GpuMesh {
     std::vector<float> invBind, palette;  // 16 floats per bone
     bool skinned = false;
     bool isBody = false;  // loaded from Model/Costume (the character's body)
+    int fieldPass = 0;    // Field model pass from its name (exe 0x14015E3C6): "_o" 1, "_a" 2, else 0
+    bool field = false;   // mesh from a Field CAT (posed by poseStage, never attached to a body)
     int stageAnim = -1;   // Field CATs: index into Scene::stageAnims (node animation, e.g. bg16 lava)
     bool isFace = false;  // Model/Playable/plNN_00 (face, expression parts per draw group)
     uint32_t ngroups = 0;
@@ -515,6 +518,7 @@ static void applyBlend(int i) {
                                  GL_ONE_MINUS_DST_COLOR, GL_SRC_COLOR, GL_SRC_COLOR, GL_SRC_COLOR};
     static const GLenum dst[] = {GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE, GL_DST_COLOR,
                                  GL_ONE_MINUS_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE};
+    if (i == 8 || i == 9) { glBlendFunc(GL_ONE, GL_ZERO); glBlendEquation(GL_FUNC_ADD); return; }  // blending off
     if (i < 0 || i > 7) i = 0;
     glBlendFunc(src[i], dst[i]);
     glBlendEquation((i == 2 || i == 7) ? GL_FUNC_REVERSE_SUBTRACT : GL_FUNC_ADD);
@@ -539,7 +543,8 @@ static int loadCatInto(const std::string& path, Scene& sc) {
 
     std::vector<std::pair<uint64_t, uint64_t>> meshList;
     std::vector<sk::TexGroup> groups;
-    sk::collect(r, 0, size, meshList, groups);
+    std::vector<std::string> meshNames;
+    sk::collect(r, 0, size, meshList, groups, 0, &meshNames);
     logf("%s: tmd0=%zu texture groups=%zu", path.c_str(), meshList.size(), groups.size());
     // Field CATs carry one tmo1 per model (bg16: 05_bg16_01 has 60 frames / 20 bones of node
     // animation, the rest are empty). Same order as the tmd0 list.
@@ -680,6 +685,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             g.isBody = path.find("/Costume/") != std::string::npos;
             g.isFace = path.find("/Playable/pl") != std::string::npos;
             g.stageAnim = meshAnim[mi];
+            g.field = path.find("/Field/") != std::string::npos;
         }
         glGenBuffers(1, &g.ebo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ebo);
@@ -803,6 +809,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             // Back-face culling (front = CCW; verified against stored vertex normals) for opaque
             // stage geometry: thin walls otherwise show their inner faces / z-fight. Grass and
             // leaves (BGG*) and skinned characters stay double-sided.
+            gs.tableFlag = blendFlagFor(mt.shader);
             gs.cull = (gs.mode == 0 || gs.mode == 4 || gs.mode == 5) && md.bones.empty() && memcmp(mt.shader, "BGG", 3) != 0;
             texd += gs.tex != 0;
             logf("    sub %s slots=%d tex=%d mode=%d params=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f", mt.shader[0] ? mt.shader : "----",
@@ -811,6 +818,14 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             g.stateMask |= gs.stateBits;
             g.sizeMask |= gs.sizeBits;
             g.subs.push_back(gs);
+        }
+        if (path.find("/Field/") != std::string::npos) {
+            g.field = true;
+            const std::string& nm = mi < meshNames.size() ? meshNames[mi] : std::string();
+            // exe 0x14015E3C6: strstr "_o" -> pass 1, else "_a" -> pass 2 (transparent: material
+            // blend flags apply, 0x14014087D / 0x1402BB192), else pass 0 (blend state 8 = off)
+            g.fieldPass = nm.find("_o") != std::string::npos ? 1 : nm.find("_a") != std::string::npos ? 2 : 0;
+            logf("  field model %s: pass %d", nm.c_str(), g.fieldPass);
         }
         sc.meshes.push_back(std::move(g));
         sc.tris += md.idx.size() / 3;
@@ -955,10 +970,12 @@ static void loadPostFx(const std::string& stage, Scene& sc) {
 // found for an earlier model (hair shares no bone with the body).
 static void poseStage(Scene& sc) {
     for (auto& m : sc.meshes) {
-        if (!m.skinned) continue;
+        if (!m.skinned || !m.field) continue;
         static const sk::Anim kNone;
         const sk::Anim& A = (m.stageAnim >= 0 && m.stageAnim < (int)sc.stageAnims.size()) ? sc.stageAnims[m.stageAnim] : kNone;
-        float frame = A.frames ? fmodf(sc.animTime * 60.0f, (float)A.frames) : 0.0f;
+        // keys run 0..frames (bg16_01: 61 keys for 60 frames) -> period frames + 1 [A: same wrap
+        // as the exe anim players, time > frames -> 0, 0x1402C1340]
+        float frame = A.frames ? fmodf(sc.animTime * 60.0f, (float)A.frames + 1.0f) : 0.0f;
         size_t nb = m.bones.size();
         std::vector<float> G(16 * nb, 0.0f);
         for (size_t i = 0; i < nb; i++) {
@@ -974,19 +991,20 @@ static void poseStage(Scene& sc) {
 static void poseScene(Scene& sc) {
     bool chara = false;
     for (auto& m : sc.meshes) if (m.isBody || m.isFace) chara = true;
-    if (!chara) { poseStage(sc); return; }
+    poseStage(sc);
+    if (!chara) return;
     const sk::Anim* an = (sc.anim >= 0 && sc.anim < (int)sc.anims.size()) ? &sc.anims[sc.anim] : nullptr;
     static const sk::Anim kEmpty;
     const sk::Anim& A = an ? *an : kEmpty;
     float frame = an ? fmodf(sc.animTime * 60.0f, (float)an->frames + 1.0f) : 0.0f;
     int body = -1;
     for (size_t i = 0; i < sc.meshes.size(); i++)
-        if (sc.meshes[i].skinned && sc.meshes[i].isBody &&
+        if (sc.meshes[i].skinned && !sc.meshes[i].field && sc.meshes[i].isBody &&
             (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
             body = (int)i;
     if (body < 0)
         for (size_t i = 0; i < sc.meshes.size(); i++)
-            if (sc.meshes[i].skinned && (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
+            if (sc.meshes[i].skinned && !sc.meshes[i].field && (body < 0 || sc.meshes[i].bones.size() > sc.meshes[body].bones.size()))
                 body = (int)i;
     if (body < 0) return;
     auto evalChain = [&](GpuMesh& m, const float* rootParent, std::vector<float>& G) {
@@ -1037,7 +1055,7 @@ static void poseScene(Scene& sc) {
     if (!sc.attachLogged) logf("  body mesh %d (%zu bones)", body, B.bones.size());
     for (size_t mi = 0; mi < sc.meshes.size(); mi++) {
         GpuMesh& m = sc.meshes[mi];
-        if (!m.skinned || (int)mi == body) continue;
+        if (!m.skinned || m.field || (int)mi == body) continue;
         // Root attaches to the body bone that is most often the parent of the bones this model
         // shares with the body (face: eyes/jaw -> head).
         int attach = -1;
@@ -1616,10 +1634,16 @@ int main(int argc, char** argv) {
                     if (s.sizeBits && !(s.sizeBits & bs)) continue;  // other body-size variant
                     if (s.stateBits && !(s.stateBits & (1u << cs))) continue;  // other clothing state
                     bool tex = useTex && s.tex && !wire;
-                    bool blended = tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
+                    bool blended = m.field ? m.fieldPass == 2 : tex && (s.mode == 1 || s.mode == 2 || s.mode == 3);
                     if (blended != (pass == 1)) continue;
+                    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
                     if (pass == 1) {
-                        applyBlend(s.mode == 3 ? s.blendIdx : 0);
+                        if (m.field) {
+                            applyBlend(s.tableFlag);
+                            if (s.tableFlag == 9) glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+                        } else {
+                            applyBlend(s.mode == 3 ? s.blendIdx : 0);
+                        }
                     }
                     if (s.cull && !wire) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
@@ -1665,6 +1689,7 @@ int main(int argc, char** argv) {
         }
         glDisable(GL_BLEND);
         glBlendEquation(GL_FUNC_ADD);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
         glDisable(GL_CULL_FACE);
         glDepthMask(GL_TRUE);
         if (showHud) {
