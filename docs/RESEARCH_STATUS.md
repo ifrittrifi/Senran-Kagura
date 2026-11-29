@@ -253,3 +253,10 @@ Alat ekstraksi pertama [senran_cat_extract.py](../analysis/scripts/senran_cat_ex
 - `Playable/hr00`, `Playable/hr20`: model rambut (tmd0 261.104 byte) + tekstur. hr20 memakai GNF; untiling tile mode 13 menghasilkan gambar identik dengan versi DDS hr00 (diffuse dan normal map benar). Perbaikan: `dw0` descriptor GNF adalah offset byte (bukan ×256) dari awal data; tekstur GNF kini diberi nama dari daftar nama.
 
 Status: pipeline ekstraksi tekstur (DDS + GNF 1D-thin) **berfungsi**. Belum diuji: GNF tile mode lain (2D macro tiling), GNF dengan mip > 1, cubemap GNF.
+
+## Format mesh tmd0 — terkonfirmasi pada model rambut hr00
+
+Field header: +0x68 tabel submesh (record 16 byte: jumlah segitiga, ?, segitiga awal, 0), +0x70 index buffer (uint16 triangle list), +0x90 vertex buffer (sampai akhir tmd0), +0xC8 jumlah submesh, +0xCC jumlah segitiga, +0xD8 id format vertex, +0xDC jumlah vertex. Cocok dengan bg00 Block 4 (24.336 segitiga = +0xCC, 28.392 vertex = +0xDC) dan rambut hr00 (5.146 segitiga, 5.590 vertex, index maks 5.589).
+- Format 2 (skinned, stride 40): +0x00 xyz float32, +0x0C bobot tulang u8×3, +0x10 indeks tulang u8×3, +0x14/+0x18/+0x1C normal/tangent/binormal u8×3, +0x20 warna RGBA, +0x24 UV uint16×2 / 1024.
+- Format 4 (statis, stride 28): UV di +0x18 (uint16 / 1024).
+UV hr00 di-overlay ke tekstur `pl00_hair00_EE` dan jatuh tepat pada area rambut (bukti visual). Alat: [senran_tmd0_to_obj.py](../analysis/scripts/senran_tmd0_to_obj.py).
