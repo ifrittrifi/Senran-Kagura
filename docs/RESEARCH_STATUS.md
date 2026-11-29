@@ -217,3 +217,6 @@ Audit lokal memproses 96 CAT Field dan 96 catatan gap; 85 gap memenuhi syarat da
 ## Fokus penelitian setelah sliding-window
 
 Pencarian exact-match 32 KiB pada langkah 4 KiB tidak menemukan kecocokan. Tahap identifikasi 96 gap tetap berlangsung. Prioritas berikutnya adalah analisis subrentang yang lebih kecil dan pemeriksaan struktur byte/identifier pada gap terpilih; hasil nol tidak boleh ditafsirkan sebagai bukti bahwa gap bukan resource.
+## Hipotesis baru: 96 gap besar = face cubemap DDS
+
+Scanner lama tidak membaca `dwCaps2` (+0x70). Aritmetika laporan cocok persis dengan cubemap 6 face: 163.840 + 32.768 = 6 × 32.768; 655.360 + 131.072 = 6 × 131.072; 218.520 + 43.704 = 6 × 43.704. Ini juga menjelaskan rasio 5×, lima subrentang, slot 4/5 identik pada `bg70`/`bg_int_B`, dan nol kecocokan dengan payload 2D. Status: **hipotesis kuat, belum terbukti pada byte**. Alat verifikasi read-only [senran_field_cubemap_gap_verify.py](../analysis/scripts/senran_field_cubemap_gap_verify.py) sekaligus mengeluarkan dump header CAT 96 file sebagai awal spesifikasi container. Self-test sintetis lulus; pemindaian lokal menunggu eksekusi di Termux. [Rencana](../analysis/reports/senran_field_cubemap_gap_hypothesis_plan.md).

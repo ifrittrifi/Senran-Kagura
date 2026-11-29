@@ -207,3 +207,7 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 ## Hasil audit sliding-window payload 32 KiB
 
 ![SELESAI](../assets/status-selesai-teks.svg) Eksekusi exact-match sliding-window selesai untuk cakupan yang diuji: 96 CAT Field, 85 gap eligible, 139 hash irisan unik, 5.597 payload tervalidasi minimal 32 KiB, dan 884.260 jendela pada langkah 4 KiB. Tidak ada kecocokan SHA-256. Format aktual meliputi BC1, BC2, BC3, DX10 extended-header, dan RGB24. Batas metode: offset yang tidak sejajar 4 KiB dan fragmen di bawah 32 KiB belum diuji. **Identifikasi 96 gap tetap BERLANGSUNG**, bukan selesai. [Temuan](../analysis/reports/senran_field_gap_32k_sliding_payload_match_findings.md) · [laporan](../analysis/reports/senran_field_gap_32k_sliding_payload_match_audit.txt).
+
+## Verifikasi hipotesis cubemap untuk 96 gap
+
+![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Ukuran 96 gap cocok persis dengan 5 face tambahan cubemap DDS (`dwCaps2` belum pernah dibaca scanner). Skrip [senran_field_cubemap_gap_verify.py](../analysis/scripts/senran_field_cubemap_gap_verify.py) memverifikasi `dwCaps2`, menghitung ulang seluruh gap, hash per face, dan mendump header CAT untuk memulai spesifikasi container (no. 7). Menunggu eksekusi lokal. [Rencana](../analysis/reports/senran_field_cubemap_gap_hypothesis_plan.md).

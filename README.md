@@ -40,6 +40,8 @@ Eksperimen pencocokan payload berikutnya telah selesai:
 - Pencocokan exact-size 32 KiB: 139 hash irisan gap dibandingkan dengan 214 payload berukuran tepat 32 KiB; tidak ditemukan kecocokan.
 - Sliding-window 32 KiB: 5.597 payload tervalidasi berukuran minimal 32 KiB menghasilkan 884.260 jendela pada interval 4 KiB. Tidak ditemukan kecocokan SHA-256.
 
+**Hipotesis terbaru:** ukuran 96 gap cocok persis dengan 5 face tambahan cubemap DDS (scanner lama tidak membaca `dwCaps2`). Verifikasi: [rencana](analysis/reports/senran_field_cubemap_gap_hypothesis_plan.md) · [skrip](analysis/scripts/senran_field_cubemap_gap_verify.py).
+
 Hasil tanpa kecocokan hanya berlaku untuk rentang, ukuran, format, dan metode yang diuji. Sliding-window tersebut tidak memeriksa setiap offset byte dan tidak menguji fragmen yang lebih pendek dari 32 KiB. Karena itu, **identifikasi isi dan fungsi 96 gap masih BERLANGSUNG**.
 
 ## Arsip OBJ
