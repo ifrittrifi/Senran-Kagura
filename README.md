@@ -52,6 +52,7 @@ Lihat [inventaris arsip OBJ](analysis/reports/incoming_obj_archive_inventory.md)
 
 ## Dokumentasi utama
 
+- [Peta GameData dan status per folder](docs/GAMEDATA_MAP.md)
 - [Roadmap porting sampai pengujian gameplay](docs/PORTING_ROADMAP.md)
 - [Status teknis dan hasil riset](docs/RESEARCH_STATUS.md)
 - [Temuan teknis dan batasan interpretasi](docs/TECHNICAL_FINDINGS.md)
