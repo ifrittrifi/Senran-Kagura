@@ -138,6 +138,7 @@ uniform sampler2D uBlendMap; // MT* blendMap (uv1)
 uniform float uAlphaRef;     // m_Param[0].w: discard if alpha <= ref
 uniform float uLightScale;
 uniform int uDebug;          // 1: colour by material handling
+uniform int uSkinned;        // characters: textures carry painted (toon) shading -> unlit, no fog
 uniform float uUseTex;
 uniform int uMode;        // 0 opaque, 1 flowing alpha (MTA*), 2 water (WTR*)
 uniform float uTime;
@@ -217,6 +218,7 @@ void main() {
         oColor = vec4(mc * (0.35 + 0.65 * dot(base * l, vec3(0.333))), alpha);
         return;
     }
+    if (uSkinned != 0 && uUseTex > 0.5) { oColor = vec4(base, alpha); return; }
     float d = length(vWorld - uEye) / max(length(uMax - uMin), 1e-3);
     vec3 c = mix(base * l, vec3(0.55, 0.65, 0.80), clamp(d * 0.6, 0.0, 0.7));
     oColor = vec4(c, alpha);
@@ -1137,7 +1139,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.6 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.5.7 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
