@@ -202,3 +202,14 @@ TONE (0x1402CD377): struct 0x14074B538 {+0 target lum, +4 lum adaptasi, +8 BaseL
 - HSCR (#403, 0x1402D224E): m_Correct = (H, S, V, 1) dari 0x140749C78 (+8/+0xC/+0x10 = kolom ×1/255); hue += x (wrap), saturasi ·= w·y, value ·= w·z.
 - Bloom (objek 0x141107A40): tiap pass memakai tabel vec4 di objek +0x1048 + 4·i (0x1402D3720 bright/downsample, 0x1402D38D0 GLD0, 0x1402D3C40 blur ×2); tabel diisi 0x1402D3140/0x1402D3290 dari parameter bloom 0x141108A88.. [?] rumus bobot.
 - [?] konstanta DOF (0x141107160), filter (0x1402D1310), FXAA (0x1402D2400).
+
+## State render material [V]
+
+- Sampler (16 objek global 0x140D16AA0, 0x54 B; init 0x140284220): filter tabel 0x1407472E8[1] = MIN_MAG_MIP_LINEAR, address WRAP (tabel 0x140729188[0] = 1), ComparisonFunc NEVER, Border (0,0,0,1), **MinLOD = MaxLOD = 0** → hanya mip 0 yang disampling. Tekstur slot material j → register tj (0x1402B2D80, entri slot +7 = 0); sampler dipasang per register (0x140284060, PS+VS).
+- Rasterizer (0x140283EE0): fill solid; CTmd2Shader slot 6 (0x14002A990) per draw: cull = tabel 0x14072D8D8[2] = BACK, FrontCounterClockwise = TRUE. Semua kelas shader (CBSD/CMNT/COLN/CSHD/CTIL/CTNN/CUI_UVOFS) memakai slot yang sama.
+- Depth (0x140283D90): default enable + write (0x140D16FE0/E4 = 1), pass transparan: write off.
+- Tabel shader material (0x7066D0): tag[8], u64 objek shader, u64 mask vertex runtime, u64 VS, u64 ukuran VS, u64 PS, u32 ukuran PS, **u32 flag blend** (+0x34). 212 entri; semua pasangan VS/PS hasil terjemahan ter-link di Mesa (tools/glsl_compile_check.c `-link`).
+- m_Param = parameter material berurutan (float k ↔ param k); m_CameraParam & m_AlphaParam tidak dipakai shader material stage/karakter (hanya shader efek).
+- Vertex file: normal (+12 / +20 bila skin), tangent (+4), binormal (+8), masing-masing u8×3 bias, saling tegak lurus (cek karakter: |N·T| 0.01).
+
+Viewer 0.8.0 menggambar dengan shader game (`glsl/` di SD, dibuat dari exe pengguna); tanpa folder itu kembali ke shading bawaan. [?] CharaParameter.x (karakter +0x1A8) = 0 dan CharaPosition = 0 di viewer; fog dimatikan bila stage tak ada di postfx.txt.
