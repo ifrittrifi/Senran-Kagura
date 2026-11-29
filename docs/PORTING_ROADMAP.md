@@ -197,3 +197,8 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 ## Tahap berikutnya — sliding-window payload 32 KiB
 
 ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Setelah audit exact-size tidak menemukan kecocokan dan hanya mencatat payload BC1/DXT1, skrip lanjutan disiapkan untuk mencari slot gap di dalam payload tervalidasi berukuran minimal 32 KiB. Jendela 32 KiB diperiksa setiap 4 KiB. Pengujian belum dijalankan pada CAT lokal; cakupan format aktual dan hasilnya masih menunggu laporan. Batas: tidak menguji semua offset byte atau fragmen lebih pendek dari 32 KiB. [Rencana](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
+
+
+## Pemeriksaan skrip tahap sliding-window 32 KiB
+
+![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Logika skrip telah ditinjau dan self-test diperluas untuk menguji deteksi jendela +4 KiB serta penolakan payload yang melampaui kandidat DDS berikutnya. Self-test dan pemindaian CAT lokal belum dijalankan; hasil belum boleh dinyatakan selesai. Langkah 4 KiB tidak mencakup seluruh kemungkinan offset byte. [Skrip](../analysis/scripts/senran_field_gap_32k_sliding_payload_match_audit.py) · [rencana](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
