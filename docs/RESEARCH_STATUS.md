@@ -297,3 +297,10 @@ Hanya berisi tabel parameter: `filed_param.bin` (40.792 byte, 99 entri parameter
 - **Aliran (MTA\*)**, mis. VS #46: `t = 1 + m_SasParameter.x`; `uv0 += t·(P1.x, −P1.y)`; lapisan 2 `t·(P1.z, −P1.w)`; P1 = parameter material 4–7. Air terjun bg00 (0, −0,2, 0, −0,1) → mengalir ke +v.
 - **Air (WTR\*)**: VS #374 `uvA = uv − P1.xy`, `uvB = (uv.x − P1.x, uv.y − 0,1·P1.y)`; PS #227 mengambil dua normal map (`waterNormal0/1`) dengan skala `m_BendPower.y`, distorsi layar `m_BendPower.z·0,01` × `maskMap`. P1 untuk air tidak memakai waktu di shader → dihitung CPU dari parameter bertanda 9001 (nilai integer 0/9000/18000/27000 di bg00); rumus pastinya ada di exe.
 - Shader tanpa `sincos`/waktu untuk tumbuhan: gerak angin (`m_BendPower`, `m_RendOffset`) juga diberikan CPU.
+
+## Analisis exe (SKBurstReNewal.exe, PE32+ x86-64, 8,2 MB) — awal
+
+Bagian: `.text` 0x406B89 byte (VA 0x140001000), `.rdata` 0x2F6DB0, `.data` 0x57A00. Exe tidak disimpan di repo.
+- Tag shader material ada sebagai string (`BGG0–2`, `BGS0/1`, `CSB0`, `FLS0`, `HRH0`, `MT00/01/10/11`, `MTA0/1`, `VFG0`, `WTR0`).
+- Renderer membandingkan tag `WTR0` dan `FLW0` (0x14013C628, 0x14013C95A, 0x14013CB57, 0x140142427) untuk pass khusus air (mengatur viewport/rentang depth sendiri lewat 0x140289F60).
+- Nilai 9000/18000/27000 juga muncul di kode input (POV DirectInput 0x1402C66E9) — tidak terkait. Penanganan parameter material ber-id 9001 belum ditemukan (tidak ada konstanta 0x2329 langsung; kemungkinan id dipecah, mis. 9·1000 + 1).
