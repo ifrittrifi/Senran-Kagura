@@ -7,8 +7,9 @@ tmd0 header fields used (verified on Playable hair hr00 and Field bg00 block 4):
   +0x90 u64  vertex buffer offset (runs to end of tmd0)
   +0xC8 u32  submesh count
   +0xCC u32  triangle count
-  +0xD8 u32  vertex format id (2 = skinned, stride 40; 4 = static, stride 28)
+  +0xD8 u32  unknown (2, 4, 8, 76 seen; not the vertex stride)
   +0xDC u32  vertex count
+Stride = (tmd0 size - vertex offset) / vertex count (40 skinned, 28 static).
 Vertex: +0x00 float32 xyz. UV = uint16 pair / 1024 at +0x24 (stride 40)
 or +0x18 (stride 28); verified by overlaying hair UVs on its texture.
 

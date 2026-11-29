@@ -264,3 +264,7 @@ UV hr00 di-overlay ke tekstur `pl00_hair00_EE` dan jatuh tepat pada area rambut 
 ## Verifikasi GNF bg26 (72 tekstur + mip chain)
 
 File GNF bg26 (13,4 MB, 72 tekstur BC1/BC3 hingga 2048×2048, sebagian 8 mip) dikonversi 72/72 ok dengan kode terbaru; ukuran mip chain terhitung (padding tile 8×8 blok per level) sama persis dengan `dw7` descriptor (mis. BC1 512² 8 mip = 0x2B000, BC3 256² 8 mip = 0x16400). Kegagalan `data_too_short` pada run pertama berasal dari versi lama (offset ×256). Hasil visual: langit, lantai, ornamen benar.
+
+## Konversi tmd0 → OBJ pada data asli
+
+bg26 (`bg06_00`: 176.126 vertex, 137.566 segitiga, 19 submesh; `bg06_00_a`, `bg06_00_o`) dan hr20 (rambut, 5.590 vertex) terkonversi tanpa error indeks. Stride 28 (statis) dan 40 (skinned) konsisten dengan ukuran buffer. Koreksi: +0xD8 bukan id format vertex (nilai 2/4/8/76 teramati); stride diturunkan dari ukuran buffer.
