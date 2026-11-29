@@ -211,3 +211,11 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 ## Verifikasi hipotesis cubemap untuk 96 gap
 
 ![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Ukuran 96 gap cocok persis dengan 5 face tambahan cubemap DDS (`dwCaps2` belum pernah dibaca scanner). Skrip [senran_field_cubemap_gap_verify.py](../analysis/scripts/senran_field_cubemap_gap_verify.py) memverifikasi `dwCaps2`, menghitung ulang seluruh gap, hash per face, dan mendump header CAT untuk memulai spesifikasi container (no. 7). Menunggu eksekusi lokal. [Rencana](../analysis/reports/senran_field_cubemap_gap_hypothesis_plan.md).
+
+## Hasil: 96 gap besar = cubemap DDS — SELESAI
+
+![SELESAI](../assets/status-selesai-teks.svg) 96/96 region resolved; 300 cubemap (`dwCaps2` 0xFE00); tidak ada gap > 64 KiB tersisa. [Laporan](../analysis/reports/senran_field_cubemap_gap_verify.txt).
+
+## Spesifikasi container CAT (no. 7)
+
+![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Tabel offset/size bersarang teridentifikasi dari header (lihat RESEARCH_STATUS). Alat [senran_cat_container_tree.py](../analysis/scripts/senran_cat_container_tree.py) siap dijalankan pada GameData/Model.

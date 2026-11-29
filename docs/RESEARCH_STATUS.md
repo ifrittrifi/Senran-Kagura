@@ -220,3 +220,16 @@ Pencarian exact-match 32 KiB pada langkah 4 KiB tidak menemukan kecocokan. Tahap
 ## Hipotesis baru: 96 gap besar = face cubemap DDS
 
 Scanner lama tidak membaca `dwCaps2` (+0x70). Aritmetika laporan cocok persis dengan cubemap 6 face: 163.840 + 32.768 = 6 × 32.768; 655.360 + 131.072 = 6 × 131.072; 218.520 + 43.704 = 6 × 43.704. Ini juga menjelaskan rasio 5×, lima subrentang, slot 4/5 identik pada `bg70`/`bg_int_B`, dan nol kecocokan dengan payload 2D. Status: **hipotesis kuat, belum terbukti pada byte**. Alat verifikasi read-only [senran_field_cubemap_gap_verify.py](../analysis/scripts/senran_field_cubemap_gap_verify.py) sekaligus mengeluarkan dump header CAT 96 file sebagai awal spesifikasi container. Self-test sintetis lulus; pemindaian lokal menunggu eksekusi di Termux. [Rencana](../analysis/reports/senran_field_cubemap_gap_hypothesis_plan.md).
+
+## Hasil verifikasi cubemap — 96 gap besar TERIDENTIFIKASI
+
+Pemindaian lokal 96 CAT Field, 0 error, 6.648 kandidat DDS. `dwCaps2` = 0xFE00 (cubemap 6 face) pada 300 kandidat; 6.348 kandidat 2D. **96/96 region lama RESOLVED** (residu gap 0) setelah payload dihitung 6 face. Tidak ada lagi gap > 65.536 byte; residu: 6.063 transisi = 0 byte, 585 transisi 1–65.536 byte (kandidat header/metadata container), 0 overlap, 0 unsupported. 12 cubemap memiliki 1 pasang face identik (kasus slot 4/5 `bg70`/`bg_int_B`). Catatan: cubemap kecil (mis. 16×16) sebelumnya ikut terhitung sebagai "gap metadata" < 64 KiB; angka 497 gap ber-identifier perlu dihitung ulang dengan ukuran cube. Laporan: [senran_field_cubemap_gap_verify.txt](../analysis/reports/senran_field_cubemap_gap_verify.txt).
+
+## Struktur container CAT (awal spesifikasi)
+
+Dari dump header 96 file:
+- Luar (0x0): `+0x00 u32 1`, `+0x04 u32 count`, `+0x08 u32 0`, lalu `offsets[count]` di +0x0C dan `sizes[count]` setelahnya. Contoh bg00: count 1, offset 0x100, size = ukuran file − 0x100.
+- Dalam (0x100): `+0x04 u32 count` (5 pada 88/96 file), `offsets[count]` di +0x14, `sizes[count]` setelahnya; offset[i] + size[i] = offset[i+1], akhir entri terakhir = ukuran node. Contoh bg00: entri 0 (0xEAFF00, berisi tmd0), 1 (0x1300), 2 (0xC8100), 3 (0x13200), 4 (0x32CC000, paket DDS).
+- 11 CAT Field tanpa DDS (bg12, bg13, bg16, bg19, bg20, bg22, bg25, bg26, bg14_01, bg14_02, bg00_divide, proto_BG00): format tekstur lain atau tanpa tekstur — perlu diperiksa lewat pohon container.
+
+Alat rekursif [senran_cat_container_tree.py](../analysis/scripts/senran_cat_container_tree.py) memetakan seluruh node (offset, ukuran, posisi tabel, magic leaf). Self-test sintetis lulus; pemindaian lokal GameData/Model menunggu eksekusi.
