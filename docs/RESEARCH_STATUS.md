@@ -340,3 +340,8 @@ Kostum menyimpan `bura00_00_EE` sebagai placeholder 4×4 dengan alpha 0, sehingg
 
 - `plbodyscl.bin`: header 16 byte + 16 offset nama tulang (`offset, hips_AS00, hips_AS01, lback, uback, thorax, neck, head, bust_R00, bust_L00, elbow_*_AS00, groin_*_AS00, knee_*_AS00`), lalu per karakter pl00–pl69 (70 entri) 16 × {f32 offset[3], f32 scale[3]} = 384 byte mulai 0x44. Contoh: pl00 tinggi 0.94, pl25 1.06, pl24 bust 0.65/0.65/0.60. Viewer 0.5.8 menerapkan skala seluruh badan; skala per tulang menunggu algoritma hash nama tulang (belum cocok dengan CRC32/FNV/djb2/sdbm/x65599/OAAT).
 - `cosinfo.bin`: header (1, 0, 70, 290); 70 record karakter × 56 byte, lalu 290 entri × 8 byte (per kostum). Arti field belum dipetakan.
+
+## Animasi node stage dan matahari (viewer 0.6.0)
+
+- Field CAT: tmo1 di `00/01/00` = satu motion per model, urutan sama dengan daftar tmd0 (tmo1 terakhir di `00/03/00` = kamera). Contoh bg16: `05_bg16_01` (model skinned, mask 0x74B7) punya 60 frame / 20 tulang; yang lain kosong (128 byte). Viewer memutar motion ini berulang untuk model stage yang ber-skin.
+- `SUN0` (bg19 `bg19_sun`, RGB putih dengan gradasi alpha) digambar aditif.

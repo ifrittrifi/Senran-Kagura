@@ -261,6 +261,7 @@ struct GpuMesh {
     std::vector<float> invBind, palette;  // 16 floats per bone
     bool skinned = false;
     bool isBody = false;  // loaded from Model/Costume (the character's body)
+    int stageAnim = -1;   // Field CATs: index into Scene::stageAnims (node animation, e.g. bg16 lava)
     bool isFace = false;  // Model/Playable/plNN_00 (face, expression parts per draw group)
     uint32_t ngroups = 0;
     std::vector<std::string> groupTags;
@@ -278,6 +279,7 @@ struct Scene {
     float bodyScale = 1.0f;  // plbodyscl.bin root scale for this character
     bool ninja = false;  // body costume is Model/Costume/Ninja (face iris variant NNJ)
     std::map<std::string, std::pair<int, int>> matStats;  // shader tag -> (subs, render mode)
+    std::vector<sk::Anim> stageAnims;  // Field CATs: tmo1 per mesh (same order as the tmd0 list)
     std::vector<sk::Anim> anims;  // character scenes: Motion/Player/plNN_act.cat
     // Texture-by-name across all CATs of a scene: a costume may carry a 4x4 placeholder
     // (e.g. skin00_EE) while the character CAT holds the real 1024x1024 texture.
@@ -296,6 +298,7 @@ struct Scene {
         matStats.clear();
         bodyScale = 1.0f;
         anims.clear();
+        stageAnims.clear();
         anim = -1;
         animTime = 0;
         attachLogged = false;
@@ -437,6 +440,28 @@ static int loadCatInto(const std::string& path, Scene& sc) {
     std::vector<sk::TexGroup> groups;
     sk::collect(r, 0, size, meshList, groups);
     logf("%s: tmd0=%zu texture groups=%zu", path.c_str(), meshList.size(), groups.size());
+    // Field CATs carry one tmo1 per model (bg16: 05_bg16_01 has 60 frames / 20 bones of node
+    // animation, the rest are empty). Same order as the tmd0 list.
+    std::vector<int> meshAnim(meshList.size(), -1);
+    if (path.find("/Field/") != std::string::npos) {
+        std::vector<std::pair<uint64_t, uint64_t>> tmo;
+        r.walk(0, size, [&](uint64_t o, uint64_t n, const uint8_t* m) {
+            if (!memcmp(m, "tmo1", 4)) tmo.push_back({o, n});
+        });
+        // first N tmo1 leaves = per-model motions (a later one is the camera, 00/03/00/01.tmo1)
+        if (tmo.size() >= meshList.size())
+            for (size_t i = 0; i < meshList.size(); i++) {
+                if (tmo[i].second <= 0x80 || tmo[i].second > (16u << 20)) continue;
+                std::vector<uint8_t> b(tmo[i].second);
+                sk::Anim an;
+                if (r.read(tmo[i].first, b.data(), b.size()) && an.parse(b.data(), b.size()) && an.frames > 1) {
+                    an.name = "stage" + std::to_string(i);
+                    meshAnim[i] = (int)sc.stageAnims.size();
+                    sc.stageAnims.push_back(std::move(an));
+                    logf("  stage anim for mesh %zu: %u frames", i, sc.stageAnims.back().frames);
+                }
+            }
+    }
 
     // texture cache: (group, index) -> GL id
     std::vector<std::vector<GLuint>> cache(groups.size());
@@ -553,6 +578,7 @@ static int loadCatInto(const std::string& path, Scene& sc) {
             g.skinned = true;
             g.isBody = path.find("/Costume/") != std::string::npos;
             g.isFace = path.find("/Playable/pl") != std::string::npos;
+            g.stageAnim = meshAnim[mi];
         }
         glGenBuffers(1, &g.ebo);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ebo);
@@ -581,7 +607,8 @@ static int loadCatInto(const std::string& path, Scene& sc) {
                     if (!gs.tex2) gs.tex2 = gs.tex;
                 }
             } else if (!memcmp(mt.shader, "VFG", 3) || !memcmp(mt.shader, "LMB", 3) ||
-                       !memcmp(mt.shader, "LMP", 3) || !memcmp(mt.shader, "AD", 2)) {
+                       !memcmp(mt.shader, "LMP", 3) || !memcmp(mt.shader, "AD", 2) ||
+                       !memcmp(mt.shader, "SUN", 3)) {
                 // AD* (ADSC: sun / moon halo, black background) are additive as well
                 // light shafts / fog volumes / lamp glow: additive, drawn after opaque geometry
                 gs.mode = 3;
@@ -747,7 +774,28 @@ static void loadBodyScale(const std::string& spec, Scene& sc) {
 // their own skeleton rooted at the head: their root attaches to the body bone that is the
 // parent of the first bone they share with the body (by hash), or to that same head bone
 // found for an earlier model (hair shares no bone with the body).
+static void poseStage(Scene& sc) {
+    for (auto& m : sc.meshes) {
+        if (!m.skinned) continue;
+        static const sk::Anim kNone;
+        const sk::Anim& A = (m.stageAnim >= 0 && m.stageAnim < (int)sc.stageAnims.size()) ? sc.stageAnims[m.stageAnim] : kNone;
+        float frame = A.frames ? fmodf(sc.animTime * 60.0f, (float)A.frames) : 0.0f;
+        size_t nb = m.bones.size();
+        std::vector<float> G(16 * nb, 0.0f);
+        for (size_t i = 0; i < nb; i++) {
+            float L[16];
+            A.local(m.bones[i].hash, m.bones[i].t, frame, L);
+            if (m.bones[i].parent >= 0 && (size_t)m.bones[i].parent < i) sk::mul4(&G[16 * m.bones[i].parent], L, &G[16 * i]);
+            else memcpy(&G[16 * i], L, 64);
+        }
+        for (size_t i = 0; i < nb; i++) sk::mul4(&G[16 * i], &m.invBind[16 * i], &m.palette[16 * i]);
+    }
+}
+
 static void poseScene(Scene& sc) {
+    bool chara = false;
+    for (auto& m : sc.meshes) if (m.isBody || m.isFace) chara = true;
+    if (!chara) { poseStage(sc); return; }
     const sk::Anim* an = (sc.anim >= 0 && sc.anim < (int)sc.anims.size()) ? &sc.anims[sc.anim] : nullptr;
     static const sk::Anim kEmpty;
     const sk::Anim& A = an ? *an : kEmpty;
@@ -1169,7 +1217,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.5.9 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.6.0 argv0=%s", argc > 0 ? argv[0] : "");
     // Capture button: homebrew applets/forwarders start with screenshots blocked ("could not save")
     Result shot = appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
     logf("screenshot permission: 0x%X", (unsigned)shot);
