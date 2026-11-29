@@ -1,0 +1,111 @@
+# Basis Pengetahuan — SENRAN KAGURA Burst Re:Newal (PC) → Switch
+
+Catatan induk untuk semua temuan. Setiap baris diberi status:
+
+- **[V]** terverifikasi dari data asli dan/atau kode exe (disebut sumbernya);
+- **[A]** asumsi/penyetelan sementara di kode viewer, **harus diganti** begitu sumber aslinya ditemukan;
+- **[?]** belum diketahui; tercatat di bagian "Pertanyaan terbuka" beserta tempat mencarinya di exe.
+
+Aturan: tidak ada nilai [A] yang boleh dibawa ke gameplay tanpa diganti [V]. Saat inspeksi exe, setiap temuan dicocokkan ke daftar [A]/[?] di bawah.
+
+## 1. Container dan file
+
+| Status | Fakta | Sumber |
+|---|---|---|
+| V | CAT: node type1 `u32 1, count, offsets@+0xC, sizes`; type0 `u32 0, count, offsets@+0x14`, anak 0 = daftar nama `"name,\r\n"` | 4.038 CAT terbaca |
+| V | Bundle tekstur: `hdr = 0xC + 4n, n, total, offsets` relatif akhir header; isi DDS (cubemap caps2 0xFE00) atau GNF | bg00, bg26 |
+| V | GNF: `GNF `, u32 0xF8, count @+9, T# 32 byte; dw0 = offset byte; format (dw1>>20)&0x3F (35 BC1, 37 BC3, 41 BC7); tile (dw3>>20)&0x1F, 13 = 1D thin (Morton 8×8) | bg26, karakter |
+| V | Nama file tak standar: wajah pl20/22–24/27–32 = `pl00_00_H.cat`; rambut hr20/22–24/27–32/67/69–71/74–79 = `hr00_H.cat` | daftar file + audit |
+| V | Tanpa kostum bernomor sendiri: pl22, pl39–41, pl44–49 | audit karakter |
+| V | Tanpa motion sendiri: pl42–46, pl49–69 | daftar file |
+| V | Exe memuat tabel nama file `GameData/Fnames/filename.bin` dan `filename_base.bin`, paket `GameData/tpk/ChunkNN.bin` | string exe |
+
+## 2. Model tmd0
+
+| Status | Fakta |
+|---|---|
+| V | Header offset (u64): +0x28 draw group (56 B), +0x40 ref (u16), +0x48 material (20 B), +0x50 parameter (8 B), +0x58 string state, +0x60 **key kurva material (8 B)**, +0x68 submesh (16 B), +0x70 index, +0x78 tekstur (12 B), +0x88 slot (12 B), +0x90 vertex |
+| V | Jumlah (u32): +0xA8 group, +0xB4 ref, +0xB8 material, +0xBC parameter, +0xC0 panjang string, **+0xC4 key kurva**, +0xC8 submesh, +0xCC segitiga, +0xD0 tekstur, +0xD8 slot, +0xDC vertex |
+| V | Vertex: pos f32×3, [bit3 bobot u8×4 + indeks u8×4], [bit4 normal 4 B], [bit10 tangent+binormal 8 B], warna RGBA8, uv0 s16/1024, [bit5 uv1 = lightmap], [bit6 uv2 = lapis kedua]; bit 0x800 = index 32-bit |
+| V | Ref stream: 0x6nnn set material, 0x3nnn gambar submesh, 0x1nnn akhir |
+| V | Material 20 B: hash, tag 4 huruf, u16 slotStart, slotCount, paramStart, paramCount, 0xFFFFFFFF |
+| V | Parameter 8 B: u32 id, 4 B nilai. id 0 = float konstan; id > 0 = **kurva**: (u16)id = jumlah key, (u16)nilai = key pertama. Evaluator exe 0x1402C0110 |
+| V | Key kurva 8 B: u16 frame, u16 flag, f32 nilai. Evaluasi (exe 0x1402C0110 / 0x1402C0230): jumlah 0 → konstan; 1 → nilai key; selain itu `f = frame mod frame_key_terakhir`, cari key pertama dengan `f < frame`, interpolasi linear dengan key sebelumnya; pecahan frame diinterpolasi antara floor dan floor+1 |
+| V | Pemutar animasi material/objek: waktu +1.0 per update (kecepatan default 1.0 @+0x14), kembali 0 bila melewati jumlah frame (u16 @anim+0x30; material = 0xFFFF). Nilai hasil ditulis ke buffer global `m_Param` (0x1411A37E0 + 4·indeks); parameter indeks 19 juga ke `m_AlphaParam.x` |
+| V | Skeleton: setelah tabel slot (rata 16), N matriks inverse-bind (column-major), lalu N tulang {hash, f32×3 translasi bind, i32 parent, 0} |
+| V | Hash nama tulang = CRC-32 tabel standar, nilai awal = panjang nama, tanpa XOR akhir (exe 0x140021E30) |
+| V | Tag draw group kostum: status `NTRL`, `BRK0`–`BRK3`, `BRKS`; ukuran `BAKU`/`HIN`; `INF4` (belum diketahui); wajah `UNI`/`NNJ` (iris) |
+
+## 3. Animasi
+
+| Status | Fakta |
+|---|---|
+| V | tmo1: +0x0C pembagi translasi (1000), +0x18 info (u16 frame, u16 tulang), +0x38 hash, +0x48 tabel kanal (start,0,count,last), +0x58 key (u16 frame, i16 nilai); 9 kanal per tulang: translasi /pembagi + bind, rotasi ×2π/65535 (R = Rz·Ry·Rx), skala /100; lokal = T·R·S |
+| V | Rotasi i16 berputar di ±32768 → interpolasi lewat busur terpendek (evaluator sudut exe 0x1402BFF10 punya konstanta ±π) |
+| V | `_vis.cat`: entri f32 frame, u32 jumlah bagian, 8 B, lalu bagian×frame byte; `ct_face_defa` frame 0 = wajah default |
+| V | Field CAT: tmo1 `00/01/00` satu per model (urutan = daftar tmd0), tmo1 `00/03/00` = kamera. Model beranimasi (bg16_01, bg19_07–11) **tidak** ber-skin; key berupa nilai per frame |
+| V | `Binary/Param/Player/plbodyscl.bin`: 16 nama tulang + per karakter (70) 16 × {offset f32×3, skala f32×3} mulai 0x44 |
+
+## 4. Shader dan material
+
+| Status | Fakta |
+|---|---|
+| V | Tabel tag → (VS, PS, flag) 209 entri di exe file 0x7066D0 → `SHADER_TABLE.md` |
+| V | BGS*/BGG*/SUN0 PS #315/#62: `colorMap(uv0) × (multiMap + addMap)(uv1) × warna vertex`, alpha test `a ≤ m_Param[0].w` |
+| V | MT0*/MT1* PS #57/#271/#366: lapis B `colorMap2(uv2)`, bobot `max(a0 − (1 − blend.x), 0) × alpha vertex` |
+| V | NRS*/NRSC/ADS*/ADT* VS #247/#329/#64: `uv0 − m_Param[1].xy`; PS #306/#215 = pencahayaan BGS |
+| V | WTR0 VS #235/PS #234: normal `t2((uv − P1.xy)·9)`, `t3((uv − P1.zw)·9)`, P1 = m_Param[1] (kurva) |
+| V | MTA VS #156: `uv0 = uv + (1 + m_SasParameter.x)·(P1.x, −P1.y)`, lapis 2 `(P1.z, −P1.w)` |
+| V | FLS0 PS #102: flow map dua fase, waktu `m_Param[0].x × m_SasParameter.x`, siklus p2/p4, kekuatan p1/p3 |
+| V | cbuffer global di exe: `Param` 0x1411A37A0 (208 B), `Color` 0x1411A36D0 (208 B); `m_SasParameter` = Color+0xA0 = 0x1411A3770, nilai awal (0.4, 0.3, 0.3, 2.5) dari 0x1406AC0D0 (init 0x1402A18FA); setter 0x1402A3860 |
+| V | Flag tabel shader: SUN0 flag 0 (opaque + alpha test, **bukan aditif**); ADSC/ADTR/BAD0/BAR0 = 1; SBSC/BAR1 = 2; LMB/NEB = 6; PRN0 = 9 |
+
+## 5. Collision
+
+| Status | Fakta |
+|---|---|
+| V | Field CAT `00/02/00`: `touch_yuka` (lantai), `touch_kabe` (tembok), `touch_water`, `touch_switch`, varian `dress_*` |
+| V | bg00 `touch_yuka`: indeks segitiga u16×3 (4333) di 55180, vertex f32×3 (4756) di 81180, Y ke atas, satuan = model |
+| ? | Header/grid sel dan 143 KB sisa setelah vertex; format `touch_kabe` |
+
+## 6. Asumsi di viewer yang harus diganti [A]
+
+| Lokasi | Asumsi | Pengganti yang dicari |
+|---|---|---|
+| main.cpp `kLightScale` 1.0 | pengali lightmap | m_FieldColorScale / exposure post-process per stage |
+| main.cpp mode 1 (MTA) | `uScroll = param × waktu(detik)`, plus normalisasi kecepatan air terjun tinggi (hasil uji) | nilai `m_SasParameter.x` per frame |
+| main.cpp mode 3 | aditif `rgb × a × 0.6` | blend state per flag tabel shader |
+| main.cpp SUN0 | digambar aditif | tabel exe: opaque + alpha test (koreksi diperlukan) |
+| main.cpp karakter | tanpa pencahayaan, tanpa fog | shader SKC0/CSB0 (#202/#369) |
+| main.cpp fog | warna dan jarak tetap | m_NearFogColor/m_FarFogColor/m_FogParameter per stage |
+| main.cpp status pakaian | default BRK0, fallback NTRL | status awal pertarungan dari kode game |
+| main.cpp ukuran tubuh | default BAKU, fallback per model | tabel karakter (`cosinfo.bin`?) |
+| main.cpp pakaian dalam | `Bura/00_00` untuk semua | data kostum/save |
+| main.cpp motion | `pl00_act.cat` untuk karakter tanpa motion | tabel motion per karakter |
+| main.cpp waktu | 60 frame per detik untuk kurva | laju update game |
+
+## 7. Pertanyaan terbuka [?] dan tempat mencarinya
+
+| Pertanyaan | Petunjuk di exe |
+|---|---|
+| Siapa yang mengubah `m_SasParameter` per frame (air terjun MTA, langit FLS0) | penulis 0x1411A3770 (hanya init + setter 0x1402A3860 tanpa pemanggil langsung); cari salinan blok Color atau buffer Color lain |
+| Parameter warna/fog/cahaya per stage | `filed_param` / `CFieldCtrl` / `CField` (vtable 0x14062C9F8) |
+| Arti kolom `cosinfo.bin` | `CDressingRoomChara`, `CPlayerCtrl::Create`, `TLoadStaticData` |
+| Format penuh `touch_*` dan cara uji tabrak | `Engine\Touch\CChkPolyTch.cpp` (vtable 0x140623478), `CPolyTouch::SetBuffer`, `CIndivPolyTch::SetBuffer` |
+| Kontrol pemain, state machine gerak | `CActPlayable` (vtable 0x1406275F8), `CPlayerCtrl`, `CActionCtrl::SetScript` |
+| Format `Binary/Action` (combo, hitbox) | `CActionCtrl`, `CAtkHitCtrl`, `ComboListData.cat` |
+| Fisika rambut/kain | `CParticlePhysics::CreateBinary`, `CStaticPhysicsData` |
+| Animasi node model stage (tanpa skin) | `CTmd2ObjAnime`/`CTmd2ObjAnimePlayer` (0x1402C0450 / 0x1402C12E0), evaluator 0x1402C0510 |
+| Tabel nama file | `Engine\File\fname.cpp`, `filename.bin` |
+| Kamera bertarung | `CBackCamera`, `CLockOnCamera`, `CActCamera` |
+
+## 8. Tahap ke depan dan data yang dibutuhkan
+
+| Tahap | Data wajib (harus [V]) |
+|---|---|
+| Tampilan stage lengkap | waktu shader (Sas), fog/cahaya per stage, blend state per flag, animasi node stage, FLS0, NEO* |
+| Karakter di stage | collision lantai/tembok, kecepatan jalan/lari/lompat, gravitasi, transisi motion, kamera |
+| Pertarungan | `Binary/Action`, hitbox, damage, status pakaian rusak (BRK), gauge |
+| Musuh | `Binary/Param/Enemy`, AI (`CBrainAI`), NaviMesh, spawn (`Placement`) |
+| Misi/menu/save | `Binary/Mission`, UI layout, teks, save (`CGameSaveCtrl`) |
+| Cheat | flag unlock di data save/kode (stage, karakter, kostum, aksesori, galeri, gauge ultimate) |
