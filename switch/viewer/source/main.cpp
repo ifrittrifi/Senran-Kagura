@@ -330,13 +330,15 @@ static bool loadCat(const std::string& path, Scene& sc) {
             } else {
                 if (!memcmp(mt.shader, "MTA", 3)) {
                     gs.mode = 1;
-                    for (int k = 0; k < 4; k++) gs.scroll[k] = mt.nparams > 4 + k ? mt.params[4 + k] : 0;
+                    // params[4..7] = two UV scroll layers; sign flipped to match in-game flow direction
+                    for (int k = 0; k < 4; k++) gs.scroll[k] = mt.nparams > 4 + k ? -mt.params[4 + k] : 0;
                 }
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
             }
             texd += gs.tex != 0;
-            logf("    sub %s slots=%d tex=%d mode=%d", mt.shader[0] ? mt.shader : "----", mt.nslots,
-                 s.tex, gs.mode);
+            logf("    sub %s slots=%d tex=%d mode=%d params=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f", mt.shader[0] ? mt.shader : "----",
+                 mt.nslots, s.tex, gs.mode, mt.params[0], mt.params[1], mt.params[2], mt.params[3],
+                 mt.params[4], mt.params[5], mt.params[6], mt.params[7]);
             g.subs.push_back(gs);
         }
         sc.meshes.push_back(std::move(g));
@@ -446,7 +448,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.2.1 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.2.2 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
