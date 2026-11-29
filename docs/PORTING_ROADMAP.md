@@ -193,3 +193,7 @@ Analisis metadata laporan menunjukkan 92 dari 96 gap memiliki ukuran tepat 5× e
 ## Audit pencocokan slot gap 32 KiB terhadap payload DDS — hasil diterima
 
 ![SELESAI](../assets/status-selesai-teks.svg) Pengujian pencocokan persis untuk subset payload tepat 32 KiB telah selesai: 96 CAT Field, 6.648 kandidat DDS, 96 gap, 85 gap yang memenuhi syarat, 139 hash irisan gap unik, dan 214 payload tepat 32 KiB (89 hash payload unik). Tidak ditemukan kecocokan SHA-256. Laporan hanya mencatat payload BC1/DXT1, walaupun model skrip mencakup format lain; cakupan lintas format aktual belum terbukti. Hasil ini menutup percobaan hash persis 32 KiB yang dilaporkan, bukan identifikasi gap secara keseluruhan. Gap masih menjadi fokus penelitian berlangsung. [Temuan](../analysis/reports/senran_field_gap_32k_all_format_payload_match_findings.md) · [laporan mentah](../analysis/reports/senran_field_gap_32k_all_format_payload_match_audit.txt).
+
+## Tahap berikutnya — sliding-window payload 32 KiB
+
+![BERLANGSUNG](../assets/status-berlangsung-kuning.svg) Setelah audit exact-size tidak menemukan kecocokan dan hanya mencatat payload BC1/DXT1, skrip lanjutan disiapkan untuk mencari slot gap di dalam payload tervalidasi berukuran minimal 32 KiB. Jendela 32 KiB diperiksa setiap 4 KiB. Pengujian belum dijalankan pada CAT lokal; cakupan format aktual dan hasilnya masih menunggu laporan. Batas: tidak menguji semua offset byte atau fragmen lebih pendek dari 32 KiB. [Rencana](../analysis/reports/senran_field_gap_32k_sliding_payload_match_plan.md).
