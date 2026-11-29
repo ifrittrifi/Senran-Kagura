@@ -8,7 +8,7 @@
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
 //           L/R previous/next scene, D-pad left/right motion, D-pad up pause motion,
-//           A textures on/off, Y wireframe, X reset camera, + exit.
+//           A textures on/off, Y wireframe, X reset camera, - HUD on/off, + exit.
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <glad/glad.h>
@@ -29,6 +29,7 @@
 #include "cat.hpp"
 #include "tex.hpp"
 #include "anim.hpp"
+#include "font.h"
 
 #ifndef GL_COMPRESSED_RGBA_S3TC_DXT1_EXT
 #define GL_COMPRESSED_RGBA_S3TC_DXT1_EXT 0x83F1
@@ -797,6 +798,110 @@ static std::vector<std::vector<std::string>> listScenes(const char* argv0) {
     return scenes;
 }
 
+// ------------------------------------------------------------------ HUD text
+static const char* kHudVs = R"(#version 430 core
+layout(location = 0) in vec4 aPosUv;
+out vec2 vUv;
+void main() { vUv = aPosUv.zw; gl_Position = vec4(aPosUv.xy, 0.0, 1.0); }
+)";
+static const char* kHudFs = R"(#version 430 core
+in vec2 vUv;
+uniform sampler2D uFont;
+uniform vec4 uColor;
+out vec4 oColor;
+void main() { float a = texture(uFont, vUv).r; if (a < 0.5) discard; oColor = uColor; }
+)";
+
+struct Hud {
+    GLuint prog = 0, tex = 0, vao = 0, vbo = 0;
+    GLint uColor = -1;
+    void init() {
+        GLuint v = glCreateShader(GL_VERTEX_SHADER), f = glCreateShader(GL_FRAGMENT_SHADER);
+        glShaderSource(v, 1, &kHudVs, nullptr); glCompileShader(v);
+        glShaderSource(f, 1, &kHudFs, nullptr); glCompileShader(f);
+        prog = glCreateProgram(); glAttachShader(prog, v); glAttachShader(prog, f); glLinkProgram(prog);
+        glDeleteShader(v); glDeleteShader(f);
+        uColor = glGetUniformLocation(prog, "uColor");
+        std::vector<uint8_t> px(95 * kFontW * kFontH, 0);
+        for (int g = 0; g < 95; g++)
+            for (int y = 0; y < kFontH; y++)
+                for (int x = 0; x < kFontW; x++)
+                    if (kFont[g * kFontH + y] >> x & 1) px[y * 95 * kFontW + g * kFontW + x] = 255;
+        glGenTextures(1, &tex);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 95 * kFontW, kFontH, 0, GL_RED, GL_UNSIGNED_BYTE, px.data());
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+        glGenVertexArrays(1, &vao);
+        glGenBuffers(1, &vbo);
+        glBindVertexArray(vao);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 16, nullptr);
+        glEnableVertexAttribArray(0);
+        glBindVertexArray(0);
+    }
+    // x, y in pixels from the top-left of a 1280x720 screen; scale = pixel size of a font dot
+    void text(float x, float y, const std::string& str, float scale, float r, float g, float b) {
+        std::vector<float> v;
+        float cx = x;
+        for (char ch : str) {
+            int gi = (unsigned char)ch - 32;
+            if (gi < 0 || gi >= 95) gi = '?' - 32;
+            float x0 = cx, y0 = y, x1 = cx + kFontW * scale, y1 = y + kFontH * scale;
+            float u0 = gi / 95.0f, u1 = (gi + 1) / 95.0f;
+            auto P = [&](float px, float py, float u, float vv) {
+                v.push_back(px / 640.0f - 1.0f); v.push_back(1.0f - py / 360.0f); v.push_back(u); v.push_back(vv);
+            };
+            P(x0, y0, u0, 0); P(x1, y0, u1, 0); P(x1, y1, u1, 1);
+            P(x0, y0, u0, 0); P(x1, y1, u1, 1); P(x0, y1, u0, 1);
+            cx += kFontW * scale;
+        }
+        if (v.empty()) return;
+        glUseProgram(prog);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glBindVertexArray(vao);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, v.size() * 4, v.data(), GL_STREAM_DRAW);
+        glUniform4f(uColor, 0, 0, 0, 1);  // shadow
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+        glDisable(GL_DEPTH_TEST);
+        std::vector<float> sh = v;
+        for (size_t i = 0; i < sh.size(); i += 4) { sh[i] += 2.0f / 640.0f; sh[i + 1] -= 2.0f / 360.0f; }
+        glBufferData(GL_ARRAY_BUFFER, sh.size() * 4, sh.data(), GL_STREAM_DRAW);
+        glDrawArrays(GL_TRIANGLES, 0, (GLsizei)(sh.size() / 4));
+        glBufferData(GL_ARRAY_BUFFER, v.size() * 4, v.data(), GL_STREAM_DRAW);
+        glUniform4f(uColor, r, g, b, 1);
+        glDrawArrays(GL_TRIANGLES, 0, (GLsizei)(v.size() / 4));
+        glEnable(GL_DEPTH_TEST);
+        glBindVertexArray(0);
+    }
+};
+
+// Human-readable scene label: stage file name, or "plNN + hair + costume".
+static std::string sceneLabel(const std::vector<std::string>& paths) {
+    auto base = [](const std::string& p) {
+        size_t c = p.find_last_of('/');
+        return c == std::string::npos ? p : p.substr(c + 1);
+    };
+    if (paths.size() == 1) return "Stage " + base(paths[0]);
+    std::string out = "Chara";
+    for (auto& p : paths) {
+        if (p.rfind("anim:", 0) == 0) continue;
+        std::string b = base(p);
+        if (b.size() > 6 && b.compare(b.size() - 6, 6, "_H.cat") == 0) b = b.substr(0, b.size() - 6);
+        size_t ci = p.find("/Costume/");
+        if (ci != std::string::npos) {
+            size_t e = p.find('/', ci + 9);
+            b = p.substr(ci + 9, e - ci - 9) + "/" + b;
+        }
+        out += " " + b;
+    }
+    return out;
+}
+
 // ------------------------------------------------------------------ math
 struct Mat4 { float m[16]; };
 
@@ -842,7 +947,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.4.4 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.4.5 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -862,6 +967,9 @@ int main(int argc, char** argv) {
     padInitializeDefault(&pad);
 
     GLuint prog = makeProgram();
+    Hud hud;
+    hud.init();
+    bool showHud = true;
     GLint uMvp = glGetUniformLocation(prog, "uMvp"), uMin = glGetUniformLocation(prog, "uMin"),
           uMax = glGetUniformLocation(prog, "uMax"), uEye = glGetUniformLocation(prog, "uEye"),
           uWire = glGetUniformLocation(prog, "uWire"),
@@ -904,6 +1012,7 @@ int main(int argc, char** argv) {
         }
         if (down & HidNpadButton_Y) wire = !wire;
         if (down & HidNpadButton_A) useTex = !useTex;
+        if (down & HidNpadButton_Minus) showHud = !showHud;
         if (down & HidNpadButton_X) resetCam();
         if (!sc.anims.empty() && (down & (HidNpadButton_Left | HidNpadButton_Right))) {
             int n = (int)sc.anims.size();
@@ -985,6 +1094,24 @@ int main(int argc, char** argv) {
         }
         glDisable(GL_BLEND);
         glDepthMask(GL_TRUE);
+        if (showHud) {
+            char line[256];
+            if (cats.empty()) {
+                hud.text(16, 16, "No GameData found - see log.txt", 2.0f, 1, 0.4f, 0.4f);
+            } else {
+                snprintf(line, sizeof line, "[%d/%d] %s", cur + 1, (int)cats.size(), sceneLabel(cats[cur]).c_str());
+                hud.text(16, 16, line, 2.0f, 1, 1, 1);
+                snprintf(line, sizeof line, "meshes %zu  tris %llu  textures %u (failed %u)", sc.meshes.size(),
+                         (unsigned long long)sc.tris, sc.texLoaded, sc.texFailed);
+                hud.text(16, 46, line, 1.5f, 0.85f, 0.85f, 0.85f);
+                if (!sc.anims.empty()) {
+                    snprintf(line, sizeof line, "motion [%d/%zu] %s%s", sc.anim + 1, sc.anims.size(),
+                             sc.anims[sc.anim].name.c_str(), animPaused ? "  (paused)" : "");
+                    hud.text(16, 70, line, 1.5f, 1, 0.9f, 0.5f);
+                }
+            }
+            hud.text(16, 690, "L/R scene  D-pad motion  A tex  Y wire  X cam  - HUD  + exit", 1.5f, 0.7f, 0.7f, 0.7f);
+        }
         eglSwapBuffers(s_display, s_surface);
     }
 
