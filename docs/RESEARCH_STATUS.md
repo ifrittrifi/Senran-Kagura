@@ -233,3 +233,7 @@ Dari dump header 96 file:
 - 11 CAT Field tanpa DDS (bg12, bg13, bg16, bg19, bg20, bg22, bg25, bg26, bg14_01, bg14_02, bg00_divide, proto_BG00): format tekstur lain atau tanpa tekstur — perlu diperiksa lewat pohon container.
 
 Alat rekursif [senran_cat_container_tree.py](../analysis/scripts/senran_cat_container_tree.py) memetakan seluruh node (offset, ukuran, posisi tabel, magic leaf). Self-test sintetis lulus; pemindaian lokal GameData/Model menunggu eksekusi.
+
+## Pohon container GameData/Model — run v1
+
+4.038 CAT, 0 error, seluruh top-level terbaca sebagai container. Struktur berulang: node `type=1` (tabel di +0x0C) membungkus node `type=0` (tabel di +0x14) yang anak pertamanya adalah record nama. Bagian Field bg00: [0] model `tmd0`, [1] `tmo1` ×16, [2] data `03 00 00 00` (kandidat collision/navmesh), [3] `tmo1`, [4] paket tekstur. Run v1 salah memilih tabel +0x08 pada node tekstur (hanya membaca record nama 0x100 byte), sehingga DDS tidak muncul sebagai leaf. Walker diperbaiki: memilih layout tabel dengan cakupan byte terbesar, mencatat `type` (+0x00) dan 32 byte awal tiap leaf. [Laporan v1](../analysis/reports/senran_model_cat_container_tree_v1.txt).

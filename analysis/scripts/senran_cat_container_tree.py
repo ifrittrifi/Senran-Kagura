@@ -47,7 +47,7 @@ def magic_label(head: bytes) -> str:
 
 
 def try_container(fh, start: int, size: int):
-    """Return (list_pos, [(off, size), ...]) or None."""
+    """Return (list_pos, [(off, size), ...], u32 at +0) or None."""
     if size < 0x20:
         return None
     fh.seek(start)
@@ -58,6 +58,7 @@ def try_container(fh, start: int, size: int):
     if not 1 <= count <= MAX_COUNT:
         return None
     need = 8 * count
+    best = None
     for pos in range(0x08, 0x40, 4):
         if pos + need > size:
             break
@@ -68,7 +69,7 @@ def try_container(fh, start: int, size: int):
         offs = struct.unpack_from(f"<{count}I", raw, 0)
         sizes = struct.unpack_from(f"<{count}I", raw, 4 * count)
         table_end = pos + need
-        ok, prev_end, used = True, 0, 0
+        ok, prev_end, covered = True, 0, 0
         for o, s in zip(offs, sizes):
             if o == 0 and s == 0:
                 continue
@@ -76,9 +77,12 @@ def try_container(fh, start: int, size: int):
                 ok = False
                 break
             prev_end = o + s
-            used += 1
-        if ok and used:
-            return pos, list(zip(offs, sizes))
+            covered += s
+        # Prefer the table layout that accounts for the most bytes.
+        if ok and covered and (best is None or covered > best[0]):
+            best = (covered, pos, list(zip(offs, sizes)), u32(head, 0))
+    if best:
+        return best[1], best[2], best[3]
     return None
 
 
@@ -86,10 +90,10 @@ def walk(fh, start: int, size: int, depth: int, lines: list, stats: Counter, lab
     pad = "  " * depth
     cont = try_container(fh, start, size) if depth < MAX_DEPTH else None
     if cont:
-        pos, kids = cont
+        pos, kids, kind = cont
         lines.append(f"{pad}{label} @0x{start:X} size=0x{size:X} CONTAINER "
-                     f"count={len(kids)} list@+0x{pos:X}")
-        stats[f"container(list@+0x{pos:X})"] += 1
+                     f"type={kind} count={len(kids)} list@+0x{pos:X}")
+        stats[f"container(type={kind},list@+0x{pos:X})"] += 1
         hist = Counter()
         for i, (o, s) in enumerate(kids):
             if o == 0 and s == 0:
@@ -98,8 +102,8 @@ def walk(fh, start: int, size: int, depth: int, lines: list, stats: Counter, lab
                 continue
             sub = []
             walk(fh, start + o, s, depth + 1, sub, stats, f"[{i}]")
-            hist[sub[0].split(" ")[-1] if "CONTAINER" not in sub[0]
-                 else "CONTAINER"] += 1
+            hist[sub[0].split(" | ")[0].split(" ")[-1]
+                 if "CONTAINER" not in sub[0] else "CONTAINER"] += 1
             if i < SHOW_CHILDREN:
                 lines.extend(sub)
         if len(kids) > SHOW_CHILDREN:
@@ -107,10 +111,10 @@ def walk(fh, start: int, size: int, depth: int, lines: list, stats: Counter, lab
                          + ", ".join(f"{k}={v}" for k, v in hist.most_common(8)))
         return
     fh.seek(start)
-    head = fh.read(16)
+    head = fh.read(32)
     lab = magic_label(head)
     stats["leaf:" + lab.split(":")[0] + (":" + lab[6:] if lab.startswith("ascii") else "")] += 1
-    lines.append(f"{pad}{label} @0x{start:X} size=0x{size:X} {lab}")
+    lines.append(f"{pad}{label} @0x{start:X} size=0x{size:X} {lab} | {head.hex(' ')}")
 
 
 def main() -> int:
