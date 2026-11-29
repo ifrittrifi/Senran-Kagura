@@ -4,7 +4,6 @@
 //
 // SD layout:  sdmc:/switch/senran-viewer/senran-viewer.nro
 //             sdmc:/switch/senran-viewer/GameData/...   same layout as the PC game GameData
-//             sdmc:/switch/senran-viewer/GameData/...   same layout as the PC game
 // Log:        sdmc:/switch/senran-viewer/log.txt
 //
 // Controls: L stick move, R stick look, ZL/ZR down/up, hold B fast,
