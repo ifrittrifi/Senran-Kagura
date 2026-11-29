@@ -118,18 +118,24 @@ void main() {
     float alpha = 1.0;
     vec3 V = normalize(uEye - vWorld);
     if (uUseTex > 0.5 && uMode == 1) {
+        // Game shader (e.g. VS #46): t = 1 + m_SasParameter.x,
+        // uv0 += t * (P1.x, -P1.y), layer2 offset = t * (P1.z, -P1.w).
         vec4 a = texture(uTex, vUv + uScroll.xy * uTime);
-        vec4 b = texture(uTex, vUv * 1.3 + uScroll.zw * uTime);
+        vec4 b = texture(uTex, vUv + uScroll.zw * uTime);
         vec4 t = max(a, b);
         if (t.a < 0.02) discard;
         base = t.rgb;
         alpha = t.a;
         l = 1.0;
     } else if (uUseTex > 0.5 && uMode == 2) {
-        vec2 uv = vUv * uTile;
-        vec3 n1 = texture(uTex, uv + vec2(0.03, 0.02) * uTime).xyz * 2.0 - 1.0;
-        vec3 n2 = texture(uTex2, uv * 0.7 - vec2(0.02, 0.035) * uTime).xyz * 2.0 - 1.0;
-        vec3 N = normalize(vec3(n1.xy + n2.xy, n1.z * n2.z)).xzy;  // tangent z -> world up
+        // Game shader (water VS #374 / PS #227): two normal maps,
+        // uvA = uv - P1.xy, uvB = (uv.x - P1.x, uv.y - 0.1 * P1.y), both * tile.
+        vec2 uvA = (vUv - uScroll.xy) * uTile;
+        vec2 uvB = vec2(vUv.x - uScroll.x, vUv.y - 0.1 * uScroll.y) * uTile;
+        vec3 n1 = texture(uTex, uvA).xyz - 0.5;
+        vec3 n2 = texture(uTex2, uvB).xyz - 0.5;
+        vec3 nt = normalize(n1 * 2.0 + n2 * 2.0);
+        vec3 N = normalize(vec3(nt.x, nt.z, nt.y));  // tangent z -> world up
         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
         float spec = pow(max(dot(reflect(-kSun, N), V), 0.0), 64.0);
         vec3 deep = vec3(0.05, 0.22, 0.25), sky = vec3(0.60, 0.75, 0.85);
@@ -173,7 +179,7 @@ static GLuint makeProgram() {
     return p;
 }
 
-struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; };
+struct GpuSub { GLuint first; GLsizei count; GLuint tex, tex2; int mode; float scroll[4]; float tile; float period[4]; };
 
 struct GpuMesh {
     GLuint vao = 0, vbo = 0, ebo = 0;
@@ -317,11 +323,18 @@ static bool loadCat(const std::string& path, Scene& sc) {
         g.count = (GLsizei)md.idx.size();
         int texd = 0;
         for (auto& s : md.subs) {
-            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f};
+            GpuSub gs{s.firstIdx, (GLsizei)s.idxCount, 0, 0, 0, {0, 0, 0, 0}, 1.0f, {0, 0, 0, 0}};
             const sk::Material& mt = s.mat;
             if (!memcmp(mt.shader, "WTR", 3)) {
                 gs.mode = 2;
                 gs.tile = mt.nparams > 0 && mt.params[0] > 0 ? mt.params[0] : 8.0f;
+                // params[4..7] are tagged 9001 and hold integers (0, 9000, 18000, 27000 in bg00):
+                // CPU-animated m_Param[1]. Treated as per-axis cycle length in frames (0 = still).
+                for (int k = 0; k < 4; k++) {
+                    uint32_t bits;
+                    memcpy(&bits, &mt.params[4 + k], 4);
+                    gs.period[k] = (mt.nparams > 4 + k && bits > 0 && bits < 1000000) ? bits / 60.0f : 0;
+                }
                 if (md.uvOff) {
                     gs.tex = getTex(mi, mt.nslots > 2 ? mt.slots[2] : -1);
                     gs.tex2 = getTex(mi, mt.nslots > 3 ? mt.slots[3] : mt.slots[2]);
@@ -330,8 +343,11 @@ static bool loadCat(const std::string& path, Scene& sc) {
             } else {
                 if (!memcmp(mt.shader, "MTA", 3)) {
                     gs.mode = 1;
-                    // params[4..7] = two UV scroll layers; sign flipped to match in-game flow direction
-                    for (int k = 0; k < 4; k++) gs.scroll[k] = mt.nparams > 4 + k ? -mt.params[4 + k] : 0;
+                    // m_Param[1] = params[4..7]: uv += t * (p4, -p5), layer 2 t * (p6, -p7)
+                    for (int k = 0; k < 4; k++) {
+                        float v = mt.nparams > 4 + k ? mt.params[4 + k] : 0;
+                        gs.scroll[k] = (k & 1) ? -v : v;
+                    }
                 }
                 gs.tex = md.uvOff ? getTex(mi, s.tex) : 0;
             }
@@ -448,7 +464,7 @@ static Mat4 lookDir(const float e[3], float yaw, float pitch) {
 int main(int argc, char** argv) {
     mkdir(kDir, 0777);
     g_log = fopen((std::string(kDir) + "/log.txt").c_str(), "w");
-    logf("senran-viewer 0.2.2 argv0=%s", argc > 0 ? argv[0] : "");
+    logf("senran-viewer 0.2.3 argv0=%s", argc > 0 ? argv[0] : "");
 
     NWindow* win = nwindowGetDefault();
     nwindowSetDimensions(win, 1280, 720);
@@ -533,7 +549,8 @@ int main(int argc, char** argv) {
         glUniform3fv(uEye, 1, eye);
         glUniform1f(uWire, wire ? 1.0f : 0.0f);
         glPolygonMode(GL_FRONT_AND_BACK, wire ? GL_LINE : GL_FILL);
-        glUniform1f(uTime, (float)(armTicksToNs(armGetSystemTick()) / 1000000ull) / 1000.0f);
+        float now = (float)((armTicksToNs(armGetSystemTick()) / 1000000ull) % 100000000ull) / 1000.0f;
+        glUniform1f(uTime, now);
         for (int pass = 0; pass < 2; pass++) {  // opaque, then blended
             if (pass == 1) {
                 glEnable(GL_BLEND);
@@ -548,7 +565,14 @@ int main(int argc, char** argv) {
                     if (blended != (pass == 1)) continue;
                     glUniform1f(uUseTex, tex ? 1.0f : 0.0f);
                     glUniform1i(uMode, tex ? s.mode : 0);
-                    glUniform4fv(uScroll, 1, s.scroll);
+                    if (s.mode == 2) {
+                        float off[4];
+                        for (int k = 0; k < 4; k++)
+                            off[k] = s.period[k] > 0 ? fmodf(now / s.period[k], 1.0f) : 0.0f;
+                        glUniform4fv(uScroll, 1, off);
+                    } else {
+                        glUniform4fv(uScroll, 1, s.scroll);
+                    }
                     glUniform1f(uTile, s.tile);
                     glActiveTexture(GL_TEXTURE1);
                     glBindTexture(GL_TEXTURE_2D, tex ? s.tex2 : 0);

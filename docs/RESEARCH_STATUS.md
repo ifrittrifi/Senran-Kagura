@@ -289,3 +289,11 @@ Viewer 0.2.0 memakai pemetaan ini untuk menampilkan stage bertekstur (DDS dan GN
 ## GameData/Binary/shader
 
 Hanya berisi tabel parameter: `filed_param.bin` (40.792 byte, 99 entri parameter stage — kandidat cahaya/fog per stage), `hair_color_param.bin`, `hair_object_param.bin`. Shader terkompilasi tidak ada di folder ini; diduga tertanam di `SKBurstReNewal.exe` sebagai blob DXBC. Alat: [senran_exe_shader_extract.py](../analysis/scripts/senran_exe_shader_extract.py).
+
+## Shader PC (DXBC di dalam exe) — 439 blob, dibaca dengan disassembler sendiri
+
+`senran_exe_shader_extract.py` menemukan 439 shader DXBC (SM4, vs/ps) di `SKBurstReNewal.exe`; [dxbc_disasm.py](../analysis/scripts/dxbc_disasm.py) membongkar RDEF/ISGN/OSGN/SHEX. Blob dan hasil disassembly tidak disimpan di repo (milik pengembang game).
+- Constant buffer umum: `Constants` (ViewProject/View/Project, EyePos), `Param` (`m_ModelMatrix`, `m_Param[8]` = parameter material tmd0 dikemas per float4, `m_AlphaParam`), `Color` (cahaya, fog, `m_SasParameter`), `Outline` (`m_UVOffset/2`, `m_UVScale/2`, `m_RendOffset`, `m_BendPower`), `Bones` (1020 float4).
+- **Aliran (MTA\*)**, mis. VS #46: `t = 1 + m_SasParameter.x`; `uv0 += t·(P1.x, −P1.y)`; lapisan 2 `t·(P1.z, −P1.w)`; P1 = parameter material 4–7. Air terjun bg00 (0, −0,2, 0, −0,1) → mengalir ke +v.
+- **Air (WTR\*)**: VS #374 `uvA = uv − P1.xy`, `uvB = (uv.x − P1.x, uv.y − 0,1·P1.y)`; PS #227 mengambil dua normal map (`waterNormal0/1`) dengan skala `m_BendPower.y`, distorsi layar `m_BendPower.z·0,01` × `maskMap`. P1 untuk air tidak memakai waktu di shader → dihitung CPU dari parameter bertanda 9001 (nilai integer 0/9000/18000/27000 di bg00); rumus pastinya ada di exe.
+- Shader tanpa `sincos`/waktu untuk tumbuhan: gerak angin (`m_BendPower`, `m_RendOffset`) juga diberikan CPU.
