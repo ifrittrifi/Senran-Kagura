@@ -107,3 +107,7 @@ Skrip: [senran_field_gap_32k_all_format_payload_match_audit.py](../analysis/scri
 | 34 | Eksekusi pencocokan slot gap dengan payload DDS BC1 | Selesai; laporan diarsipkan | 96 CAT dipindai tanpa error; 85 gap memenuhi syarat; 139 hash irisan dibandingkan dengan 82 hash payload BC1/DXT1 256×256 satu mip. Tidak ada kecocokan SHA-256 persis. Batas pengujian tidak mencakup format, dimensi, atau mipmap lain. |
 
 Analisis: [senran_field_gap_bc1_payload_match_findings.md](../analysis/reports/senran_field_gap_bc1_payload_match_findings.md). Laporan mentah: [senran_field_gap_bc1_payload_match_audit.txt](../analysis/reports/senran_field_gap_bc1_payload_match_audit.txt).
+
+| 36 | Eksekusi pencocokan gap 32 KiB dengan payload DDS | Selesai untuk subset payload tepat 32 KiB; investigasi gap berlanjut | 96 CAT Field dipindai; 6.648 kandidat DDS diperiksa; 96 gap diparsing; 85 memenuhi syarat; 139 hash irisan dibandingkan dengan 214 payload tepat 32 KiB (89 hash unik). Tidak ada kecocokan SHA-256. Laporan hanya mencatat BC1/DXT1, sehingga dukungan model format lain belum terkonfirmasi dalam hasil aktual. |
+
+Temuan: [senran_field_gap_32k_all_format_payload_match_findings.md](../analysis/reports/senran_field_gap_32k_all_format_payload_match_findings.md). Laporan mentah: [senran_field_gap_32k_all_format_payload_match_audit.txt](../analysis/reports/senran_field_gap_32k_all_format_payload_match_audit.txt).
