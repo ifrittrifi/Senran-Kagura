@@ -1,0 +1,291 @@
+SENRAN KAGURA - ROLE CHARACTER HELPER AUDIT
+Source: SKBurstReNewal.exe
+
+=================================================================
+HELPER: 0x140061260
+FUNCTION NOT FOUND IN FUNCTIONS.TSV
+
+=================================================================
+HELPER: 0x1400645e0
+END: 0x14006461a
+
+/storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/SKBurstReNewal.exe:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000140001000 <.text>:
+1400645e0: 48 89 5c 24 10              	mov	qword ptr [rsp + 0x10], rbx
+1400645e5: 48 89 6c 24 18              	mov	qword ptr [rsp + 0x18], rbp
+1400645ea: 56                          	push	rsi
+1400645eb: 41 56                       	push	r14
+1400645ed: 41 57                       	push	r15
+1400645ef: 48 83 ec 20                 	sub	rsp, 0x20
+1400645f3: 48 8b 05 0e 3e a1 00        	mov	rax, qword ptr [rip + 0xa13e0e] # 0x140a78408
+1400645fa: 4c 63 f2                    	movsxd	r14, edx
+1400645fd: 33 db                       	xor	ebx, ebx
+1400645ff: 49 c1 e6 08                 	shl	r14, 0x8
+140064603: 4d 8b f8                    	mov	r15, r8
+140064606: 48 8b f1                    	mov	rsi, rcx
+140064609: 49 8d 2c 06                 	lea	rbp, [r14 + rax]
+14006460d: 66 3b 9d 92 00 00 00        	cmp	bx, word ptr [rbp + 0x92]
+140064614: 0f 8d 88 00 00 00           	jge	0x1400646a2 <.text+0x636a2>
+
+
+=================================================================
+HELPER: 0x1401393e0
+END: 0x1401395cc
+
+/storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/SKBurstReNewal.exe:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000140001000 <.text>:
+1401393e0: 48 89 5c 24 18              	mov	qword ptr [rsp + 0x18], rbx
+1401393e5: 55                          	push	rbp
+1401393e6: 56                          	push	rsi
+1401393e7: 57                          	push	rdi
+1401393e8: 41 54                       	push	r12
+1401393ea: 41 55                       	push	r13
+1401393ec: 41 56                       	push	r14
+1401393ee: 41 57                       	push	r15
+1401393f0: 48 83 ec 20                 	sub	rsp, 0x20
+1401393f4: 48 8b 29                    	mov	rbp, qword ptr [rcx]
+1401393f7: 44 0f bf 61 1c              	movsx	r12d, word ptr [rcx + 0x1c]
+1401393fc: 33 f6                       	xor	esi, esi
+1401393fe: 66 39 71 1e                 	cmp	word ptr [rcx + 0x1e], si
+140139402: 8b bd 4c 04 00 00           	mov	edi, dword ptr [rbp + 0x44c]
+140139408: b8 60 00 00 00              	mov	eax, 0x60
+14013940d: 44 8b ee                    	mov	r13d, esi
+140139410: 48 8b d9                    	mov	rbx, rcx
+140139413: 44 0f 4d e8                 	cmovge	r13d, eax
+140139417: 0f b6 41 12                 	movzx	eax, byte ptr [rcx + 0x12]
+14013941b: 84 c0                       	test	al, al
+14013941d: 74 0c                       	je	0x14013942b <.text+0x13842b>
+14013941f: 8b 8d 48 04 00 00           	mov	ecx, dword ptr [rbp + 0x448]
+140139425: 89 4c 24 68                 	mov	dword ptr [rsp + 0x68], ecx
+140139429: eb 04                       	jmp	0x14013942f <.text+0x13842f>
+14013942b: 89 74 24 68                 	mov	dword ptr [rsp + 0x68], esi
+14013942f: 84 c0                       	test	al, al
+140139431: 74 0c                       	je	0x14013943f <.text+0x13843f>
+140139433: 8b 85 48 04 00 00           	mov	eax, dword ptr [rbp + 0x448]
+140139439: 89 44 24 60                 	mov	dword ptr [rsp + 0x60], eax
+14013943d: eb 04                       	jmp	0x140139443 <.text+0x138443>
+14013943f: 89 74 24 60                 	mov	dword ptr [rsp + 0x60], esi
+140139443: 40 38 73 13                 	cmp	byte ptr [rbx + 0x13], sil
+140139447: 74 0d                       	je	0x140139456 <.text+0x138456>
+140139449: 44 8b bd 48 04 00 00        	mov	r15d, dword ptr [rbp + 0x448]
+140139450: 41 c1 e7 02                 	shl	r15d, 0x2
+140139454: eb 03                       	jmp	0x140139459 <.text+0x138459>
+140139456: 44 8b fe                    	mov	r15d, esi
+140139459: 40 38 73 28                 	cmp	byte ptr [rbx + 0x28], sil
+14013945d: 74 09                       	je	0x140139468 <.text+0x138468>
+14013945f: 44 8b f7                    	mov	r14d, edi
+140139462: 41 c1 e6 06                 	shl	r14d, 0x6
+140139466: eb 03                       	jmp	0x14013946b <.text+0x13846b>
+140139468: 44 8b f6                    	mov	r14d, esi
+14013946b: 48 8b 4b 08                 	mov	rcx, qword ptr [rbx + 0x8]
+14013946f: 48 85 c9                    	test	rcx, rcx
+140139472: 74 0b                       	je	0x14013947f <.text+0x13847f>
+140139474: 48 8b 01                    	mov	rax, qword ptr [rcx]
+140139477: ff 50 18                    	call	qword ptr [rax + 0x18]
+14013947a: 44 8b d8                    	mov	r11d, eax
+14013947d: eb 03                       	jmp	0x140139482 <.text+0x138482>
+14013947f: 44 8b de                    	mov	r11d, esi
+140139482: 40 38 73 2a                 	cmp	byte ptr [rbx + 0x2a], sil
+140139486: 74 19                       	je	0x1401394a1 <.text+0x1384a1>
+140139488: 44 8b 95 4c 04 00 00        	mov	r10d, dword ptr [rbp + 0x44c]
+14013948f: 41 c1 e2 06                 	shl	r10d, 0x6
+140139493: 41 83 c2 1f                 	add	r10d, 0x1f
+140139497: 41 83 e2 e0                 	and	r10d, -0x20
+14013949b: 41 83 c2 60                 	add	r10d, 0x60
+14013949f: eb 03                       	jmp	0x1401394a4 <.text+0x1384a4>
+1401394a1: 44 8b d6                    	mov	r10d, esi
+1401394a4: 0f bf 43 1a                 	movsx	eax, word ptr [rbx + 0x1a]
+1401394a8: 3b f8                       	cmp	edi, eax
+1401394aa: 0f 4c f8                    	cmovl	edi, eax
+1401394ad: 8b cf                       	mov	ecx, edi
+1401394af: 44 8b cf                    	mov	r9d, edi
+1401394b2: 85 ff                       	test	edi, edi
+1401394b4: 79 07                       	jns	0x1401394bd <.text+0x1384bd>
+1401394b6: 44 8b 8d 4c 04 00 00        	mov	r9d, dword ptr [rbp + 0x44c]
+1401394bd: 45 69 c9 c4 00 00 00        	imul	r9d, r9d, 0xc4
+1401394c4: 41 83 c1 0f                 	add	r9d, 0xf
+1401394c8: 41 83 e1 f0                 	and	r9d, -0x10
+1401394cc: 85 ff                       	test	edi, edi
+1401394ce: 79 06                       	jns	0x1401394d6 <.text+0x1384d6>
+1401394d0: 8b 8d 4c 04 00 00           	mov	ecx, dword ptr [rbp + 0x44c]
+1401394d6: 8b d1                       	mov	edx, ecx
+1401394d8: c1 e1 06                    	shl	ecx, 0x6
+1401394db: c1 e2 04                    	shl	edx, 0x4
+1401394de: 83 c1 0f                    	add	ecx, 0xf
+1401394e1: 83 c2 0f                    	add	edx, 0xf
+1401394e4: 83 e1 f0                    	and	ecx, -0x10
+1401394e7: 83 e2 f0                    	and	edx, -0x10
+1401394ea: 8d 04 51                    	lea	eax, [rcx + 2*rdx]
+1401394ed: 44 03 c8                    	add	r9d, eax
+1401394f0: 40 38 73 29                 	cmp	byte ptr [rbx + 0x29], sil
+1401394f4: 74 07                       	je	0x1401394fd <.text+0x1384fd>
+1401394f6: 8d 04 11                    	lea	eax, [rcx + rdx]
+1401394f9: 45 8d 0c 41                 	lea	r9d, [r9 + 2*rax]
+1401394fd: 41 83 fc 01                 	cmp	r12d, 0x1
+140139501: 7e 36                       	jle	0x140139539 <.text+0x138539>
+140139503: 42 8d 0c a5 fc ff ff ff     	lea	ecx, [4*r12 - 0x4]
+14013950b: 41 8d 54 24 ff              	lea	edx, [r12 - 0x1]
+140139510: 42 8d 04 e5 f8 ff ff ff     	lea	eax, [8*r12 - 0x8]
+140139518: 8b f7                       	mov	esi, edi
+14013951a: 0f af d7                    	imul	edx, edi
+14013951d: 6b d2 1c                    	imul	edx, edx, 0x1c
+140139520: 03 d0                       	add	edx, eax
+140139522: c1 e6 06                    	shl	esi, 0x6
+140139525: 03 d2                       	add	edx, edx
+140139527: 44 8d 42 1f                 	lea	r8d, [rdx + 0x1f]
+14013952b: 8d 14 8a                    	lea	edx, [rdx + 4*rcx]
+14013952e: 03 d1                       	add	edx, ecx
+140139530: 41 83 e0 e0                 	and	r8d, -0x20
+140139534: 41 03 d0                    	add	edx, r8d
+140139537: 03 f2                       	add	esi, edx
+140139539: 48 8b 5c 24 70              	mov	rbx, qword ptr [rsp + 0x70]
+14013953e: 8b d7                       	mov	edx, edi
+140139540: 8d 04 bf                    	lea	eax, [rdi + 4*rdi]
+140139543: c1 e0 04                    	shl	eax, 0x4
+140139546: 6b d2 38                    	imul	edx, edx, 0x38
+140139549: 83 c2 0f                    	add	edx, 0xf
+14013954c: 83 c0 0f                    	add	eax, 0xf
+14013954f: 83 e2 f0                    	and	edx, -0x10
+140139552: 41 8b cb                    	mov	ecx, r11d
+140139555: 83 e0 f0                    	and	eax, -0x10
+140139558: 83 c2 0f                    	add	edx, 0xf
+14013955b: 03 d6                       	add	edx, esi
+14013955d: 83 e2 f0                    	and	edx, -0x10
+140139560: 03 d0                       	add	edx, eax
+140139562: 41 8d 41 0f                 	lea	eax, [r9 + 0xf]
+140139566: 83 e0 f0                    	and	eax, -0x10
+140139569: 03 d0                       	add	edx, eax
+14013956b: 41 8d 46 0f                 	lea	eax, [r14 + 0xf]
+14013956f: 83 e0 f0                    	and	eax, -0x10
+140139572: 03 d0                       	add	edx, eax
+140139574: 41 8d 47 0f                 	lea	eax, [r15 + 0xf]
+140139578: 83 e0 f0                    	and	eax, -0x10
+14013957b: 03 d0                       	add	edx, eax
+14013957d: 8b 44 24 60                 	mov	eax, dword ptr [rsp + 0x60]
+140139581: 83 c0 0f                    	add	eax, 0xf
+140139584: 83 e0 f0                    	and	eax, -0x10
+140139587: 03 d0                       	add	edx, eax
+140139589: 8b 44 24 68                 	mov	eax, dword ptr [rsp + 0x68]
+14013958d: 83 c0 0f                    	add	eax, 0xf
+140139590: 83 e0 f0                    	and	eax, -0x10
+140139593: 03 d0                       	add	edx, eax
+140139595: 41 8d 45 0f                 	lea	eax, [r13 + 0xf]
+140139599: 83 e0 f0                    	and	eax, -0x10
+14013959c: 03 c2                       	add	eax, edx
+14013959e: 48 8d 14 49                 	lea	rdx, [rcx + 2*rcx]
+1401395a2: 41 8d 4a 0f                 	lea	ecx, [r10 + 0xf]
+1401395a6: 48 8d 14 d5 0f 00 00 00     	lea	rdx, [8*rdx + 0xf]
+1401395ae: 48 83 e1 f0                 	and	rcx, -0x10
+1401395b2: 48 83 e2 f0                 	and	rdx, -0x10
+1401395b6: 48 03 c2                    	add	rax, rdx
+1401395b9: 48 03 c1                    	add	rax, rcx
+1401395bc: 48 83 c4 20                 	add	rsp, 0x20
+1401395c0: 41 5f                       	pop	r15
+1401395c2: 41 5e                       	pop	r14
+1401395c4: 41 5d                       	pop	r13
+1401395c6: 41 5c                       	pop	r12
+1401395c8: 5f                          	pop	rdi
+1401395c9: 5e                          	pop	rsi
+1401395ca: 5d                          	pop	rbp
+1401395cb: c3                          	ret
+
+
+=================================================================
+HELPER: 0x14013f950
+END: 0x14013f9ce
+
+/storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/SKBurstReNewal.exe:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000140001000 <.text>:
+14013f950: 48 89 5c 24 08              	mov	qword ptr [rsp + 0x8], rbx
+14013f955: 48 8b 41 30                 	mov	rax, qword ptr [rcx + 0x30]
+14013f959: 4c 63 d2                    	movsxd	r10, edx
+14013f95c: 4d 63 d9                    	movsxd	r11, r9d
+14013f95f: 49 c1 e2 09                 	shl	r10, 0x9
+14013f963: 33 d2                       	xor	edx, edx
+14013f965: 49 63 d8                    	movsxd	rbx, r8d
+14013f968: 4d 8b 94 02 e0 01 00 00     	mov	r10, qword ptr [r10 + rax + 0x1e0]
+14013f970: 4c 63 44 24 28              	movsxd	r8, dword ptr [rsp + 0x28]
+14013f975: 49 8b c3                    	mov	rax, r11
+14013f978: 48 c1 e0 08                 	shl	rax, 0x8
+14013f97c: 48 03 05 85 8a 93 00        	add	rax, qword ptr [rip + 0x938a85] # 0x140a78408
+14013f983: f6 40 10 04                 	test	byte ptr [rax + 0x10], 0x4
+14013f987: 74 24                       	je	0x14013f9ad <.text+0x13e9ad>
+14013f989: 4c 8b 48 68                 	mov	r9, qword ptr [rax + 0x68]
+14013f98d: 4d 85 c9                    	test	r9, r9
+14013f990: 74 1b                       	je	0x14013f9ad <.text+0x13e9ad>
+14013f992: 45 85 c0                    	test	r8d, r8d
+14013f995: 78 16                       	js	0x14013f9ad <.text+0x13e9ad>
+14013f997: 0f bf 80 92 00 00 00        	movsx	eax, word ptr [rax + 0x92]
+14013f99e: ff c8                       	dec	eax
+14013f9a0: 44 3b c0                    	cmp	r8d, eax
+14013f9a3: 7f 08                       	jg	0x14013f9ad <.text+0x13e9ad>
+14013f9a5: 4b 8d 0c 80                 	lea	rcx, [r8 + 4*r8]
+14013f9a9: 49 8d 14 c9                 	lea	rdx, [r9 + 8*rcx]
+14013f9ad: 8b 44 24 30                 	mov	eax, dword ptr [rsp + 0x30]
+14013f9b1: 48 8d 0c 5b                 	lea	rcx, [rbx + 2*rbx]
+14013f9b5: 48 8b 5c 24 08              	mov	rbx, qword ptr [rsp + 0x8]
+14013f9ba: 49 89 54 ca 10              	mov	qword ptr [r10 + 8*rcx + 0x10], rdx
+14013f9bf: 41 89 44 ca 08              	mov	dword ptr [r10 + 8*rcx + 0x8], eax
+14013f9c4: 45 89 1c ca                 	mov	dword ptr [r10 + 8*rcx], r11d
+14013f9c8: 45 89 44 ca 04              	mov	dword ptr [r10 + 8*rcx + 0x4], r8d
+14013f9cd: c3                          	ret
+
+
+=================================================================
+HELPER: 0x1400a4070
+END: 0x1400a40ae
+
+/storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/SKBurstReNewal.exe:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000140001000 <.text>:
+1400a4070: 4c 8b dc                    	mov	r11, rsp
+1400a4073: 53                          	push	rbx
+1400a4074: 56                          	push	rsi
+1400a4075: 41 56                       	push	r14
+1400a4077: 41 57                       	push	r15
+1400a4079: 48 81 ec 88 01 00 00        	sub	rsp, 0x188
+1400a4080: 48 8b 05 91 b8 65 00        	mov	rax, qword ptr [rip + 0x65b891] # 0x1406ff918
+1400a4087: 48 33 c4                    	xor	rax, rsp
+1400a408a: 48 89 84 24 70 01 00 00     	mov	qword ptr [rsp + 0x170], rax
+1400a4092: 4d 63 f8                    	movsxd	r15, r8d
+1400a4095: 4c 8b f2                    	mov	r14, rdx
+1400a4098: 48 8b d9                    	mov	rbx, rcx
+1400a409b: 41 83 ff 45                 	cmp	r15d, 0x45
+1400a409f: 0f 87 f7 04 00 00           	ja	0x1400a459c <.text+0xa359c>
+1400a40a5: 48 85 c9                    	test	rcx, rcx
+1400a40a8: 0f 84 ee 04 00 00           	je	0x1400a459c <.text+0xa359c>
+
+
+=================================================================
+HELPER: 0x1402f16e0
+END: 0x1402f16ff
+
+/storage/emulated/0/GAMES/PC/SENRAN KAGURA Burst Re Newal/SKBurstReNewal.exe:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000140001000 <.text>:
+1402f16e0: 48 3b 0d 31 e2 40 00        	cmp	rcx, qword ptr [rip + 0x40e231] # 0x1406ff918
+1402f16e7: 75 11                       	jne	0x1402f16fa <.text+0x2f06fa>
+1402f16e9: 48 c1 c1 10                 	rol	rcx, 0x10
+1402f16ed: 66 f7 c1 ff ff              	test	cx, 0xffff
+1402f16f2: 75 02                       	jne	0x1402f16f6 <.text+0x2f06f6>
+1402f16f4: f3 c3                       	rep		ret
+1402f16f6: 48 c1 c9 10                 	ror	rcx, 0x10
+1402f16fa: e9 65 03 00 00              	jmp	0x1402f1a64 <.text+0x2f0a64>
+
+
+=================================================================
+HELPER: 0x1403f7f6e
+FUNCTION NOT FOUND IN FUNCTIONS.TSV
